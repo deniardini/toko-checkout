@@ -1,5 +1,5 @@
 /*!
- * Toko Checkout v1.0.4
+ * Toko Checkout v1.0.5
  * Keranjang + checkout WhatsApp untuk toko di Blogger.
  * (c) 2026 Deni Ardini. Seluruh hak cipta dilindungi.
  *
@@ -18,7 +18,7 @@
   'use strict';
   if (w.TokoCheckout && w.TokoCheckout.version) return;
 
-  var VERSION = '1.0.4';
+  var VERSION = '1.0.5';
   var CART_KEY = 'toko-cart';
   var C = {};
 
@@ -104,7 +104,14 @@
   // Cari sumber isi postingan untuk produk tertentu (kartu atau halaman produk).
   function bodyFor(id, fromEl) {
     var v = $('variation-' + id) || $('addon-' + id);
-    if (v) return v.content || v; // <template> tidak mengunduh gambar
+    if (v) {
+      // <textarea>/<template>: isi postingan disimpan sebagai teks, gambar tidak diunduh.
+      if (v.tagName === 'TEXTAREA') {
+        if (!v._tkBody) { var t = d.createElement('template'); t.innerHTML = v.value; v._tkBody = t.content; }
+        return v._tkBody;
+      }
+      return v.content || v;
+    }
     var card = fromEl && fromEl.closest ? fromEl.closest('.post') : null;
     if (card) return card;
     var single = fromEl && fromEl.closest ? fromEl.closest('.single-post') : null;
