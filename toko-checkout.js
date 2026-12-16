@@ -1,5 +1,5 @@
 /*!
- * Toko Checkout v1.0.2
+ * Toko Checkout v1.0.3
  * Keranjang + checkout WhatsApp untuk toko di Blogger.
  * (c) 2026 Deni Ardini. Seluruh hak cipta dilindungi.
  *
@@ -18,7 +18,7 @@
   'use strict';
   if (w.TokoCheckout && w.TokoCheckout.version) return;
 
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
   var CART_KEY = 'toko-cart';
   var C = {};
 
@@ -75,6 +75,7 @@
       schedule: Object.assign({ enabled: true, minDateOffset: 0, minTimeOffset: 30, defaultTime: '10:00', note: '' }, w.deliveryFormConfig || {}, t.schedule || {}),
       googleForm: t.googleForm || null,
       googleMapsKey: t.googleMapsKey || '',
+      submitLabel: t.submitLabel || 'Pesan Sekarang',
       testMode: !!t.testMode || testFlag(),
       floatingWA: t.floatingWA !== undefined ? t.floatingWA : (w.floatingWAConfig || null),
       related: t.relatedCount === 0 ? 0 : (t.relatedCount || 8),
@@ -428,7 +429,7 @@
 
     var act = el('div', { class: 'tk-actions' });
     act.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost', text: '← Kembali', onclick: function () { destroyMap(); state.step = 'type'; render(); } }));
-    act.appendChild(el('button', { type: 'button', class: 'tk-btn tk-primary', id: 'tk-submit', text: 'Pesan via WhatsApp', onclick: submit }));
+    act.appendChild(el('button', { type: 'button', class: 'tk-btn tk-primary', id: 'tk-submit', text: C.submitLabel, onclick: submit }));
     a.appendChild(act);
     if (state.type === 'delivery') setTimeout(initMap, 30);
   }
