@@ -1,5 +1,5 @@
 /*!
- * Toko Checkout v1.0.5
+ * Toko Checkout v1.0.6
  * Keranjang + checkout WhatsApp untuk toko di Blogger.
  * (c) 2026 Deni Ardini. Seluruh hak cipta dilindungi.
  *
@@ -18,7 +18,7 @@
   'use strict';
   if (w.TokoCheckout && w.TokoCheckout.version) return;
 
-  var VERSION = '1.0.5';
+  var VERSION = '1.0.6';
   var CART_KEY = 'toko-cart';
   var C = {};
 
@@ -105,12 +105,11 @@
   function bodyFor(id, fromEl) {
     var v = $('variation-' + id) || $('addon-' + id);
     if (v) {
-      // <textarea>/<template>: isi postingan disimpan sebagai teks, gambar tidak diunduh.
-      if (v.tagName === 'TEXTAREA') {
-        if (!v._tkBody) { var t = d.createElement('template'); t.innerHTML = v.value; v._tkBody = t.content; }
-        return v._tkBody;
+      // Isi postingan disimpan sebagai teks (data-body / textarea / template), gambar tidak diunduh.
+      if (!v._tkBody && (v.tagName === 'TEXTAREA' || v.hasAttribute('data-body'))) {
+        var t = d.createElement('template'); t.innerHTML = v.tagName === 'TEXTAREA' ? v.value : v.getAttribute('data-body'); v._tkBody = t.content;
       }
-      return v.content || v;
+      return v._tkBody || v.content || v;
     }
     var card = fromEl && fromEl.closest ? fromEl.closest('.post') : null;
     if (card) return card;
@@ -160,6 +159,7 @@
     qsa('.price-format[id^="price-"], .price-coret-format[id^="price-coret-"]', scope).forEach(function (e) {
       if (e.getAttribute('data-tk')) return;
       var raw = e.textContent;
+      if (!/\S/.test(raw)) { var src = bodyFor(e.id.replace(/^price-(coret-)?/, ''), e); raw = (src && src.textContent) || ''; }
       var info = parseText(raw);
       e.setAttribute('data-tk', '1');
       if (info.price == null && info.coret == null && /^\s*Rp\s*[0-9.]+\s*$/.test(raw)) { e.setAttribute('data-price', toNum(raw)); return; }
