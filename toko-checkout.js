@@ -1,5 +1,5 @@
 /*!
- * Toko Checkout v1.0.0
+ * Toko Checkout v1.0.1
  * Keranjang + checkout WhatsApp untuk toko di Blogger.
  * (c) 2026 Deni Ardini. Seluruh hak cipta dilindungi.
  *
@@ -18,7 +18,7 @@
   'use strict';
   if (w.TokoCheckout && w.TokoCheckout.version) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var CART_KEY = 'toko-cart';
   var C = {};
 
@@ -75,6 +75,7 @@
       schedule: Object.assign({ enabled: true, minDateOffset: 0, minTimeOffset: 30, defaultTime: '10:00', note: '' }, w.deliveryFormConfig || {}, t.schedule || {}),
       googleForm: t.googleForm || null,
       googleMapsKey: t.googleMapsKey || '',
+      testMode: !!t.testMode,
       floatingWA: t.floatingWA !== undefined ? t.floatingWA : (w.floatingWAConfig || null),
       related: t.relatedCount === 0 ? 0 : (t.relatedCount || 8),
       hours: t.hours || null,
@@ -95,12 +96,13 @@
 
   // Cari sumber isi postingan untuk produk tertentu (kartu atau halaman produk).
   function bodyFor(id, fromEl) {
-    var single = fromEl && fromEl.closest ? fromEl.closest('.single-post') : null;
-    if (single) return qs('.post-body', single) || single;
     var v = $('variation-' + id) || $('addon-' + id);
     if (v) return v;
-    var p = $('price-' + id);
-    return p || null;
+    var card = fromEl && fromEl.closest ? fromEl.closest('.post') : null;
+    if (card) return card;
+    var single = fromEl && fromEl.closest ? fromEl.closest('.single-post') : null;
+    if (single) return qs('.post-body', single) || single;
+    return fromEl || null;
   }
 
   function parseOptionItem(li, base) {
@@ -308,14 +310,14 @@
     var m = modal(); if (!m) return;
     loadCart();
     state.step = 'cart';
-    m.classList.add('tk-open');
-    m.style.display = 'flex';
+    m.classList.add('show', 'tk-open');
+    m.style.display = 'block';
     d.body.classList.add('tk-noscroll');
     render();
   }
   function hideCart() {
     var m = modal(); if (!m) return;
-    m.classList.remove('tk-open');
+    m.classList.remove('show', 'tk-open');
     m.style.display = 'none';
     d.body.classList.remove('tk-noscroll');
     destroyMap();
@@ -461,6 +463,7 @@
     return wrap;
   }
   function payInstruction(txt) {
+    txt = String(txt).replace(/%0A/gi, '\n').replace(/%20/g, ' ');
     var html = esc(txt).replace(/\[(https?:\/\/[^\]\s]+)\]/g, function (m, u) { return '<img class="tk-qris" alt="QRIS" loading="lazy" src="' + u + '">'; });
     return html.replace(/\n/g, '<br>');
   }
@@ -738,7 +741,7 @@
     var msg = L.join('\n');
 
     var detail = cart.map(function (it) { return cleanTitle(it.title) + (it.options ? ' (' + it.options + ')' : '') + ' x' + it.qty + ' = ' + rp(it.qty * it.unit) + (it.note ? ' [' + it.note + ']' : ''); }).join('\n');
-    sendForm({ invoice: inv, jenis: t.label, nama: name.trim(), wa: phone, alamat: addr.trim(), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
+    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label, nama: name.trim(), wa: phone, alamat: addr.trim(), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
 
     var sold = cart.slice();
     cart = []; saveCart();
@@ -751,6 +754,11 @@
       a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: 'Tutup', onclick: hideCart }));
     }
     if (w.TOKO_CONFIG && typeof w.TOKO_CONFIG.onOrder === 'function') { try { w.TOKO_CONFIG.onOrder({ invoice: inv, total: tt.total, items: sold }); } catch (e) { } }
+    if (C.testMode) {
+      if (w.console) console.log('[TokoCheckout TEST] Pesan WA ke ' + C.wa + ':\n' + msg);
+      if (a) a.insertBefore(el('pre', { class: 'tk-preview', id: 'tk-preview', text: 'MODE TES \u2014 WhatsApp tidak dibuka.\nTujuan: ' + C.wa + '\n\n' + msg }), a.firstChild);
+      return;
+    }
     setTimeout(function () { w.location.href = url; }, 350);
   }
 
@@ -830,7 +838,7 @@
     var P = c.primary || '#CC0000', A = c.accent || '#FAA819', D = c.dark || '#59231E', B = c.soft || '#FFF1D8', G = c.green || '#308D44';
     var s = el('style', { id: 'tk-css' });
     s.textContent = [
-      '.cart-modal.tk-open{display:flex!important;align-items:flex-start;justify-content:center}',
+      '.cart-modal.tk-open{display:block!important;opacity:1!important}',
       'body.tk-noscroll{overflow:hidden}',
       '#cart-items{color:' + D + '}',
       '.tk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;line-height:1.2}',
@@ -878,6 +886,7 @@
       '#tk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}',
       '.tk-bounce{animation:tkb .6s}', '@keyframes tkb{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}',
       '.tk-habis{background:#bbb!important;color:#fff!important}',
+      '.tk-preview{white-space:pre-wrap;font-size:12px;background:#fff;border:1px dashed ' + P + ';border-radius:10px;padding:10px;max-height:260px;overflow:auto}',
       '#tk-wa-float{position:fixed;left:16px;bottom:16px;width:54px;height:54px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9990}',
       '.post-body ul.variations,.post-body ul.variations2,.post-body ul.addon,.post-body p:has(+ul.variations),.post-body p:has(+ul.variations2),.post-body p:has(+ul.addon){display:none!important}',
       '@media (max-width:480px){.tk-row2{flex-direction:column;gap:0}}'
