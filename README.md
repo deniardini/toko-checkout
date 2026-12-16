@@ -33,11 +33,11 @@ window.TOKO_CONFIG = {
   shippingDiscount: { minOrder: 500000, discount: 10000 },// opsional
   googleMapsKey: '',      // opsional, API key Google Maps (Maps JavaScript API + Places API (New))
   googleForm: null,       // opsional, lihat di bawah
-  testMode: false         // true = WhatsApp tidak dibuka, pesan hanya ditampilkan (untuk uji coba)
+  testMode: false         // true = semua pengunjung mode tes. Untuk tes di HP sendiri saja: buka website dengan ?tes=1 (matikan dengan ?tes=0)
 };
 //]]>
 </script>
-<script src="https://cdn.jsdelivr.net/gh/deniardini/toko-checkout@v1.0.1/toko-checkout.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/deniardini/toko-checkout@v1.0.3/toko-checkout.min.js"></script>
 ```
 
 Kalau `TOKO_CONFIG` tidak diisi, skrip memakai pengaturan lama dari tema (`waNumber`, `outletLocation`, `flatRate`, `perKMRate`, `maxDeliveryDistance`, `paymentMethods`, dst.), jadi tema lama bisa langsung jalan.
@@ -50,6 +50,7 @@ Kalau `TOKO_CONFIG` tidak diisi, skrip memakai pengaturan lama dari tema (`waNum
 | `hours` | `{ open: '07:00', close: '21:00', closedDays: ['minggu'], closedNote }` |
 | `floatingWA` | `{ enabled: true, waNumber, message }` atau `false` |
 | `relatedCount` | jumlah Produk Terkait (0 = mati) |
+| `submitLabel` | tulisan tombol terakhir di checkout (default `'Pesan Sekarang'`) |
 | `titlePrefix` | awalan judul yang disembunyikan di keranjang, mis. `'MPOK NINI'` |
 | `colors` | `{ primary, accent, dark, soft, green }` |
 
@@ -76,6 +77,6 @@ googleForm: {
 ```
 
 ## Versi
-Pakai tag versi (`@v1.0.1`) di website supaya perubahan baru tidak langsung mengenai semua website. Setelah versi baru dites, naikkan tag di masing-masing website.
+Pakai tag versi (`@v1.0.3`) di website supaya perubahan baru tidak langsung mengenai semua website. Setelah versi baru dites, naikkan tag di masing-masing website.
 
 © 2026 Deni Ardini. Seluruh hak cipta dilindungi.
