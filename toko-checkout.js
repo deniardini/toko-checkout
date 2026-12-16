@@ -1,5 +1,5 @@
 /*!
- * Toko Checkout v1.0.1
+ * Toko Checkout v1.0.2
  * Keranjang + checkout WhatsApp untuk toko di Blogger.
  * (c) 2026 Deni Ardini. Seluruh hak cipta dilindungi.
  *
@@ -18,7 +18,7 @@
   'use strict';
   if (w.TokoCheckout && w.TokoCheckout.version) return;
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   var CART_KEY = 'toko-cart';
   var C = {};
 
@@ -75,13 +75,19 @@
       schedule: Object.assign({ enabled: true, minDateOffset: 0, minTimeOffset: 30, defaultTime: '10:00', note: '' }, w.deliveryFormConfig || {}, t.schedule || {}),
       googleForm: t.googleForm || null,
       googleMapsKey: t.googleMapsKey || '',
-      testMode: !!t.testMode,
+      testMode: !!t.testMode || testFlag(),
       floatingWA: t.floatingWA !== undefined ? t.floatingWA : (w.floatingWAConfig || null),
       related: t.relatedCount === 0 ? 0 : (t.relatedCount || 8),
       hours: t.hours || null,
       titlePrefixRe: t.titlePrefix ? new RegExp('^\\s*' + t.titlePrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-\\u2013|]\\s*', 'i') : null
     };
     if (C.titlePrefixRe) cleanTitle = function (s) { return String(s || '').replace(C.titlePrefixRe, '').trim(); };
+  }
+
+  // Mode tes per perangkat: buka website dengan ?tes=1 (aktif) atau ?tes=0 (mati).
+  function testFlag() {
+    try { var q = new URLSearchParams(location.search).get('tes'); if (q === '1') store('tk-test', '1'); if (q === '0') store('tk-test', null); } catch (e) { }
+    return store('tk-test') === '1';
   }
 
   /* ---------------------------------------------------- product parsing */
@@ -463,7 +469,7 @@
     return wrap;
   }
   function payInstruction(txt) {
-    txt = String(txt).replace(/%0A/gi, '\n').replace(/%20/g, ' ');
+    txt = String(txt).replace(/%0A/gi, '\n');
     var html = esc(txt).replace(/\[(https?:\/\/[^\]\s]+)\]/g, function (m, u) { return '<img class="tk-qris" alt="QRIS" loading="lazy" src="' + u + '">'; });
     return html.replace(/\n/g, '<br>');
   }
@@ -886,6 +892,7 @@
       '#tk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}',
       '.tk-bounce{animation:tkb .6s}', '@keyframes tkb{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}',
       '.tk-habis{background:#bbb!important;color:#fff!important}',
+      '#tk-testbadge{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:0 0 8px 8px;z-index:100002;opacity:.85}',
       '.tk-preview{white-space:pre-wrap;font-size:12px;background:#fff;border:1px dashed ' + P + ';border-radius:10px;padding:10px;max-height:260px;overflow:auto}',
       '#tk-wa-float{position:fixed;left:16px;bottom:16px;width:54px;height:54px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9990}',
       '.post-body ul.variations,.post-body ul.variations2,.post-body ul.addon,.post-body p:has(+ul.variations),.post-body p:has(+ul.variations2),.post-body p:has(+ul.addon){display:none!important}',
@@ -904,6 +911,7 @@
     related();
     floatingWA();
     setSliderMargin();
+    if (C.testMode && !$('tk-testbadge')) d.body.appendChild(el('div', { id: 'tk-testbadge', text: 'MODE TES \u2014 pesanan tidak dikirim' }));
     w.addEventListener('resize', setSliderMargin);
     w.addEventListener('storage', function (e) { if (e.key === CART_KEY) { loadCart(); updateCount(); } });
     var m = modal();
@@ -922,7 +930,7 @@
   w.shareProduct = shareProduct;
   w.setSliderMargin = setSliderMargin;
   w.updateCartCount = updateCount;
-  w.TokoCheckout = { version: VERSION, config: function () { return C; }, cart: function () { return cart.slice(); }, clear: function () { cart = []; saveCart(); }, reload: function () { loadConfig(); renderPrices(); } };
+  w.TokoCheckout = { version: VERSION, config: function () { return C; }, cart: function () { return cart.slice(); }, clear: function () { cart = []; saveCart(); }, reload: function () { loadConfig(); renderPrices(); }, setLocation: function (lat, lng) { setPoint(+lat, +lng, 16); } };
 
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })(window, document);
