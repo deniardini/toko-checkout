@@ -18,7 +18,7 @@
   'use strict';
   if (w.TokoCheckout && w.TokoCheckout.version) return;
 
-  var VERSION = '1.0.6';
+  var VERSION = '1.0.7';
   var CART_KEY = 'toko-cart';
   var C = {};
 
@@ -37,6 +37,18 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
+  // Ikon garis (line icons) — kesan rapi & dewasa, ganti emoji. stroke = currentColor.
+  var ICO = {
+    delivery: '<path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/>',
+    takeaway: '<path d="M4 9l1-4h14l1 4"/><path d="M5 9v10h14V9"/><path d="M9 19v-5h6v5"/><path d="M4 9h16"/>',
+    ekspedisi: '<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/>',
+    cart: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+    pin: '<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/>'
+  };
+  function ico(k, size) { var p = ICO[k]; return p ? '<svg class="tk-ico" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' : ''; }
+  function typeIcon(k, t) { return (C.iconStyle === 'emoji' && t.icon) ? esc(t.icon) : ico(k, 26); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rp(n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
   function toNum(s) { if (s == null) return null; var v = String(s).replace(/[^0-9]/g, ''); return v ? parseInt(v, 10) : null; }
@@ -347,7 +359,7 @@
 
   function renderCart(a) {
     if (!cart.length) {
-      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">🛒</div><p>Keranjang masih kosong.</p>'));
+      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">' + ico('cart', 40) + '</div><p>Keranjang masih kosong.</p>'));
       a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: 'Lanjut Belanja', onclick: hideCart }));
       return;
     }
@@ -384,7 +396,7 @@
     ['delivery', 'takeaway', 'ekspedisi'].forEach(function (k) {
       var t = C.types[k]; if (!t) return;
       var b = el('button', { type: 'button', class: 'tk-type', onclick: function () { state.type = k; state.step = 'form'; state.payment = null; render(); } });
-      b.innerHTML = '<span class="tk-type-ic">' + esc(t.icon || '') + '</span><span><b>' + esc(t.label) + '</b><small>' + esc(t.desc || '') + '</small></span>';
+      b.innerHTML = '<span class="tk-type-ic">' + typeIcon(k, t) + '</span><span><b>' + esc(t.label) + '</b><small>' + esc(t.desc || '') + '</small></span>';
       a.appendChild(b);
     });
     a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: '← Kembali ke Keranjang', onclick: function () { state.step = 'cart'; render(); } }));
@@ -409,7 +421,7 @@
 
   function renderForm(a) {
     var t = C.types[state.type];
-    a.appendChild(el('h4', { class: 'tk-step' }, esc(t.icon || '') + ' ' + esc(t.label)));
+    a.appendChild(el('h4', { class: 'tk-step' }, '<span class="tk-step-ic">' + typeIcon(state.type, t) + '</span>' + esc(t.label)));
     if (t.note) a.appendChild(el('div', { class: 'tk-note-box', text: t.note }));
     if (closedNow()) a.appendChild(el('div', { class: 'tk-note-box', text: C.hours.closedNote || 'Toko sedang tutup. Pesanan akan diproses pada jam buka berikutnya.' }));
 
@@ -515,7 +527,7 @@
   var map = null, marker = null, gm = null;
   function locationBlock() {
     var box = el('div', { class: 'tk-loc' });
-    box.appendChild(el('div', { class: 'tk-loc-title', text: '📍 Titik Antar' }));
+    box.appendChild(el('div', { class: 'tk-loc-title' }, ico('pin', 18) + '<span>Titik Antar</span>'));
     var row = el('div', { class: 'tk-loc-row' });
     var q = el('input', { type: 'text', id: 'tk-q', class: 'tk-input', placeholder: 'Cari alamat, perumahan, kantor, atau patokan', autocomplete: 'off' });
     var go = el('button', { type: 'button', class: 'tk-btn tk-primary tk-sm', text: 'Cari' });
@@ -523,7 +535,7 @@
     box.appendChild(row);
     var list = el('div', { class: 'tk-results', id: 'tk-results' });
     box.appendChild(list);
-    box.appendChild(el('button', { type: 'button', class: 'tk-btn tk-dark tk-block tk-sm', text: '📱 Pakai Lokasi HP Saya', onclick: myLocation }));
+    box.appendChild(el('button', { type: 'button', class: 'tk-btn tk-dark tk-block tk-sm', onclick: myLocation }, ico('pin', 16) + '<span>Pakai Lokasi HP Saya</span>'));
     box.appendChild(el('div', { class: 'tk-muted', text: 'Atau ketuk langsung di peta, lalu geser titiknya bila perlu.' }));
     box.appendChild(el('div', { class: 'tk-locinfo', id: 'tk-locinfo' }));
     box.appendChild(el('div', { class: 'tk-map', id: 'tk-map' }));
@@ -727,7 +739,7 @@
     var L = [];
     L.push('*PESANAN BARU — ' + C.storeName + '*');
     L.push('No. Order: ' + inv);
-    L.push('Jenis: ' + (t.icon ? t.icon + ' ' : '') + t.label);
+    L.push('Jenis: ' + ((C.iconStyle === 'emoji' && t.icon) ? t.icon + ' ' : '') + t.label);
     L.push('');
     cart.forEach(function (it, i) {
       L.push((i + 1) + '. *' + cleanTitle(it.title) + '*' + (it.options ? ' (' + it.options + ')' : ''));
@@ -763,7 +775,7 @@
     var a = area();
     if (a) {
       a.innerHTML = '';
-      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">✅</div><p><b>Pesanan siap dikirim!</b><br>WhatsApp akan terbuka. Tekan <b>Kirim</b> di WhatsApp supaya pesanan masuk ke CS kami.</p>'));
+      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">' + ico('check', 44) + '</div><p><b>Pesanan siap dikirim!</b><br>WhatsApp akan terbuka. Tekan <b>Kirim</b> di WhatsApp supaya pesanan masuk ke CS kami.</p>'));
       a.appendChild(el('a', { class: 'tk-btn tk-green tk-block', href: url, target: '_blank', rel: 'noopener', text: 'Buka WhatsApp' }));
       a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: 'Tutup', onclick: hideCart }));
     }
@@ -875,7 +887,7 @@
       '.tk-muted{font-size:12px;color:#8a6a63;margin-top:4px}', '.tk-err{display:none;color:' + P + ';font-size:12.5px;font-weight:600;margin-top:4px}',
       '.tk-step{margin:4px 0 12px;font-size:16px}', '.tk-note-box{background:' + B + ';border-left:3px solid ' + A + ';padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:10px}',
       '.tk-type{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #f0dfc4;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;font:inherit;color:' + D + '}',
-      '.tk-type:hover{border-color:' + A + '}', '.tk-type-ic{font-size:26px}', '.tk-type b{display:block;font-size:15px}', '.tk-type small{color:#8a6a63;font-size:12.5px}',
+      '.tk-type:hover{border-color:' + A + '}', '.tk-type-ic{font-size:26px;color:' + A + ';display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #ecdcc0;border-radius:50%;flex:0 0 44px}', '.tk-step-ic{display:inline-flex;vertical-align:-6px;margin-right:8px;color:' + A + '}', '.tk-step-ic .tk-ico{width:22px;height:22px}', '.tk-empty-ic{color:' + A + '}', '.tk-btn .tk-ico{vertical-align:-3px;margin-right:6px}', '.tk-loc-title{display:flex;align-items:center}', '.tk-ico{display:inline-block;flex:0 0 auto}', '.tk-type b{display:block;font-size:15px}', '.tk-type small{color:#8a6a63;font-size:12.5px}',
       '.tk-field{margin-bottom:12px}', '.tk-label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}',
       '.tk-row2{display:flex;gap:8px}', '.tk-row2 .tk-field{flex:1}',
       '.tk-pays{display:flex;gap:8px;flex-wrap:wrap}', '.tk-pay{flex:1;min-width:110px;background:#fff;border:1px solid #e2cdb0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer;color:' + D + '}',
