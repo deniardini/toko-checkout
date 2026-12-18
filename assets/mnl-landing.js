@@ -259,7 +259,8 @@
   }
 
   /* Harga paket selalu ikut data produk terbaru */
-  if (HOME) try {
+  if (HOME) (function () { var run = function () { setTimeout(prices, 2500); }; if (document.readyState === 'complete') run(); else window.addEventListener('load', run); })();
+  function prices() { try {
     fetch('/feeds/posts/default?alt=json&max-results=150').then(function (r) { return r.json(); }).then(function (j) {
       var map = {};
       (j.feed.entry || []).forEach(function (e) {
@@ -272,5 +273,5 @@
         if (v) a.querySelector('.mnl-pr').textContent = rp(v);
       });
     }).catch(function () { });
-  } catch (x) { }
+  } catch (x) { } }
 })();
