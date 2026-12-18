@@ -166,15 +166,17 @@ function site_header($active) {
   if ($maps) $links[] = array('Lokasi Toko', $maps, true);
   foreach (menu_pages() as $mp) $links[] = array($mp['title'], '/halaman/' . $mp['slug']);
   if (articles(1)) $links[] = array('Artikel', '/artikel');
+  $mpc = setting_json('menu_pc'); if ($mpc) { $links = array(); foreach ($mpc as $m) if (!isset($m['on']) || $m['on']) $links[] = array($m['t'], $m['u'], !empty($m['nw'])); }
+  $mhp = setting_json('menu_hp');
   ob_start(); ?>
 <header class="header"><div class="container"><div class="header-content">
 <div class="logo"><div class="section" id="header"><div class="widget Header" id="Header1"><div id="header-inner"><a href="/" style="display: block"><?php if (setting('logo')): ?><img alt="<?= h($name) ?>" id="Header1_headerimg" src="<?= h(setting('logo')) ?>" style="display: block"><?php else: ?><span class="tb-logo-txt"><?= h($name) ?></span><?php endif; ?></a></div></div></div></div>
 <nav aria-label="Menu utama" class="mn-dnav"><?php foreach ($links as $l): ?><a<?= $l[1] === $active ? ' class="on"' : '' ?> href="<?= h($l[1]) ?>"<?= !empty($l[2]) ? ' target="_blank" rel="noopener"' : '' ?>><?= h($l[0]) ?></a><?php endforeach; ?></nav>
 <div class="search-container"><form action="/cari" class="search-form" method="get"><input class="search-input" name="q" placeholder="Cari produk..." required type="text"><button aria-label="Cari" class="search-btn" type="submit"><?= icon('search') ?></button></form></div>
 <?php if (setting('night_mode', 'off') === 'toggle'): ?><button type="button" class="tb-nightbtn" aria-label="Ganti mode siang / malam" title="Mode siang / malam" onclick="window.tbNight&&tbNight()"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button><?php endif; ?><button aria-label="Toggle Menu" class="mobile-menu-toggle" id="menuToggle"><?= icon('menu') ?></button>
-<nav class="navbar-menu" id="navbarMenu"><div class="pages-menu section" id="pages-menu"><div class="widget PageList" id="PageList1"><a class="mn-home-link" href="/">Beranda</a><a class="mn-home-link" href="/produk">Semua Produk</a></div></div>
+<?php if ($mhp): ?><nav class="navbar-menu" id="navbarMenu"><?= menu_hp_html($mhp) ?></nav><?php else: ?><nav class="navbar-menu" id="navbarMenu"><div class="pages-menu section" id="pages-menu"><div class="widget PageList" id="PageList1"><a class="mn-home-link" href="/">Beranda</a><a class="mn-home-link" href="/produk">Semua Produk</a></div></div>
 <div class="bd-menu-extra"><div class="bd-menu-title">Kategori Produk</div><?php foreach ($cats as $c): ?><a href="/kategori/<?= h($c['slug']) ?>"><?= h($c['name']) ?></a><?php endforeach; ?>
-<div class="bd-menu-title">Info Toko</div><?php if ($maps): ?><a href="<?= h($maps) ?>" rel="noopener" target="_blank">Lokasi Toko</a><?php endif; ?><?php foreach (db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll() as $pg): ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?><a href="/artikel">Artikel</a><?php endif; ?></div></nav>
+<div class="bd-menu-title">Info Toko</div><?php if ($maps): ?><a href="<?= h($maps) ?>" rel="noopener" target="_blank">Lokasi Toko</a><?php endif; ?><?php foreach (db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll() as $pg): ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?><a href="/artikel">Artikel</a><?php endif; ?></div></nav><?php endif; ?>
 </div></div></header>
 <?php return ob_get_clean();
 }
@@ -472,3 +474,32 @@ function night_vars($c) {
   $o .= '--nt-btn-t:' . h($c('color_button_text', '#2E140C')) . ';'; // teks tombol tetap kontras di atas tombol berwarna
   return $o;
 }
+
+/* ---------- Menu header buatan sendiri ---------- */
+function menu_hp_html($items) {
+  $top = ''; $rest = ''; $seenH = false;
+  foreach ($items as $m) {
+    if (isset($m['on']) && !$m['on']) continue;
+    if (isset($m['k']) && $m['k'] === 'h') { $seenH = true; $rest .= '<div class="bd-menu-title">' . h($m['t']) . '</div>'; continue; }
+    $a = '<a' . (!$seenH ? ' class="mn-home-link"' : '') . ' href="' . h($m['u']) . '"' . (!empty($m['nw']) ? ' target="_blank" rel="noopener"' : '') . '>' . h($m['t']) . '</a>';
+    if ($seenH) $rest .= $a; else $top .= $a;
+  }
+  return '<div class="pages-menu section" id="pages-menu"><div class="widget PageList" id="PageList1">' . $top . '</div></div>' . ($rest ? '<div class="bd-menu-extra">' . $rest . '</div>' : '');
+}
+function menu_auto() {
+  $pc = array(array('t' => 'Beranda', 'u' => '/'), array('t' => 'Semua Produk', 'u' => '/produk'));
+  foreach (categories() as $c) if (!empty($c['in_menu'])) $pc[] = array('t' => $c['name'], 'u' => '/kategori/' . $c['slug']);
+  $loc = setting_json('outlets'); $maps = $loc && !empty($loc[0]['maps']) ? $loc[0]['maps'] : '';
+  if ($maps) $pc[] = array('t' => 'Lokasi Toko', 'u' => $maps, 'nw' => 1);
+  foreach (menu_pages() as $mp) $pc[] = array('t' => $mp['title'], 'u' => '/halaman/' . $mp['slug']);
+  if (articles(1)) $pc[] = array('t' => 'Artikel', 'u' => '/artikel');
+  $hp = array(array('t' => 'Beranda', 'u' => '/'), array('t' => 'Semua Produk', 'u' => '/produk'), array('k' => 'h', 't' => 'Kategori Produk'));
+  foreach (categories() as $c) $hp[] = array('t' => $c['name'], 'u' => '/kategori/' . $c['slug']);
+  $hp[] = array('k' => 'h', 't' => 'Info Toko');
+  if ($maps) $hp[] = array('t' => 'Lokasi Toko', 'u' => $maps, 'nw' => 1);
+  foreach (db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll() as $pg) $hp[] = array('t' => $pg['title'], 'u' => '/halaman/' . $pg['slug']);
+  if (articles(1)) $hp[] = array('t' => 'Artikel', 'u' => '/artikel');
+  foreach (array(&$pc, &$hp) as &$L) foreach ($L as &$m) $m['on'] = 1;
+  return array('pc' => $pc, 'hp' => $hp);
+}
+

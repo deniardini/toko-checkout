@@ -101,6 +101,60 @@
     var dp = $('#delpage'); if (dp) dp.onclick = function () { if (confirm('Hapus halaman ini?')) post('/kelola/halaman/ubah', { delete: dp.dataset.id }).then(function () { location.href = '/kelola/halaman'; }); };
   }
 
+  /* ---------- Menu header ---------- */
+  var me = $('#menued');
+  if (me) {
+    var M = JSON.parse(me.dataset.m), ML = JSON.parse(me.dataset.links || '[]'), openM = {}, mdirty = false;
+    function mLink(val, onchange) {
+      var w = document.createElement('div'); w.className = 'lnk'; var sel = document.createElement('select'), inp = document.createElement('input'); inp.placeholder = 'Ketik alamat, mis. /halaman/faq atau https://…';
+      var groups = {}; ML.forEach(function (l) { if (!groups[l[0]]) { groups[l[0]] = document.createElement('optgroup'); groups[l[0]].label = l[0]; sel.appendChild(groups[l[0]]); } var o = document.createElement('option'); o.value = l[2]; o.textContent = l[1]; groups[l[0]].appendChild(o); });
+      var oth = document.createElement('option'); oth.value = '__lain'; oth.textContent = 'Alamat lain (ketik sendiri)…'; sel.appendChild(oth);
+      if (ML.some(function (l) { return l[2] === val; })) { sel.value = val; inp.hidden = true; } else { sel.value = '__lain'; inp.value = val || ''; }
+      sel.onchange = function () { if (sel.value === '__lain') { inp.hidden = false; inp.focus(); onchange(inp.value); } else { inp.hidden = true; onchange(sel.value); } };
+      inp.oninput = function () { onchange(inp.value); };
+      w.appendChild(sel); w.appendChild(inp); return w;
+    }
+    function mDirty(v) { mdirty = v; var d = $('#mdirty'); if (d) d.hidden = !v; }
+    window.addEventListener('beforeunload', function (e) { if (mdirty) { e.preventDefault(); e.returnValue = ''; } });
+    me.innerHTML = '<div class="mn-tools"><button type="button" class="btn s ghost" id="mimp">⟳ Ambil dari web sumber</button><span class="muted">' + (M.src ? 'Sumber: ' + esc(M.src) : 'Web sumber belum diisi (menu Cadangan & Aktivasi)') + '</span></div><div class="mn-cols"><div class="mn-col" data-k="pc"></div><div class="mn-col" data-k="hp"></div></div><div class="a-save mn-save"><button type="button" class="btn" id="msave">Simpan menu</button><span id="mdirty" class="tb-dirty" hidden>● Ada perubahan belum disimpan</span><span id="mmsg"></span></div>';
+    var TITLE = { pc: ['Menu PC', 'Deretan menu di atas, layar laptop/komputer'], hp: ['Menu HP', 'Isi tombol ☰ di layar HP. Bisa pakai judul grup.'] };
+    function drawCol(k) {
+      var col = $('.mn-col[data-k="' + k + '"]', me), L = M[k], auto = M['auto_' + k];
+      col.innerHTML = '<div class="mn-hd"><div><b>' + TITLE[k][0] + '</b><small>' + TITLE[k][1] + '</small></div><label class="mn-auto"><span class="sw"><input type="checkbox"' + (auto ? ' checked' : '') + '><i></i></span><small>Otomatis</small></label></div>' + (auto ? '<p class="sc-note">Menu dibuat otomatis dari kategori & halaman. Matikan "Otomatis" untuk mengatur sendiri.</p>' : '') + '<div class="mn-list"></div>' + (auto ? '' : '<div class="mn-add"><button type="button" class="btn s ghost" data-add="l">+ Menu</button>' + (k === 'hp' ? '<button type="button" class="btn s ghost" data-add="h">+ Judul grup</button>' : '') + '</div>');
+      $('.mn-auto input', col).onchange = function () { M['auto_' + k] = this.checked; mDirty(true); drawCol(k); };
+      var add = $('.mn-add', col); if (add) add.onclick = function (e) { var a = e.target.dataset.add; if (!a) return; var n = a === 'h' ? { k: 'h', t: 'Judul grup', on: 1 } : { t: 'Menu baru', u: '/', on: 1 }; L.push(n); openM[k] = n; mDirty(true); drawCol(k); };
+      var list = $('.mn-list', col);
+      L.forEach(function (m, idx) {
+        var isH = m.k === 'h', on = +m.on !== 0, isOpen = openM[k] === m;
+        var c = document.createElement('div'); c.className = 'sc mn-it' + (isH ? ' mn-h' : '') + (on ? '' : ' off') + (isOpen ? ' open' : '') + (auto ? ' ro' : '');
+        c.innerHTML = '<div class="sc-hd">' + (auto ? '' : '<span class="sc-h" draggable="true" title="Seret untuk pindah urutan">⠿</span>') + '<span class="sc-t"><b>' + esc(m.t) + '</b>' + (isH ? '<small>Judul grup</small>' : '<small>' + esc(m.u || '') + (m.nw ? ' · tab baru' : '') + '</small>') + '</span>' + (auto ? '' : '<span class="sc-ar"><button type="button" data-a="u" title="Naik">↑</button><button type="button" data-a="d" title="Turun">↓</button></span><label class="sw" title="Tampil / sembunyi"><input type="checkbox"' + (on ? ' checked' : '') + '><i></i></label>') + '</div><div class="sc-bd"></div>';
+        list.appendChild(c);
+        if (auto) return;
+        var hd = $('.sc-hd', c);
+        $('.sw input', hd).onchange = function () { m.on = this.checked ? 1 : 0; mDirty(true); drawCol(k); };
+        $('.sc-ar', hd).onclick = function (e) { var a = e.target.dataset.a; if (!a) return; e.stopPropagation(); var j = a === 'u' ? idx - 1 : idx + 1; if (j < 0 || j >= L.length) return; L.splice(j, 0, L.splice(idx, 1)[0]); mDirty(true); drawCol(k); };
+        hd.onclick = function (e) { if (e.target.closest('.sw') || e.target.closest('.sc-ar') || e.target.closest('.sc-h')) return; openM[k] = isOpen ? null : m; drawCol(k); };
+        var h = $('.sc-h', hd);
+        h.addEventListener('dragstart', function (e) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k + ':' + idx); c.classList.add('drag'); });
+        h.addEventListener('dragend', function () { c.classList.remove('drag'); });
+        c.addEventListener('dragover', function (e) { e.preventDefault(); c.classList.add('over'); });
+        c.addEventListener('dragleave', function () { c.classList.remove('over'); });
+        c.addEventListener('drop', function (e) { e.preventDefault(); c.classList.remove('over'); var d = e.dataTransfer.getData('text/plain').split(':'); if (d[0] !== k) return; var from = +d[1]; if (from === idx) return; var x = L.splice(from, 1)[0]; L.splice(L.indexOf(m) + (from < idx ? 1 : 0), 0, x); mDirty(true); drawCol(k); });
+        if (!isOpen) return;
+        var bd = $('.sc-bd', c), f = document.createElement('div'); f.className = 'a-form';
+        f.innerHTML = '<label>' + (isH ? 'Judul grup' : 'Nama menu') + '<input class="mt" value="' + esc(m.t) + '"></label>' + (isH ? '' : '<label>Tujuan</label><div class="mu"></div><label class="chk"><input type="checkbox" class="mnw"' + (m.nw ? ' checked' : '') + '> Buka di tab baru (untuk link ke luar web, mis. Google Maps)</label>') + '<div class="mn-act"><button type="button" class="btn s ghost danger">Hapus</button><button type="button" class="btn s" data-done>Selesai</button></div>';
+        bd.appendChild(f);
+        $('.mt', f).oninput = function () { m.t = this.value; $('.sc-t b', c).textContent = this.value; mDirty(true); };
+        if (!isH) { $('.mu', f).appendChild(mLink(m.u, function (v) { m.u = v; mDirty(true); })); $('.mnw', f).onchange = function () { m.nw = this.checked ? 1 : 0; mDirty(true); }; }
+        $('.danger', f).onclick = function () { if (!confirm('Hapus menu "' + m.t + '"?')) return; L.splice(L.indexOf(m), 1); openM[k] = null; mDirty(true); drawCol(k); };
+        $('[data-done]', f).onclick = function () { openM[k] = null; drawCol(k); };
+      });
+    }
+    drawCol('pc'); drawCol('hp');
+    $('#msave').onclick = function () { $('#mmsg').textContent = 'Menyimpan…'; post('/kelola/menu', { act: 'save', pc: M.pc, hp: M.hp, auto_pc: M.auto_pc, auto_hp: M.auto_hp }).then(function (j) { $('#mmsg').textContent = j.ok ? 'Tersimpan ✓' : 'Gagal menyimpan'; if (j.ok) mDirty(false); }); };
+    $('#mimp').onclick = function () { if (!confirm('Ambil menu PC & HP dari web sumber? Menu di layar ini akan diganti (belum tersimpan sampai Abang tekan Simpan).')) return; var b = this; b.disabled = true; b.textContent = 'Mengambil…'; post('/kelola/menu', { act: 'import' }).then(function (j) { b.disabled = false; b.textContent = '⟳ Ambil dari web sumber'; if (!j.ok) return alert(j.msg || 'Gagal'); M.pc = j.pc; M.hp = j.hp; M.auto_pc = false; M.auto_hp = false; mDirty(true); drawCol('pc'); drawCol('hp'); $('#mmsg').textContent = 'Menu terambil: ' + j.pc.length + ' menu PC, ' + j.hp.length + ' baris menu HP. Cek lalu tekan Simpan.'; }); };
+  }
+
   /* ---------- Produk per kategori ---------- */
   var pg = $('#pgroups');
   if (pg) {

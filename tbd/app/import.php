@@ -165,3 +165,35 @@ function tb_import_shop($src, $opt = array()) {
   set_setting('imported', now() . ' dari ' . $src);
   return $log;
 }
+
+/* ---------- Ambil menu header dari web sumber (Blogger) ---------- */
+function menu_map_url($u, $host) {
+  $u = trim(html_entity_decode($u, ENT_QUOTES, 'UTF-8')); $p = parse_url($u);
+  if (!$p) return array($u, 0);
+  $h = isset($p['host']) ? preg_replace('/^www\./', '', strtolower($p['host'])) : $host;
+  if ($h !== $host) return array($u, 1);
+  $path = isset($p['path']) ? rawurldecode($p['path']) : '/'; $q = isset($p['query']) ? $p['query'] : '';
+  if ($path === '' || $path === '/') return array('/', 0);
+  if (preg_match('~^/search/label/(.+)$~', $path, $m)) { $c = category_by('slug', slugify($m[1])); return array($c ? '/kategori/' . $c['slug'] : '/produk', 0); }
+  if ($path === '/search') return array('/produk', 0);
+  $r = db()->prepare('SELECT new_path FROM tb_redirects WHERE old_path=?'); $r->execute(array($path)); $to = $r->fetchColumn();
+  if ($to) return array($to, 0);
+  return array($path . ($q ? '?' . $q : ''), 0);
+}
+function menu_import($src) {
+  if (!$src) return array('ok' => false, 'msg' => 'Isi dulu alamat web sumber di menu Cadangan & Aktivasi.');
+  $html = imp_get(rtrim($src, '/') . '/');
+  if (!$html) return array('ok' => false, 'msg' => 'Web sumber tidak bisa dibuka.');
+  $host = preg_replace('/^www\./', '', strtolower(parse_url($src, PHP_URL_HOST)));
+  $d = new DOMDocument(); libxml_use_internal_errors(true); $d->loadHTML('<?xml encoding="utf-8"?>' . $html); libxml_clear_errors(); $x = new DOMXPath($d);
+  $txt = function ($n) { return trim(preg_replace('/\s+/u', ' ', $n->textContent)); };
+  $pc = array(); foreach ($x->query("//nav[contains(concat(' ',normalize-space(@class),' '),' mn-dnav ')]//a") as $a) { list($u, $nw) = menu_map_url($a->getAttribute('href'), $host); $pc[] = array('t' => $txt($a), 'u' => $u, 'nw' => $nw, 'on' => 1); }
+  $hp = array(); $nav = $x->query("//*[@id='navbarMenu']")->item(0);
+  if ($nav) foreach ($x->query(".//a | .//*[contains(concat(' ',normalize-space(@class),' '),' bd-menu-title ')]", $nav) as $n) {
+    if ($n->nodeName === 'a') { list($u, $nw) = menu_map_url($n->getAttribute('href'), $host); $hp[] = array('t' => $txt($n), 'u' => $u, 'nw' => $nw, 'on' => 1); }
+    else $hp[] = array('k' => 'h', 't' => $txt($n), 'on' => 1);
+  }
+  if (!$pc && !$hp) return array('ok' => false, 'msg' => 'Menu tidak ditemukan di web sumber.');
+  return array('ok' => true, 'pc' => $pc, 'hp' => $hp);
+}
+

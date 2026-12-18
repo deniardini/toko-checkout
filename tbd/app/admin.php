@@ -28,6 +28,7 @@ function admin_route($p) {
     case '/halaman/ubah': a_page_edit(); return;
     case '/pengaturan': a_settings(); return;
     case '/cadangan': a_backup(); return;
+    case '/menu': a_menu(); return;
     case '/tampilan': a_design(); return;
     case '/impor': require_once __DIR__ . '/import.php'; $in = json_decode(file_get_contents('php://input'), true) ?: array(); $src = isset($in['src']) ? trim($in['src']) : '';
       if (!preg_match('~^https?://[a-z0-9.-]+$~i', rtrim($src, '/'))) { json_out(array('ok' => false, 'msg' => 'Alamat tidak valid.')); return; }
@@ -46,13 +47,14 @@ function a_icon($k) {
     '/kategori' => 'M12 2 6.5 11h11L12 2zm5.5 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 21.5h8v-8H3v8z',
     '/halaman' => 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
     '/tampilan' => 'M3 3h8v8H3V3zm10 0h8v5h-8V3zM3 13h8v8H3v-8zm10-3h8v11h-8V10z',
+    '/menu' => 'M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h12v2H3v-2z',
     '/cadangan' => 'M12 2 4 5v6c0 5.25 3.4 10.2 8 11.5 4.6-1.3 8-6.25 8-11.5V5l-8-3zm-1 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9.5l-7 7z',
     '/pengaturan' => 'M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z');
   return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="' . (isset($p[$k]) ? $p[$k] : '') . '"/></svg>';
 }
 function a_head($t, $active = '') {
   header('Content-Type: text/html; charset=UTF-8');
-  $menu = array('/' => 'Ringkasan', '/pesanan' => 'Pesanan', '/produk' => 'Produk', '/kategori' => 'Kategori', '/halaman' => 'Halaman & Artikel', '/tampilan' => 'Tampilan', '/cadangan' => 'Cadangan & Aktivasi', '/pengaturan' => 'Pengaturan');
+  $menu = array('/' => 'Ringkasan', '/pesanan' => 'Pesanan', '/produk' => 'Produk', '/kategori' => 'Kategori', '/halaman' => 'Halaman & Artikel', '/tampilan' => 'Tampilan', '/menu' => 'Menu Header', '/cadangan' => 'Cadangan & Aktivasi', '/pengaturan' => 'Pengaturan');
   echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($t) . ' · Kelola ' . h(setting('store_name')) . '</title><link rel="stylesheet" href="/assets/admin.css?v=' . h(@filemtime(rtrim(cfg('docroot'), '/') . '/assets/admin.css')) . '"><script>try{if(localStorage.getItem(\'tb_night\')===\'1\')document.documentElement.classList.add(\'night\')}catch(e){}</script></head><body class="' . (is_admin() ? 'adm' : '') . ($active === '/tampilan' ? ' adm-wide' : '') . '">';
   if (is_admin()) {
     $live = setting('site_mode') === 'public'; $stb = setting('site_mode') === 'standby';
@@ -232,6 +234,21 @@ function a_page_edit() {
 }
 
 /* ---------------- Tampilan (desain beranda & warna) ---------------- */
+function a_menu() {
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $in = json_decode(file_get_contents('php://input'), true) ?: array(); $act = isset($in['act']) ? $in['act'] : '';
+    $clean = function ($L) { $o = array(); foreach ((array)$L as $m) { $t = trim((string)(isset($m['t']) ? $m['t'] : '')); if ($t === '') continue; $x = array('t' => $t, 'on' => !empty($m['on']) ? 1 : 0); if (isset($m['k']) && $m['k'] === 'h') $x['k'] = 'h'; else { $x['u'] = trim((string)(isset($m['u']) ? $m['u'] : '')) ?: '/'; if (!empty($m['nw'])) $x['nw'] = 1; } $o[] = $x; } return $o; };
+    if ($act === 'save') { foreach (array('pc', 'hp') as $k) set_setting('menu_' . $k, empty($in['auto_' . $k]) ? jenc($clean($in[$k])) : ''); json_out(array('ok' => true)); return; }
+    if ($act === 'import') { require_once __DIR__ . '/import.php'; $r = menu_import(setting('sync_src')); json_out($r); return; }
+    json_out(array('ok' => false)); return;
+  }
+  require_once __DIR__ . '/theme.php';
+  $auto = menu_auto(); $pc = setting_json('menu_pc'); $hp = setting_json('menu_hp');
+  $data = array('pc' => $pc ?: $auto['pc'], 'hp' => $hp ?: $auto['hp'], 'auto_pc' => !$pc, 'auto_hp' => !$hp, 'src' => setting('sync_src'));
+  a_head('Menu Header', '/menu');
+  echo '<div class="a-bar"><h1>Menu Header</h1></div><p class="muted" style="margin:-6px 0 14px">Atur menu di bagian atas web. <b>Menu PC</b> = deretan menu di layar laptop/komputer. <b>Menu HP</b> = isi tombol ☰ di layar HP. Klik menu untuk ubah nama & tujuannya, seret ⠿ atau ↑↓ untuk urutan, saklar = tampil/sembunyi.</p>';
+  echo '<div id="menued" data-m="' . h(jenc($data)) . '" data-links="' . h(jenc(a_link_choices())) . '"></div>'; a_foot();
+}
 function a_link_choices() {
   $L = array(array('Beranda', 'Bagian "Dodol buat siapa?"', '#mnl-pick'), array('Beranda', 'Bagian "Kirim sebagai hadiah"', '#mnl-gift'), array('Beranda', 'Bagian "Belanja per kategori"', '#mnl-kat'), array('Halaman', 'Beranda', '/'), array('Halaman', 'Semua produk', '/produk'), array('Halaman', 'Daftar artikel', '/artikel'));
   foreach (categories() as $c) $L[] = array('Kategori', $c['name'], '/kategori/' . $c['slug']);
