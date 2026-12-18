@@ -9,9 +9,20 @@ function admin_route($p) {
   $p = $p === '' ? '/' : $p;
   if ($p === '/setup') { a_setup(); return; }
   if ($p === '/keluar') { sess_start(); $_SESSION = array(); session_destroy(); header('Location: /kelola'); return; }
+  users_table();
   if (!is_admin()) { a_login(); return; }
   if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_ok()) { json_out(array('ok' => false, 'msg' => 'Sesi kedaluwarsa. Muat ulang halaman.'), 400); return; }
+  if (adm_role() === 'cs') {
+    if ($p === '/') { header('Location: /kelola/pesanan'); return; }
+    if (!in_array($p, array('/pesanan', '/pesanan/status', '/pesanan/csv', '/produk', '/produk/stok', '/akun'), true)) { http_response_code(403); if ($_SERVER['REQUEST_METHOD'] === 'POST') { json_out(array('ok' => false, 'msg' => 'Akun CS tidak punya akses ke bagian ini.'), 403); return; } a_head('Tidak ada akses'); echo '<h1>Tidak ada akses</h1><p class="muted">Akun CS hanya bisa membuka Pesanan dan stok Produk. Minta pemilik toko bila perlu akses lain.</p>'; a_foot(); return; }
+  }
   switch ($p) {
+    case '/akun': a_account(); return;
+    case '/pesanan/csv': a_orders_csv(); return;
+    case '/pesanan/hapus': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('DELETE FROM tb_orders WHERE id=?')->execute(array((int)$in['id'])); json_out(array('ok' => true)); return;
+    case '/produk/salin': a_product_copy(); return;
+    case '/cadangan/db': $in = json_decode(file_get_contents('php://input'), true) ?: array(); list($ok, $r) = backup_make(); json_out($ok ? array('ok' => true, 'f' => $r) : array('ok' => false, 'msg' => $r)); return;
+    case '/cadangan/unduh': $f = basename((string)(isset($_GET['f']) ? $_GET['f'] : '')); $path = backup_dir() . '/' . $f; if (!preg_match('/^db-\d{8}-\d{6}\.sql\.gz$/', $f) || !is_file($path)) { http_response_code(404); echo 'Tidak ada'; return; } header('Content-Type: application/gzip'); header('Content-Disposition: attachment; filename="' . slugify(setting('store_name')) . '-' . $f . '"'); header('Content-Length: ' . filesize($path)); readfile($path); return;
     case '/': a_home(); return;
     case '/pesanan': a_orders(); return;
     case '/pesanan/status': a_order_status(); return;
@@ -50,6 +61,7 @@ function a_icon($k) {
     '/halaman' => 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
     '/tampilan' => 'M3 3h8v8H3V3zm10 0h8v5h-8V3zM3 13h8v8H3v-8zm10-3h8v11h-8V10z',
     '/menu' => 'M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h12v2H3v-2z',
+    '/akun' => 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z',
     '/cadangan' => 'M12 2 4 5v6c0 5.25 3.4 10.2 8 11.5 4.6-1.3 8-6.25 8-11.5V5l-8-3zm-1 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9.5l-7 7z',
     '/pengaturan' => 'M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z');
   return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="' . (isset($p[$k]) ? $p[$k] : '') . '"/></svg>';
@@ -61,7 +73,8 @@ function a_head($t, $active = '') {
   if (is_admin()) {
     $live = setting('site_mode') === 'public'; $stb = setting('site_mode') === 'standby';
     echo '<header class="a-top"><button type="button" class="a-burger" aria-label="Menu" onclick="document.body.classList.toggle(\'nav-open\')">☰</button><a class="a-brand" href="/kelola">' . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="">' : '') . '<span>' . h(setting('store_name')) . '</span></a><span class="a-status ' . ($live ? 'live' : 'draft') . '">' . ($live ? 'Tayang' : ($stb ? 'Siaga' : 'Belum tayang')) . '</span><span class="a-sp"></span><button type="button" class="a-night" title="Mode malam / siang" onclick="var d=document.documentElement,n=d.classList.toggle(\'night\');try{localStorage.setItem(\'tb_adm_night\',n?\'1\':\'0\')}catch(e){}"><span class="mn-moon">☾</span><span class="mn-sun">☀</span><b>Mode malam</b><b class="mn-day">Mode siang</b></button><a class="btn s ghost" href="/" target="_blank">Lihat web ↗</a><a class="a-out" href="/kelola/keluar">Keluar</a></header>';
-    echo '<aside class="a-side"><a class="a-new" href="/kelola/produk/ubah">+ Produk baru</a><nav>';
+    echo '<aside class="a-side">' . (adm_role() === 'cs' ? '<div class="a-who">Masuk sebagai <b>' . h(adm_name()) . '</b> (CS)</div>' : '<a class="a-new" href="/kelola/produk/ubah">+ Produk baru</a>') . '<nav>';
+    if (adm_role() === 'cs') $menu = array('/pesanan' => 'Pesanan', '/produk' => 'Stok produk', '/akun' => 'Akun saya'); else $menu['/akun'] = 'Akun & Keamanan';
     foreach ($menu as $k => $v) echo '<a href="/kelola' . ($k === '/' ? '' : $k) . '"' . ($active === $k ? ' class="on"' : '') . '>' . a_icon($k) . '<span>' . $v . '</span></a>';
     echo '</nav><div class="a-side-ft">TokoBangDen</div></aside>';
   }
@@ -83,16 +96,21 @@ function a_setup() {
   a_head('Buat password'); echo '<div class="a-login"><h1>Buat password admin</h1><p>Halaman ini hanya bisa dipakai sekali.</p>' . ($err ? '<p class="err">' . h($err) . '</p>' : '') . '<form method="post"><input type="hidden" name="t" value="' . h($tok) . '"><input type="password" name="p1" placeholder="Password baru (min. 10 karakter)" autocomplete="new-password" required><input type="password" name="p2" placeholder="Ulangi password" autocomplete="new-password" required><button class="btn">Simpan & masuk</button></form></div>'; a_foot();
 }
 function a_login() {
-  $err = '';
+  $err = ''; users_table();
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $s = db()->prepare('SELECT COUNT(*) FROM tb_logins WHERE ip=? AND ok=0 AND created>?'); $s->execute(array(client_ip(), date('Y-m-d H:i:s', time() - 900)));
     if ($s->fetchColumn() >= 8) $err = 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.';
-    else { $ok = setting('admin_hash') && password_verify((string)$_POST['p'], setting('admin_hash'));
+    else { $u = strtolower(trim((string)(isset($_POST['u']) ? $_POST['u'] : ''))); $pw = (string)$_POST['p']; $ok = false; $usr = null;
+      if ($u === '' || $u === 'admin' || $u === 'pemilik') $ok = setting('admin_hash') && password_verify($pw, setting('admin_hash'));
+      else { $q = db()->prepare('SELECT * FROM tb_users WHERE user=? AND active=1'); $q->execute(array($u)); $usr = $q->fetch(); $ok = $usr && password_verify($pw, $usr['hash']); }
       db()->prepare('INSERT INTO tb_logins (ip, ok, created) VALUES (?,?,?)')->execute(array(client_ip(), $ok ? 1 : 0, now()));
-      if ($ok) { sess_start(); session_regenerate_id(true); $_SESSION['adm'] = 1; $_SESSION['exp'] = time() + 12 * 3600; header('Location: ' . (isset($_GET['next']) && strpos($_GET['next'], '/') === 0 && strpos($_GET['next'], '//') !== 0 ? $_GET['next'] : '/kelola'), true, 303); return; }
-      sleep(1); $err = 'Password salah.'; }
+      if ($ok) { sess_start(); session_regenerate_id(true); $_SESSION['adm'] = 1; $_SESSION['exp'] = time() + 12 * 3600;
+        if ($usr) { $_SESSION['uid'] = (int)$usr['id']; $_SESSION['role'] = $usr['role']; $_SESSION['uname'] = $usr['name']; db()->prepare('UPDATE tb_users SET last_login=? WHERE id=?')->execute(array(now(), $usr['id'])); }
+        else { unset($_SESSION['uid']); $_SESSION['role'] = 'owner'; $_SESSION['uname'] = 'Pemilik'; }
+        header('Location: ' . (isset($_GET['next']) && strpos($_GET['next'], '/') === 0 && strpos($_GET['next'], '//') !== 0 ? $_GET['next'] : '/kelola'), true, 303); return; }
+      sleep(1); $err = 'Nama pengguna atau password salah.'; }
   }
-  a_head('Masuk'); echo '<div class="a-login">' . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="" class="a-login-logo">' : '') . '<h1>Kelola Toko</h1>' . ($err ? '<p class="err">' . h($err) . '</p>' : '') . '<form method="post"><input type="password" name="p" placeholder="Password admin" autocomplete="current-password" required autofocus><button class="btn">Masuk</button></form></div>'; a_foot();
+  a_head('Masuk'); echo '<div class="a-login">' . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="" class="a-login-logo">' : '') . '<h1>Kelola Toko</h1>' . ($err ? '<p class="err">' . h($err) . '</p>' : '') . '<form method="post"><input type="text" name="u" placeholder="Nama pengguna (kosongkan untuk pemilik)" autocomplete="username" autocapitalize="none"><input type="password" name="p" placeholder="Password" autocomplete="current-password" required autofocus><button class="btn">Masuk</button></form></div>'; a_foot();
 }
 
 /* ---------------- Ringkasan ---------------- */
@@ -140,7 +158,7 @@ function a_order_table($rows) {
       . '<div class="od-r">' . ($wa ? '<a class="btn s od-wa" href="https://wa.me/' . h($wa) . '?text=' . rawurlencode($msg) . '" target="_blank" rel="noopener">Chat WA</a>' : '')
       . '<span class="od-acts">';
     foreach (array('diproses' => 'Diproses', 'selesai' => 'Selesai', 'batal' => 'Batal', 'baru' => 'Jadikan Baru') as $k => $v) echo '<button type="button" class="btn s ghost" data-st="' . $k . '"' . ($k === $st || ($k === 'baru' && $st === 'baru') ? ' hidden' : '') . '>' . $v . '</button>';
-    echo '</span></div></div>'; }
+    echo '</span>' . (adm_role() !== 'cs' ? '<button type="button" class="od-del" title="Hapus pesanan" data-del="1">×</button>' : '') . '</div></div>'; }
   if (!$rows) echo '<p class="muted">Belum ada pesanan.</p>';
   echo '</div>';
 }
@@ -161,6 +179,19 @@ function ord_detail_html($r, $d, $det) {
   if (!$rows && $det) $o .= '<tr><th>Rincian</th><td>' . nl2br(h($det)) . '</td></tr>';
   return $o . '</table>';
 }
+function ord_where($f, $qs) { $w = array(); $a = array(); if ($f) { $w[] = 'status=?'; $a[] = $f; } if ($qs !== '') { $w[] = '(nama LIKE ? OR wa LIKE ? OR invoice LIKE ?)'; $l = '%' . $qs . '%'; $dg = preg_replace('/\D/', '', $qs); array_push($a, $l, $dg !== '' && strlen($dg) >= 4 ? '%' . ltrim(preg_replace('/^62/', '', $dg), '0') . '%' : $l, $l); } return array($w ? ' WHERE ' . implode(' AND ', $w) : '', $a); }
+function a_orders_csv() {
+  $f = isset($_GET['s']) && in_array($_GET['s'], array('baru', 'diproses', 'selesai', 'batal'), true) ? $_GET['s'] : ''; $qs = trim((string)(isset($_GET['q']) ? $_GET['q'] : ''));
+  list($w, $a) = ord_where($f, $qs); $q = db()->prepare('SELECT * FROM tb_orders' . $w . ' ORDER BY id DESC'); $q->execute($a);
+  header('Content-Type: text/csv; charset=UTF-8'); header('Content-Disposition: attachment; filename="pesanan-' . slugify(setting('store_name')) . '-' . date('Ymd-Hi') . '.csv"');
+  $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
+  $cols = array('created' => 'Waktu', 'invoice' => 'Invoice', 'status' => 'Status', 'nama' => 'Nama', 'wa' => 'WhatsApp', 'jenis' => 'Pengiriman', 'tanggal' => 'Tanggal kirim', 'jam' => 'Jam kirim', 'alamat' => 'Alamat', 'lokasi' => 'Titik lokasi', 'pembayaran' => 'Pembayaran', 'detail' => 'Rincian', 'subtotal' => 'Subtotal', 'diskon' => 'Diskon', 'ongkir' => 'Ongkir', 'total' => 'Total', 'referral' => 'Referral', 'catatan' => 'Catatan');
+  fputcsv($o, array_values($cols), ';');
+  while ($r = $q->fetch()) { $d = json_decode($r['data'], true) ?: array(); $row = array();
+    foreach ($cols as $k => $v) { if ($k === 'created') $x = date('d/m/Y H:i', strtotime($r['created'])); elseif ($k === 'status') $x = ucfirst(ord_status($r['status'])); elseif (in_array($k, array('invoice', 'nama', 'wa'), true)) $x = $r[$k]; elseif ($k === 'total') $x = (int)$r['total']; elseif ($k === 'jenis') $x = $r['kind'] === 'inquiry' ? 'Pesanan khusus' : $r['jenis']; else $x = isset($d[$k]) ? $d[$k] : ''; if ($k === 'wa') $x = "'" . $x; $row[] = $x; }
+    fputcsv($o, $row, ';'); }
+  fclose($o);
+}
 function a_orders() {
   ord_migrate();
   $f = isset($_GET['s']) && in_array($_GET['s'], array('baru', 'diproses', 'selesai', 'batal'), true) ? $_GET['s'] : '';
@@ -172,7 +203,10 @@ function a_orders() {
   echo '<nav class="od-tabs"><a href="/kelola/pesanan"' . ($f === '' ? ' class="on"' : '') . '>Semua</a>';
   foreach (array('baru' => 'Baru', 'diproses' => 'Diproses', 'selesai' => 'Selesai', 'batal' => 'Batal') as $k => $v) echo '<a href="/kelola/pesanan?s=' . $k . '"' . ($f === $k ? ' class="on"' : '') . '>' . $v . ' <span>' . $cnt[$k] . '</span></a>';
   echo '</nav>';
-  if ($f) { $q = db()->prepare('SELECT * FROM tb_orders WHERE status=? ORDER BY id DESC LIMIT 300'); $q->execute(array($f)); $rows = $q->fetchAll(); } else $rows = db()->query('SELECT * FROM tb_orders ORDER BY id DESC LIMIT 300')->fetchAll();
+  $qs = trim((string)(isset($_GET['q']) ? $_GET['q'] : ''));
+  echo '<form class="od-find" method="get" action="/kelola/pesanan">' . ($f ? '<input type="hidden" name="s" value="' . h($f) . '">' : '') . '<input type="search" name="q" value="' . h($qs) . '" placeholder="Cari nama, nomor WA, atau invoice…"><button class="btn s ghost">Cari</button><a class="btn s ghost" href="/kelola/pesanan/csv?' . h(http_build_query(array('s' => $f, 'q' => $qs))) . '">⬇ Unduh Excel (CSV)</a></form>';
+  list($w, $a) = ord_where($f, $qs); $q = db()->prepare('SELECT * FROM tb_orders' . $w . ' ORDER BY id DESC LIMIT 300'); $q->execute($a); $rows = $q->fetchAll();
+  if ($qs) echo '<p class="muted">' . count($rows) . ' pesanan cocok dengan "' . h($qs) . '" · <a href="/kelola/pesanan' . ($f ? '?s=' . $f : '') . '">hapus pencarian</a></p>';
   a_order_table($rows); a_foot();
 }
 function a_order_status() { $ok = in_array($_POST['status'], array('baru', 'diproses', 'selesai', 'batal'), true); if ($ok) db()->prepare('UPDATE tb_orders SET status=? WHERE id=?')->execute(array($_POST['status'], (int)$_POST['id'])); json_out(array('ok' => $ok)); }
@@ -182,10 +216,18 @@ function a_products() {
   $cats = array(); foreach (categories() as $c) $cats[] = array('id' => (int)$c['id'], 'name' => $c['name'], 'slug' => $c['slug']);
   $rows = array(); foreach (products('1=1', array(), 'sort, id') as $p) $rows[] = array('id' => (int)$p['id'], 'name' => $p['name'], 'slug' => $p['slug'], 'cat' => (int)$p['category_id'], 'photo' => $p['photo'], 'pmin' => (int)$p['price_min'], 'pmax' => (int)$p['price_max'], 'nvar' => count($p['variants']), 'feat' => (int)$p['featured'], 'form' => $p['mode'] === 'form' ? 1 : 0, 'ready' => empty($p['sold_out']) ? 1 : 0, 'pub' => $p['status'] === 'published' ? 1 : 0);
   a_head('Produk', '/produk');
-  echo '<div class="a-bar"><h1>Produk</h1><a class="btn" href="/kelola/produk/ubah">+ Produk baru</a></div>';
+  echo '<div class="a-bar"><h1>' . (adm_role() === 'cs' ? 'Stok produk' : 'Produk') . '</h1>' . (adm_role() === 'cs' ? '' : '<a class="btn" href="/kelola/produk/ubah">+ Produk baru</a>') . '</div>';
   echo '<div class="pg-tools"><input type="search" id="pgq" placeholder="Cari produk…"><button type="button" class="btn s ghost" id="pgall">Buka semua</button></div>';
   echo '<p class="muted" style="margin:-4px 0 12px">Produk dikelompokkan per kategori. Klik nama kategori untuk membuka. Seret ⠿ atau ↑↓ untuk urutan tampil di web. Saklar <b>Stok</b> = Ready/Habis, saklar <b>Tayang</b> = tampil/draf.</p>';
-  echo '<div id="pgroups" data-cats="' . h(jenc($cats)) . '" data-prods="' . h(jenc($rows)) . '"></div>'; a_foot();
+  echo '<div id="pgroups" data-role="' . h(adm_role()) . '" data-cats="' . h(jenc($cats)) . '" data-prods="' . h(jenc($rows)) . '"></div>'; a_foot();
+}
+function a_product_copy() {
+  $in = json_decode(file_get_contents('php://input'), true) ?: array(); $q = db()->prepare('SELECT * FROM tb_products WHERE id=?'); $q->execute(array((int)$in['id'])); $p = $q->fetch();
+  if (!$p) { json_out(array('ok' => false, 'msg' => 'Produk tidak ditemukan.')); return; }
+  unset($p['id']); $p['name'] = $p['name'] . ' (salinan)'; $base = slugify($p['name']); $slug = $base; $n = 2; while (product_by_slug($slug)) $slug = $base . '-' . $n++;
+  $p['slug'] = $slug; $p['status'] = 'draft'; $p['featured'] = 0; $p['sort'] = (int)$p['sort'] + 1; if (array_key_exists('created', $p)) $p['created'] = now(); if (array_key_exists('updated', $p)) $p['updated'] = now();
+  db()->prepare('INSERT INTO tb_products (' . implode(',', array_keys($p)) . ') VALUES (' . implode(',', array_fill(0, count($p), '?')) . ')')->execute(array_values($p));
+  json_out(array('ok' => true, 'id' => (int)db()->lastInsertId()));
 }
 function a_product_edit() {
   $p = isset($_GET['id']) ? product_by_id($_GET['id']) : null;
@@ -282,16 +324,41 @@ function a_menu() {
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $in = json_decode(file_get_contents('php://input'), true) ?: array(); $act = isset($in['act']) ? $in['act'] : '';
     $clean = function ($L) { $o = array(); foreach ((array)$L as $m) { $t = trim((string)(isset($m['t']) ? $m['t'] : '')); if ($t === '') continue; $x = array('t' => $t, 'on' => !empty($m['on']) ? 1 : 0); if (isset($m['k']) && $m['k'] === 'h') $x['k'] = 'h'; else { $x['u'] = trim((string)(isset($m['u']) ? $m['u'] : '')) ?: '/'; if (!empty($m['nw'])) $x['nw'] = 1; } $o[] = $x; } return $o; };
-    if ($act === 'save') { foreach (array('pc', 'hp') as $k) set_setting('menu_' . $k, empty($in['auto_' . $k]) ? jenc($clean($in[$k])) : ''); json_out(array('ok' => true)); return; }
+    if ($act === 'save') { foreach (array('pc', 'hp', 'ft') as $k) set_setting('menu_' . $k, empty($in['auto_' . $k]) ? jenc($clean($in[$k])) : ''); json_out(array('ok' => true)); return; }
     if ($act === 'import') { require_once __DIR__ . '/import.php'; $r = menu_import(setting('sync_src')); json_out($r); return; }
     json_out(array('ok' => false)); return;
   }
   require_once __DIR__ . '/theme.php';
-  $auto = menu_auto(); $pc = setting_json('menu_pc'); $hp = setting_json('menu_hp');
-  $data = array('pc' => $pc ?: $auto['pc'], 'hp' => $hp ?: $auto['hp'], 'auto_pc' => !$pc, 'auto_hp' => !$hp, 'src' => setting('sync_src'));
+  $auto = menu_auto(); $pc = setting_json('menu_pc'); $hp = setting_json('menu_hp'); $ft = setting_json('menu_ft');
+  $data = array('pc' => $pc ?: $auto['pc'], 'hp' => $hp ?: $auto['hp'], 'ft' => $ft ?: $auto['ft'], 'auto_pc' => !$pc, 'auto_hp' => !$hp, 'auto_ft' => !$ft, 'src' => setting('sync_src'));
   a_head('Menu Header', '/menu');
-  echo '<div class="a-bar"><h1>Menu Header</h1></div><p class="muted" style="margin:-6px 0 14px">Atur menu di bagian atas web. <b>Menu PC</b> = deretan menu di layar laptop/komputer. <b>Menu HP</b> = isi tombol ☰ di layar HP. Klik menu untuk ubah nama & tujuannya, seret ⠿ atau ↑↓ untuk urutan, saklar = tampil/sembunyi.</p>';
+  echo '<div class="a-bar"><h1>Menu Header</h1></div><p class="muted" style="margin:-6px 0 14px">Atur menu di bagian atas web. <b>Menu PC</b> = deretan menu di layar laptop/komputer. <b>Menu HP</b> = isi tombol ☰ di layar HP. <b>Link footer</b> = deretan link kecil di paling bawah web. Klik menu untuk ubah nama & tujuannya, seret ⠿ atau ↑↓ untuk urutan, saklar = tampil/sembunyi.</p>';
   echo '<div id="menued" data-m="' . h(jenc($data)) . '" data-links="' . h(jenc(a_link_choices())) . '"></div>'; a_foot();
+}
+function a_account() {
+  users_table(); $own = adm_role() !== 'cs';
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $in = json_decode(file_get_contents('php://input'), true) ?: array(); $act = isset($in['act']) ? $in['act'] : '';
+    if ($act === 'pass') { $old = (string)$in['old']; $nw = (string)$in['new'];
+      if (strlen($nw) < 8) { json_out(array('ok' => false, 'msg' => 'Password baru minimal 8 karakter.')); return; }
+      if ($own) { if (!password_verify($old, setting('admin_hash'))) { json_out(array('ok' => false, 'msg' => 'Password lama salah.')); return; } set_setting('admin_hash', password_hash($nw, PASSWORD_DEFAULT)); }
+      else { $q = db()->prepare('SELECT hash FROM tb_users WHERE id=?'); $q->execute(array((int)$_SESSION['uid'])); if (!password_verify($old, (string)$q->fetchColumn())) { json_out(array('ok' => false, 'msg' => 'Password lama salah.')); return; } db()->prepare('UPDATE tb_users SET hash=? WHERE id=?')->execute(array(password_hash($nw, PASSWORD_DEFAULT), (int)$_SESSION['uid'])); }
+      json_out(array('ok' => true, 'msg' => 'Password berhasil diganti.')); return; }
+    if (!$own) { json_out(array('ok' => false, 'msg' => 'Tidak ada akses.'), 403); return; }
+    if ($act === 'add') { $name = trim((string)$in['name']); $u = strtolower(preg_replace('/[^a-z0-9._-]/i', '', (string)$in['user'])); $pw = (string)$in['pass'];
+      if ($name === '' || $u === '' || in_array($u, array('admin', 'pemilik'), true)) { json_out(array('ok' => false, 'msg' => 'Isi nama dan nama pengguna (huruf/angka, bukan "admin").')); return; }
+      if (strlen($pw) < 8) { json_out(array('ok' => false, 'msg' => 'Password minimal 8 karakter.')); return; }
+      $q = db()->prepare('SELECT COUNT(*) FROM tb_users WHERE user=?'); $q->execute(array($u)); if ($q->fetchColumn()) { json_out(array('ok' => false, 'msg' => 'Nama pengguna sudah dipakai.')); return; }
+      db()->prepare('INSERT INTO tb_users (name, user, hash, role, active, created) VALUES (?,?,?,?,1,?)')->execute(array($name, $u, password_hash($pw, PASSWORD_DEFAULT), 'cs', now())); json_out(array('ok' => true)); return; }
+    if ($act === 'active') { db()->prepare('UPDATE tb_users SET active=? WHERE id=?')->execute(array(!empty($in['on']) ? 1 : 0, (int)$in['id'])); json_out(array('ok' => true)); return; }
+    if ($act === 'reset') { $pw = (string)$in['pass']; if (strlen($pw) < 8) { json_out(array('ok' => false, 'msg' => 'Password minimal 8 karakter.')); return; } db()->prepare('UPDATE tb_users SET hash=? WHERE id=?')->execute(array(password_hash($pw, PASSWORD_DEFAULT), (int)$in['id'])); json_out(array('ok' => true, 'msg' => 'Password diganti.')); return; }
+    if ($act === 'del') { db()->prepare('DELETE FROM tb_users WHERE id=?')->execute(array((int)$in['id'])); json_out(array('ok' => true)); return; }
+    json_out(array('ok' => false)); return;
+  }
+  $users = $own ? db()->query('SELECT id, name, user, role, active, last_login FROM tb_users ORDER BY id')->fetchAll() : array();
+  a_head('Akun', '/akun');
+  echo '<h1>' . ($own ? 'Akun & Keamanan' : 'Akun saya') . '</h1>';
+  echo '<div id="acct" data-own="' . ($own ? 1 : 0) . '" data-users="' . h(jenc($users)) . '" data-me="' . h(adm_name()) . '"></div>'; a_foot();
 }
 function a_link_choices() {
   $L = array(array('Beranda', 'Bagian "Dodol buat siapa?"', '#mnl-pick'), array('Beranda', 'Bagian "Kirim sebagai hadiah"', '#mnl-gift'), array('Beranda', 'Bagian "Belanja per kategori"', '#mnl-kat'), array('Halaman', 'Beranda', '/'), array('Halaman', 'Semua produk', '/produk'), array('Halaman', 'Daftar artikel', '/artikel'));
@@ -347,6 +414,11 @@ function a_backup() {
   echo '<label class="chk"><input type="checkbox" name="sync_auto" value="1"' . (setting('sync_auto') === '1' ? ' checked' : '') . '> Perbarui otomatis setiap malam (pukul 02.30 WIB)</label>';
   echo '<p class="muted">Terakhir diperbarui: <b>' . h(setting('sync_last') ?: 'belum pernah') . '</b>. Catatan: pembaruan menimpa nama, harga, foto & deskripsi produk dengan isi web sumber. Tampilan beranda, warna & pengaturan tidak ikut berubah.</p>';
   echo '<div class="a-save"><button class="btn" type="submit">Simpan pengaturan</button><button class="btn ghost" type="button" id="bksync">Perbarui sekarang dari web sumber</button><span id="msg"></span></div><pre id="bklog" class="muted" style="white-space:pre-wrap"></pre></form>';
+  $bl = backup_list(); $kb = function ($n) { return $n > 1048576 ? number_format($n / 1048576, 1, ',', '.') . ' MB' : max(1, round($n / 1024)) . ' KB'; };
+  echo '<div class="a-form" id="dbbk"><h2 style="margin-top:0">Salinan data (database)</h2><p class="muted">Semua data toko — pesanan, produk, kategori, halaman, pengaturan — disalin otomatis <b>setiap malam</b> dan disimpan <b>14 hari terakhir</b> di server (folder aman, tidak bisa dibuka dari web). Unduh sesekali dan simpan di Google Drive untuk jaga-jaga.</p>';
+  echo '<div class="bk-files">'; foreach (array_slice($bl, 0, 14) as $b) echo '<div><span>' . h(date('d/m/Y H:i', $b['t'])) . '</span><small>' . $kb($b['size']) . '</small><a class="btn s ghost" href="/kelola/cadangan/unduh?f=' . h(rawurlencode($b['f'])) . '">⬇ Unduh</a></div>';
+  if (!$bl) echo '<p class="muted">Belum ada salinan. Tekan tombol di bawah untuk membuat yang pertama.</p>';
+  echo '</div><div class="a-save"><button class="btn ghost" type="button" id="dbnow">Buat salinan sekarang</button><span id="dbmsg"></span></div></div>';
   a_foot();
 }
 

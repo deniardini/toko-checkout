@@ -77,9 +77,13 @@ function sess_start() {
   if (PHP_VERSION_ID >= 70300) session_set_cookie_params(array('lifetime' => 0, 'path' => '/', 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax'));
   session_save_path(data_dir('sessions')); session_start();
 }
+function users_table() { static $ok = false; if ($ok) return; db()->exec("CREATE TABLE IF NOT EXISTS tb_users (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80), user VARCHAR(40) UNIQUE, hash VARCHAR(255), role VARCHAR(12) DEFAULT 'cs', active TINYINT DEFAULT 1, created DATETIME, last_login DATETIME) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"); $ok = true; }
+function adm_role() { return isset($_SESSION['role']) ? $_SESSION['role'] : 'owner'; }
+function adm_name() { return isset($_SESSION['uname']) ? $_SESSION['uname'] : 'Pemilik'; }
 function is_admin() {
   if (empty($_COOKIE['tbsid'])) return false; sess_start();
   if (empty($_SESSION['adm']) || empty($_SESSION['exp']) || $_SESSION['exp'] < time()) return false;
+  if (!empty($_SESSION['uid'])) { static $chk = null; if ($chk === null) { users_table(); $q = db()->prepare('SELECT active FROM tb_users WHERE id=?'); $q->execute(array((int)$_SESSION['uid'])); $chk = (int)$q->fetchColumn() === 1; } if (!$chk) return false; }
   $_SESSION['exp'] = time() + 12 * 3600; return true;
 }
 function csrf() { sess_start(); if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16)); return $_SESSION['csrf']; }
@@ -136,3 +140,24 @@ function save_upload($file, $max = 1600) {
   $ext = image_type_to_extension($type, false); if (!move_uploaded_file($file['tmp_name'], "$dir/$base.$ext")) return array(false, 'Gagal menyimpan.');
   return array(true, "/uploads/$sub/$base.$ext");
 }
+
+/* ---------------- Cadangan database ---------------- */
+function backup_dir() { $d = data_dir('backups'); if (!is_file($d . '/.htaccess')) @file_put_contents($d . '/.htaccess', "Require all denied\nDeny from all\n"); return $d; }
+function backup_list() { $o = array(); foreach (glob(backup_dir() . '/db-*.sql.gz') ?: array() as $f) $o[] = array('f' => basename($f), 'size' => filesize($f), 't' => filemtime($f)); usort($o, function ($a, $b) { return $b['t'] - $a['t']; }); return $o; }
+function backup_make($keep = 14) {
+  @set_time_limit(300); $pdo = db(); $name = 'db-' . date('Ymd-His') . '.sql.gz'; $path = backup_dir() . '/' . $name;
+  $gz = gzopen($path, 'wb6'); if (!$gz) return array(false, 'Folder cadangan tidak bisa ditulis.');
+  gzwrite($gz, "-- Cadangan TokoBangDen " . setting('store_name') . " · " . date('Y-m-d H:i:s') . "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
+  foreach ($pdo->query("SHOW TABLES LIKE 'tb\\_%'")->fetchAll(PDO::FETCH_NUM) as $t) { $t = $t[0];
+    $c = $pdo->query('SHOW CREATE TABLE `' . $t . '`')->fetch(PDO::FETCH_NUM);
+    gzwrite($gz, "DROP TABLE IF EXISTS `$t`;\n" . $c[1] . ";\n");
+    $st = $pdo->query('SELECT * FROM `' . $t . '`'); $buf = array();
+    while ($r = $st->fetch(PDO::FETCH_NUM)) { $buf[] = '(' . implode(',', array_map(function ($v) use ($pdo) { return $v === null ? 'NULL' : $pdo->quote($v); }, $r)) . ')';
+      if (count($buf) >= 100) { gzwrite($gz, "INSERT INTO `$t` VALUES " . implode(",\n", $buf) . ";\n"); $buf = array(); } }
+    if ($buf) gzwrite($gz, "INSERT INTO `$t` VALUES " . implode(",\n", $buf) . ";\n");
+    gzwrite($gz, "\n"); }
+  gzwrite($gz, "SET FOREIGN_KEY_CHECKS=1;\n"); gzclose($gz);
+  $all = backup_list(); foreach (array_slice($all, $keep) as $old) @unlink(backup_dir() . '/' . $old['f']);
+  set_setting('backup_last', now()); return array(true, $name);
+}
+

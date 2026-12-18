@@ -148,6 +148,37 @@
     drawHG();
   }
 
+  /* ---------- Pesanan: hapus ---------- */
+  $$('.od-del').forEach(function (b) { b.onclick = function () { var od = b.closest('.od'), nm = $('.od-name', od).textContent; if (!confirm('Hapus pesanan "' + nm + '"? Data pesanan ini hilang permanen dan tidak bisa dikembalikan.')) return; post('/kelola/pesanan/hapus', { id: od.dataset.id }).then(function (j) { if (j.ok) { od.style.transition = 'opacity .25s'; od.style.opacity = '0'; setTimeout(function () { od.remove(); }, 260); } }); }; });
+
+  /* ---------- Salinan database ---------- */
+  var dbn = $('#dbnow'); if (dbn) dbn.onclick = function () { dbn.disabled = true; $('#dbmsg').textContent = 'Membuat salinan…'; post('/kelola/cadangan/db', {}).then(function (j) { dbn.disabled = false; $('#dbmsg').textContent = j.ok ? 'Selesai ✓' : (j.msg || 'Gagal'); if (j.ok) setTimeout(function () { location.reload(); }, 600); }); };
+
+  /* ---------- Akun & keamanan ---------- */
+  var ac = $('#acct');
+  if (ac) {
+    var OWN = ac.dataset.own === '1', US = JSON.parse(ac.dataset.users || '[]');
+    var h1 = '<div class="a-form ac-card"><h2>Ganti password ' + (OWN ? 'pemilik' : 'saya') + '</h2><p class="muted">' + (OWN ? 'Login pemilik: kolom nama pengguna dikosongkan, cukup isi password.' : 'Masuk sebagai <b>' + esc(ac.dataset.me) + '</b>.') + ' Password minimal 8 karakter.</p><div class="g3"><label>Password lama<input type="password" id="pw0" autocomplete="current-password"></label><label>Password baru<input type="password" id="pw1" autocomplete="new-password"></label><label>Ulangi password baru<input type="password" id="pw2" autocomplete="new-password"></label></div><div class="a-save"><button class="btn" type="button" id="pwsave">Ganti password</button><span id="pwmsg"></span></div></div>';
+    var h2 = OWN ? '<div class="a-form ac-card"><h2>Akun tim (CS)</h2><p class="muted">Akun CS hanya bisa membuka <b>Pesanan</b> (lihat, ubah status, Chat WA, unduh Excel) dan <b>Stok produk</b> (Ready/Habis). Tidak bisa mengubah harga, tampilan, atau pengaturan. Login di alamat yang sama dengan nama pengguna + password masing-masing.</p><div id="uslist"></div><h3 class="ac-h3">Tambah akun CS</h3><div class="g3"><label>Nama<input id="nu-name" placeholder="cth: Rina CS"></label><label>Nama pengguna<input id="nu-user" placeholder="cth: rina" autocapitalize="none"></label><label>Password awal<input id="nu-pass" type="text" placeholder="min. 8 karakter"></label></div><div class="a-save"><button class="btn" type="button" id="nuadd">+ Tambah akun</button><span id="numsg"></span></div></div>' : '';
+    ac.innerHTML = h1 + h2;
+    $('#pwsave').onclick = function () { var a = $('#pw0').value, b = $('#pw1').value, c = $('#pw2').value; if (b !== c) return $('#pwmsg').textContent = 'Password baru dan ulangannya belum sama.'; post('/kelola/akun', { act: 'pass', old: a, 'new': b }).then(function (j) { $('#pwmsg').textContent = j.msg || (j.ok ? 'Tersimpan ✓' : 'Gagal'); if (j.ok) { $('#pw0').value = $('#pw1').value = $('#pw2').value = ''; } }); };
+    function drawUsers() {
+      var l = $('#uslist'); if (!l) return;
+      l.innerHTML = US.length ? '' : '<p class="muted">Belum ada akun CS.</p>';
+      US.forEach(function (u) {
+        var r = document.createElement('div'); r.className = 'pr' + (+u.active ? '' : ' draft');
+        r.innerHTML = '<div class="pr-t"><b>' + esc(u.name) + '</b><small>Nama pengguna: ' + esc(u.user) + ' · ' + (u.last_login ? 'terakhir masuk ' + esc(u.last_login.slice(0, 16)) : 'belum pernah masuk') + '</small></div><label class="pr-sw" title="Aktif / nonaktif"><span class="sw"><input type="checkbox"' + (+u.active ? ' checked' : '') + '><i></i></span><small>' + (+u.active ? 'Aktif' : 'Nonaktif') + '</small></label><button type="button" class="btn s ghost" data-a="reset">Ganti password</button><button type="button" class="btn s ghost danger" data-a="del">Hapus</button>';
+        l.appendChild(r);
+        $('input', r).onchange = function () { u.active = this.checked ? 1 : 0; post('/kelola/akun', { act: 'active', id: u.id, on: this.checked }); drawUsers(); };
+        r.onclick = function (e) { var a = e.target.dataset.a; if (!a) return;
+          if (a === 'reset') { var np = prompt('Password baru untuk ' + u.name + ' (min. 8 karakter):'); if (np) post('/kelola/akun', { act: 'reset', id: u.id, pass: np }).then(function (j) { alert(j.msg || (j.ok ? 'Tersimpan' : 'Gagal')); }); }
+          if (a === 'del' && confirm('Hapus akun ' + u.name + '? Orang ini tidak bisa masuk lagi.')) post('/kelola/akun', { act: 'del', id: u.id }).then(function () { US.splice(US.indexOf(u), 1); drawUsers(); }); };
+      });
+    }
+    drawUsers();
+    var na = $('#nuadd'); if (na) na.onclick = function () { post('/kelola/akun', { act: 'add', name: $('#nu-name').value, user: $('#nu-user').value, pass: $('#nu-pass').value }).then(function (j) { if (!j.ok) return $('#numsg').textContent = j.msg || 'Gagal'; location.reload(); }); };
+  }
+
   /* ---------- Menu header ---------- */
   var me = $('#menued');
   if (me) {
@@ -163,8 +194,8 @@
     }
     function mDirty(v) { mdirty = v; var d = $('#mdirty'); if (d) d.hidden = !v; }
     window.addEventListener('beforeunload', function (e) { if (mdirty) { e.preventDefault(); e.returnValue = ''; } });
-    me.innerHTML = '<div class="mn-tools"><button type="button" class="btn s ghost" id="mimp">⟳ Ambil dari web sumber</button><span class="muted">' + (M.src ? 'Sumber: ' + esc(M.src) : 'Web sumber belum diisi (menu Cadangan & Aktivasi)') + '</span></div><div class="mn-cols"><div class="mn-col" data-k="pc"></div><div class="mn-col" data-k="hp"></div></div><div class="a-save mn-save"><button type="button" class="btn" id="msave">Simpan menu</button><span id="mdirty" class="tb-dirty" hidden>● Ada perubahan belum disimpan</span><span id="mmsg"></span></div>';
-    var TITLE = { pc: ['Menu PC', 'Deretan menu di atas, layar laptop/komputer'], hp: ['Menu HP', 'Isi tombol ☰ di layar HP. Bisa pakai judul grup.'] };
+    me.innerHTML = '<div class="mn-tools"><button type="button" class="btn s ghost" id="mimp">⟳ Ambil dari web sumber</button><span class="muted">' + (M.src ? 'Sumber: ' + esc(M.src) : 'Web sumber belum diisi (menu Cadangan & Aktivasi)') + '</span></div><div class="mn-cols"><div class="mn-col" data-k="pc"></div><div class="mn-col" data-k="hp"></div><div class="mn-col" data-k="ft"></div></div><div class="a-save mn-save"><button type="button" class="btn" id="msave">Simpan menu</button><span id="mdirty" class="tb-dirty" hidden>● Ada perubahan belum disimpan</span><span id="mmsg"></span></div>';
+    var TITLE = { pc: ['Menu PC', 'Deretan menu di atas, layar laptop/komputer'], hp: ['Menu HP', 'Isi tombol ☰ di layar HP. Bisa pakai judul grup.'], ft: ['Link footer', 'Link kecil di paling bawah web, dipisah garis tegak'] };
     function drawCol(k) {
       var col = $('.mn-col[data-k="' + k + '"]', me), L = M[k], auto = M['auto_' + k];
       col.innerHTML = '<div class="mn-hd"><div><b>' + TITLE[k][0] + '</b><small>' + TITLE[k][1] + '</small></div><label class="mn-auto"><span class="sw"><input type="checkbox"' + (auto ? ' checked' : '') + '><i></i></span><small>Otomatis</small></label></div>' + (auto ? '<p class="sc-note">Menu dibuat otomatis dari kategori & halaman. Matikan "Otomatis" untuk mengatur sendiri.</p>' : '') + '<div class="mn-list"></div>' + (auto ? '' : '<div class="mn-add"><button type="button" class="btn s ghost" data-add="l">+ Menu</button>' + (k === 'hp' ? '<button type="button" class="btn s ghost" data-add="h">+ Judul grup</button>' : '') + '</div>');
@@ -197,15 +228,16 @@
         $('[data-done]', f).onclick = function () { openM[k] = null; drawCol(k); };
       });
     }
-    drawCol('pc'); drawCol('hp');
-    $('#msave').onclick = function () { $('#mmsg').textContent = 'Menyimpan…'; post('/kelola/menu', { act: 'save', pc: M.pc, hp: M.hp, auto_pc: M.auto_pc, auto_hp: M.auto_hp }).then(function (j) { $('#mmsg').textContent = j.ok ? 'Tersimpan ✓' : 'Gagal menyimpan'; if (j.ok) mDirty(false); }); };
+    drawCol('pc'); drawCol('hp'); drawCol('ft');
+    $('#msave').onclick = function () { $('#mmsg').textContent = 'Menyimpan…'; post('/kelola/menu', { act: 'save', pc: M.pc, hp: M.hp, ft: M.ft, auto_pc: M.auto_pc, auto_hp: M.auto_hp, auto_ft: M.auto_ft }).then(function (j) { $('#mmsg').textContent = j.ok ? 'Tersimpan ✓' : 'Gagal menyimpan'; if (j.ok) mDirty(false); }); };
     $('#mimp').onclick = function () { if (!confirm('Ambil menu PC & HP dari web sumber? Menu di layar ini akan diganti (belum tersimpan sampai Abang tekan Simpan).')) return; var b = this; b.disabled = true; b.textContent = 'Mengambil…'; post('/kelola/menu', { act: 'import' }).then(function (j) { b.disabled = false; b.textContent = '⟳ Ambil dari web sumber'; if (!j.ok) return alert(j.msg || 'Gagal'); M.pc = j.pc; M.hp = j.hp; M.auto_pc = false; M.auto_hp = false; mDirty(true); drawCol('pc'); drawCol('hp'); $('#mmsg').textContent = 'Menu terambil: ' + j.pc.length + ' menu PC, ' + j.hp.length + ' baris menu HP. Cek lalu tekan Simpan.'; }); };
   }
 
   /* ---------- Produk per kategori ---------- */
   var pg = $('#pgroups');
   if (pg) {
-    var PC = JSON.parse(pg.dataset.cats || '[]'), PP = JSON.parse(pg.dataset.prods || '[]'), OPEN = {};
+    var PC = JSON.parse(pg.dataset.cats || '[]'), PP = JSON.parse(pg.dataset.prods || '[]'), OPEN = {}, CSR = pg.dataset.role === 'cs';
+    if (CSR) document.body.classList.add('role-cs');
     try { OPEN = JSON.parse(localStorage.getItem('tb_pg_open') || '{}'); } catch (x) {}
     function keepOpen() { try { localStorage.setItem('tb_pg_open', JSON.stringify(OPEN)); } catch (x) {} }
     var rpf = function (n) { return 'Rp' + (+n || 0).toLocaleString('id-ID'); };
@@ -236,8 +268,9 @@
             '<label class="pr-sw" title="Ready / Habis"><span class="sw"><input type="checkbox" data-k="ready"' + (p.ready ? ' checked' : '') + '><i></i></span><small>' + (p.ready ? 'Ready' : 'Habis') + '</small></label>' +
             '<label class="pr-sw" title="Tayang / Draf"><span class="sw"><input type="checkbox" data-k="pub"' + (p.pub ? ' checked' : '') + '><i></i></span><small>' + (p.pub ? 'Tayang' : 'Draf') + '</small></label>' +
             '<span class="sc-ar"><button type="button" data-a="u" title="Naik">↑</button><button type="button" data-a="d" title="Turun">↓</button></span>' +
-            '<a class="btn s" href="/kelola/produk/ubah?id=' + p.id + '">Ubah</a><a class="btn s ghost" href="/produk/' + esc(p.slug) + '" target="_blank" title="Lihat di web">↗</a>';
+                        (CSR ? '<a class="btn s ghost" href="/produk/' + esc(p.slug) + '" target="_blank" title="Lihat di web">↗</a>' : '<button type="button" class="btn s ghost pr-copy" title="Salin jadi produk baru">Salin</button><a class="btn s" href="/kelola/produk/ubah?id=' + p.id + '">Ubah</a><a class="btn s ghost" href="/produk/' + esc(p.slug) + '" target="_blank" title="Lihat di web">↗</a>');
           bd.appendChild(r);
+          var cp = $('.pr-copy', r); if (cp) cp.onclick = function () { if (!confirm('Salin "' + p.name + '" jadi produk baru (status Draf)?')) return; cp.disabled = true; post('/kelola/produk/salin', { id: p.id }).then(function (j) { if (j.ok) location.href = '/kelola/produk/ubah?id=' + j.id; else { cp.disabled = false; alert(j.msg || 'Gagal'); } }); };
           $$('input[data-k]', r).forEach(function (cb) { cb.onchange = function () { var on = cb.checked; if (cb.dataset.k === 'ready') { p.ready = on ? 1 : 0; post('/kelola/produk/stok', { id: p.id, ready: on }); } else { p.pub = on ? 1 : 0; post('/kelola/produk/tayang', { id: p.id, on: on }); } drawPG(); }; });
           $('.pr-cat', r).onchange = function () { var to = +this.value; p.cat = to; OPEN[to] = true; keepOpen(); post('/kelola/produk/pindah', { id: p.id, cat: to }).then(function () { saveOrd(groups.filter(function (x) { return x.id === to; })[0] || g); }); drawPG(); };
           $('.sc-ar', r).onclick = function (e) { var a = e.target.dataset.a; if (!a) return; var L = inG(g), i = L.indexOf(p), j = a === 'u' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; var other = L[j], ia = PP.indexOf(p), ib = PP.indexOf(other); PP[ia] = other; PP[ib] = p; drawPG(); saveOrd(g); };

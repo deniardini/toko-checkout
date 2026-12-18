@@ -262,7 +262,7 @@ function foot_html($sosmed = true) {
 <?php if (setting('halal_badge', '1') === '1'): ?><p class="mn-ft-k">Sertifikat</p><div class="mn-ft-halal"><?= halal_img('hl-ft') ?><span><b>Halal Indonesia</b><?php if (setting('halal_id')): ?><small><?= h(setting('halal_id')) ?></small><?php endif; ?></span></div><?php endif; ?>
 <?php if ($pays): ?><p class="mn-ft-k">Pembayaran</p><div class="mn-ft-pay"><?php foreach ($pays as $p): ?><span><?= h($p) ?></span><?php endforeach; ?></div><?php endif; ?>
 </div>
-<p class="mn-ft-links"><?php $pl = db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll(); foreach ($pl as $i => $pg): ?><?= $i ? '<i>|</i>' : '' ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?><i>|</i><a href="/artikel">Artikel</a><?php endif; ?></p>
+<?php $mft = setting_json('menu_ft'); if ($mft): ?><p class="mn-ft-links"><?php $fi = 0; foreach ($mft as $m): if (isset($m['on']) && !$m['on']) continue; ?><?= $fi++ ? '<i>|</i>' : '' ?><a href="<?= h($m['u']) ?>"<?= !empty($m['nw']) ? ' target="_blank" rel="noopener"' : '' ?>><?= h($m['t']) ?></a><?php endforeach; ?></p><?php else: ?><p class="mn-ft-links"><?php $pl = db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll(); foreach ($pl as $i => $pg): ?><?= $i ? '<i>|</i>' : '' ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?><i>|</i><a href="/artikel">Artikel</a><?php endif; ?></p><?php endif; ?>
 <?php $F = home_cfg(); $F = isset($F['footer']) ? $F['footer'] : array(); if (!empty($F['note'])): ?><p class="mn-ft-note"><?php if (!empty($F['note_link'])): ?><a href="<?= h($F['note_link']) ?>" rel="noopener" target="_blank"><?= h($F['note']) ?></a><?php else: ?><?= h($F['note']) ?><?php endif; ?></p><?php endif; ?>
 <p class="mn-ft-copy">Copyright © <?= h(setting('company') ?: setting('store_name')) ?></p>
 </div></footer>
@@ -499,7 +499,9 @@ function menu_auto() {
   if ($maps) $hp[] = array('t' => 'Lokasi Toko', 'u' => $maps, 'nw' => 1);
   foreach (db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll() as $pg) $hp[] = array('t' => $pg['title'], 'u' => '/halaman/' . $pg['slug']);
   if (articles(1)) $hp[] = array('t' => 'Artikel', 'u' => '/artikel');
-  foreach (array(&$pc, &$hp) as &$L) foreach ($L as &$m) $m['on'] = 1;
-  return array('pc' => $pc, 'hp' => $hp);
+  $ft = array(); foreach (db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll() as $pg) $ft[] = array('t' => $pg['title'], 'u' => '/halaman/' . $pg['slug']);
+  if (articles(1)) $ft[] = array('t' => 'Artikel', 'u' => '/artikel');
+  foreach (array(&$pc, &$hp, &$ft) as &$L) foreach ($L as &$m) $m['on'] = 1;
+  return array('pc' => $pc, 'hp' => $hp, 'ft' => $ft);
 }
 

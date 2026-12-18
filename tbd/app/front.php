@@ -11,7 +11,7 @@ function tb_handle() {
   if ($path === '/api/inquiry') { api_order('inquiry'); return; }
   if (!setting('seeded')) { require_once __DIR__ . '/seed.php'; tb_seed(); header('Location: ' . $_SERVER['REQUEST_URI']); return; }
   $admin = is_admin();
-  if ($path === '/cron/sync') { cron_sync(); return; }
+  if ($path === '/cron/sync' || $path === '/cron/harian') { cron_sync(); return; }
   if (setting('site_mode') === 'standby' && !$admin && setting('standby_url')) {
     $r = db()->prepare('SELECT old_path FROM tb_redirects WHERE new_path=? LIMIT 1'); $r->execute(array($path)); $old = $r->fetchColumn();
     if (!$old && preg_match('~\.html$|^/p/|^/search|^/feeds/|^/(19|20)\d\d/~', $path)) $old = $_SERVER['REQUEST_URI'];
@@ -127,6 +127,7 @@ function inquiry_form($p) {
 function cron_sync() {
   header('Content-Type: text/plain; charset=UTF-8');
   if (!setting('cron_key') || !hash_equals(setting('cron_key'), (string)(isset($_GET['k']) ? $_GET['k'] : ''))) { http_response_code(403); echo 'no'; return; }
+  $bl = setting('backup_last'); if (!$bl || strtotime($bl) < time() - 20 * 3600) { list($bok, $bn) = backup_make(); echo ($bok ? 'cadangan ok ' : 'cadangan gagal ') . $bn . "\n"; }
   if (setting('sync_auto') !== '1' || !setting('sync_src')) { echo 'skip'; return; }
   require_once __DIR__ . '/import.php';
   $log = tb_import_shop(setting('sync_src'), array('strip_prefix' => setting('sync_prefix'), 'keep_featured' => true, 'only' => setting('sync_scope', 'all')));
