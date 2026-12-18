@@ -30,7 +30,7 @@ body:has(.tb-staging) .header{top:25px}
 :root{--gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");
 --rays:repeating-conic-gradient(from 0deg at 50% 0%,rgba(207,160,64,.16) 0deg 1.2deg,transparent 1.2deg 6deg);
 --rays-c:repeating-conic-gradient(from 0deg at 50% 50%,rgba(207,160,64,.14) 0deg 1.2deg,transparent 1.2deg 6deg);
---disp:"Playfair Display",Georgia,serif;--paper:#FFF8E8}
+--disp:var(--disp-set,"Playfair Display"),Georgia,serif;--paper:#FFF8E8}
 body{background:var(--mn-bg)}
 .mnl-h,.mn-sec-h,.mn-kat-h1,.tb-grid-h,.single-post h1,.tb-page h1,#mnl-rev .mnl-h{font-family:var(--disp)!important;font-weight:800!important;letter-spacing:-.2px;color:var(--mn-red)!important}
 .mn-sec-h,.tb-grid-h{text-shadow:1.5px 1.5px 0 rgba(207,160,64,.55)}

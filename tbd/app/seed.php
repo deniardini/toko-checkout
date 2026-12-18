@@ -2,6 +2,7 @@
 /* Data awal Dodol Betawi Jakarta (dijalankan sekali saat toko masih kosong). Semua bisa diubah dari dashboard. */
 function tb_seed() {
   $db = db(); $now = now();
+  if (cfg('seed') === 'blank') { set_setting('seeded', $now); return; }
   $features = array(
     'Bersertifikat HALAL INDONESIA (ID32110000329750522)',
     'Menggunakan 100% GULA AREN (bukan gula merah/kelapa biasa atau pemanis buatan)',

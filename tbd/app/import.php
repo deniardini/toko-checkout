@@ -102,3 +102,64 @@ function tb_import($src) {
   set_setting('imported', now() . ' dari ' . $src);
   return $log;
 }
+
+/* ---------- Impor toko Blogger umum (mis. oleholehjakarta.com): semua produk, kategori, artikel, halaman ---------- */
+function tb_import_shop($src, $opt = array()) {
+  @set_time_limit(0); $log = array(); $src = rtrim($src, '/');
+  $prefix = isset($opt['strip_prefix']) ? $opt['strip_prefix'] : '';
+  $featured = isset($opt['featured']) ? array_map('mb_strtolower', $opt['featured']) : array();
+  list($c1, $b1) = imp_get($src . '/feeds/posts/default?alt=json&max-results=500');
+  list($c2, $b2) = imp_get($src . '/feeds/pages/default?alt=json&max-results=100');
+  $posts = $c1 === 200 ? (json_decode($b1, true)['feed']['entry'] ?? array()) : array();
+  $pages = $c2 === 200 ? (json_decode($b2, true)['feed']['entry'] ?? array()) : array();
+  if (!$posts) return array('Gagal membaca feed posting (HTTP ' . $c1 . ').');
+  $path = function ($e) { foreach ($e['link'] as $l) if ($l['rel'] === 'alternate') return rawurldecode(parse_url($l['href'], PHP_URL_PATH)); return ''; };
+  $catId = function ($label) { $slug = slugify($label); $q = db()->prepare('SELECT id FROM tb_categories WHERE slug=?'); $q->execute(array($slug)); $id = $q->fetchColumn(); if ($id) return (int)$id;
+    $n = (int)db()->query('SELECT COUNT(*) FROM tb_categories')->fetchColumn();
+    db()->prepare('INSERT INTO tb_categories (slug, name, intro, sort, seo_desc, in_menu) VALUES (?,?,?,?,?,?)')->execute(array($slug, $label, '', $n + 1, '', 1)); return (int)db()->lastInsertId(); };
+  $i = 0;
+  foreach ($posts as $e) {
+    $title = trim($e['title']['$t']); $html = $e['content']['$t']; $old = $path($e); $i++;
+    $labels = array(); foreach ((isset($e['category']) ? $e['category'] : array()) as $c) $labels[] = $c['term'];
+    if (in_array('Blog', $labels, true) || !preg_match('~Harga/~', $html)) {
+      $slug = slugify(preg_replace('~\.html$~', '', basename($old)));
+      $body = imp_rewrite_imgs(imp_clean($html), $log); $img = preg_match('~<img[^>]+src="([^"]+)~', $body, $m) ? $m[1] : '';
+      $pub = date('Y-m-d H:i:s', strtotime($e['published']['$t']));
+      db()->prepare('REPLACE INTO tb_pages (kind, slug, title, content, image, status, in_menu, sort, published, updated) VALUES (?,?,?,?,?,?,?,?,?,?)')->execute(array('article', $slug, $title, $body, $img, 'published', 0, 0, $pub, now()));
+      imp_redirect($old, '/artikel/' . $slug); $log[] = 'Artikel: ' . $title; continue;
+    }
+    $name = ($prefix && stripos($title, $prefix) === 0) ? trim(substr($title, strlen($prefix))) : $title;
+    $slug = slugify($name); $label = ''; foreach ($labels as $l) if ($l !== 'Blog') { $label = $l; break; }
+    $cid = $label ? $catId($label) : 0;
+    $tagline = preg_match('~<h4[^>]*>(.*?)</h4>~is', $html, $m) ? trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8')) : '';
+    $gal = imp_section($html, '', '<!--Harga-->'); $photos = array();
+    if (preg_match_all('~<img\b[^>]*\bsrc\s*=\s*["\']([^"\']+)~i', $gal, $mm)) foreach ($mm[1] as $u) { $l = imp_img($u, $log); if (!in_array($l, $photos, true)) $photos[] = $l; }
+    $price = preg_match('~Harga/Rp\s*([\d.]+)~', $html, $m) ? (int)str_replace('.', '', $m[1]) : 0;
+    $coret = preg_match('~HargaCoret/Rp\s*([\d.]+)~', $html, $m) ? (int)str_replace('.', '', $m[1]) : 0;
+    $minq = preg_match('~MinQty/(\d+)~', $html, $m) ? max(1, (int)$m[1]) : 1;
+    $sold = preg_match('~Stok/Habis~i', $html) ? 1 : 0;
+    $vars = array();
+    if (preg_match('~<ul[^>]*variations2[^>]*>(.*?)</ul>~is', $html, $vm) && preg_match_all('~<li[^>]*>(.*?)</li>~is', $vm[1], $lis))
+      foreach ($lis[1] as $li) { $t = trim(html_entity_decode(strip_tags($li), ENT_QUOTES, 'UTF-8')); if (preg_match('~^(.*?)\s*\(\s*Rp\s*([\d.]+)\s*\)\s*(habis)?~i', $t, $x)) $vars[] = array('name' => trim($x[1]), 'price' => (int)str_replace('.', '', $x[2]), 'coret' => 0, 'habis' => !empty($x[3])); }
+    if (!$vars) $vars[] = array('name' => 'Standar', 'price' => $price, 'coret' => $coret > $price ? $coret : 0, 'habis' => false);
+    $desc = imp_section($html, '<!--Deskripsi Produk-->', '<!--Script Interaktif-->');
+    if ($desc === '') { $desc = imp_section($html, '<!--Harga-->', '<!--Script Interaktif-->'); $desc = preg_replace('~^.*?</blockquote>~is', '', $desc, 1); }
+    $desc = imp_rewrite_imgs(imp_clean($desc), $log);
+    $desc = preg_replace('~^\s*<h\d>\s*(<strong>|<b>)?\s*Deskripsi Produk:?\s*(</strong>|</b>)?\s*</h\d>~i', '', $desc);
+    $f = array('slug' => $slug, 'name' => $name, 'category_id' => $cid, 'tagline' => $tagline, 'description' => $desc, 'photos' => jenc($photos), 'variants' => jenc($vars), 'min_qty' => $minq, 'mode' => 'cart', 'badge' => '',
+      'featured' => in_array(mb_strtolower($name), $featured, true) ? 1 : 0, 'status' => 'published', 'sort' => $i, 'sold_out' => $sold, 'shelf_life' => '', 'seo_title' => '', 'seo_desc' => '', 'updated' => now());
+    $ex = product_by_slug($slug);
+    if ($ex) { $set = implode(',', array_map(function ($k) { return "$k=?"; }, array_keys($f))); db()->prepare("UPDATE tb_products SET $set WHERE id=?")->execute(array_merge(array_values($f), array($ex['id']))); }
+    else { $f['created'] = now(); db()->prepare('INSERT INTO tb_products (' . implode(',', array_keys($f)) . ') VALUES (' . implode(',', array_fill(0, count($f), '?')) . ')')->execute(array_values($f)); }
+    imp_redirect($old, '/produk/' . $slug); $log[] = 'Produk: ' . $name . ' (' . count($photos) . ' foto, ' . rp($vars[0]['price']) . ')';
+  }
+  foreach ($pages as $e) {
+    $title = $e['title']['$t']; $old = $path($e); $slug = slugify(preg_replace('~\.html$~', '', basename($old)));
+    $body = imp_rewrite_imgs(imp_clean($e['content']['$t']), $log);
+    db()->prepare('REPLACE INTO tb_pages (kind, slug, title, content, status, in_menu, sort, published, updated) VALUES (?,?,?,?,?,?,?,?,?)')->execute(array('page', $slug, $title, $body, 'published', 0, 10, now(), now()));
+    imp_redirect($old, '/halaman/' . $slug); $log[] = 'Halaman: ' . $title;
+  }
+  foreach (db()->query('SELECT * FROM tb_categories')->fetchAll() as $c) if (!$c['image']) { $p = db()->prepare("SELECT photos FROM tb_products WHERE category_id=? ORDER BY sort LIMIT 1"); $p->execute(array($c['id'])); $ph = json_decode((string)$p->fetchColumn(), true); if ($ph) db()->prepare('UPDATE tb_categories SET image=? WHERE id=?')->execute(array($ph[0], $c['id'])); }
+  set_setting('imported', now() . ' dari ' . $src);
+  return $log;
+}
