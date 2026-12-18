@@ -18,7 +18,7 @@ if ($act === 'import') {
 if ($act === 'apply') {
   $R = json_decode(file_get_contents('php://input'), true); if (!$R) { echo '{"ok":false,"msg":"no data"}'; exit; }
   $L = function ($u) use (&$log) { $log = array(); return ($u && preg_match('~^https?://~', $u)) ? imp_img($u, $log) : $u; };
-  $rel = function ($u) { if (!$u) return ''; $p = parse_url($u); if (isset($p['host']) && preg_match('~oleholehjakarta\.com$~', $p['host'])) { $path = isset($p['path']) ? $p['path'] : '/';
+  $rel = function ($u) { if (!$u) return ''; $p = parse_url($u); if (!isset($p['host']) || preg_match('~oleholehjakarta\.com$~', $p['host'])) { $path = isset($p['path']) ? $p['path'] : '/';
       $r = db()->prepare('SELECT new_path FROM tb_redirects WHERE old_path=?'); $r->execute(array(rawurldecode($path))); $n = $r->fetchColumn(); return $n ?: ($path === '/' ? '/' : $path); } return $u; };
   $slugFromHref = function ($href) use ($rel) { $r = $rel($href); return preg_match('~^/produk/([^/?#]+)~', $r, $m) ? $m[1] : ''; };
   $iconBy = function ($t, $d) { $m = array('halal' => 'halal', 'betawi' => 'award', 'antar|ekspres|kirim' => 'delivery', 'ready|stok' => 'box', 'produksi|fresh|segar' => 'fresh', 'keluarga|kampung|rumah' => 'home', 'kantor|relasi' => 'briefcase', 'coba' => 'gift', 'produsen|langsung' => 'medal', 'kayu|masak|tradisional' => 'flame', 'pilih|keranjang' => 'cart', 'checkout|alamat' => 'pin', 'whatsapp|konfirmasi' => 'chat', 'hari yang sama|jam' => 'clock', 'kurir|ojek|motor' => 'bike', 'luar kota|peta' => 'map');
