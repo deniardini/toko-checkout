@@ -80,3 +80,15 @@ body.adm-wide .a-form{padding:0;border:0;background:none}
 .a-top .btn,.a-status,.a-out{white-space:nowrap}
 @media(max-width:600px){.a-status{font-size:9.5px;padding:3px 7px}.a-top .btn.s{padding:6px 9px;font-size:12px}.a-top{gap:8px!important;padding:0 10px!important}.a-top .a-brand img{height:28px}.sc-ar button{width:30px;height:30px}.tb-side{padding:10px}}
 .sc-bd textarea{min-height:92px;resize:vertical}
+/* Pengaturan per bagian (gaya Setelan Blogger) */
+.st-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+.st-nav{position:sticky;top:76px;background:#fff;border:1px solid #e9dfd0;border-radius:14px;padding:10px 0;display:flex;flex-direction:column}
+.st-nav b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8998d;padding:12px 18px 4px}
+.st-nav a{padding:8px 18px;color:#4a3a33;text-decoration:none;font-size:14px;border-left:3px solid transparent}
+.st-nav a:hover{background:#F7EFE3}.st-nav a.on{background:#F3E2C4;border-left-color:#3B1F14;color:#3B1F14;font-weight:700}
+#sets>fieldset{background:#fff;border:1px solid #e9dfd0;border-radius:14px;padding:18px 22px 22px;margin:0}
+#sets>fieldset>legend{float:left;width:100%;font-size:19px;padding:0;margin-bottom:2px}
+.st-desc{clear:both;color:#8a7a70;font-size:13px;margin:0 0 10px}
+#sform{padding:0;border:0;background:none}
+.sc-go{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.sc-go .btn{text-decoration:none}
+@media(max-width:800px){.st-layout{grid-template-columns:1fr}.st-nav{position:sticky;top:60px;z-index:4;flex-direction:row;overflow-x:auto;padding:6px;border-radius:10px;white-space:nowrap}.st-nav b{display:none}.st-nav a{border-left:0;border-radius:8px;padding:7px 12px;font-size:13px}}
