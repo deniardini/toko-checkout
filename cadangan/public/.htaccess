@@ -1,0 +1,17 @@
+# Web Cadangan MPOK NINI Jakarta
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+# Validasi SSL tetap jalan
+RewriteRule ^\.well-known/ - [L]
+# Foto & aset yang sudah tersimpan dilayani langsung
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^media/ - [L]
+# Selain itu diproses aplikasi (mode siaga: pengunjung umum dialihkan 301 ke www.oleholehjakarta.com)
+RewriteCond %{REQUEST_URI} !^/index\.php$
+RewriteRule ^ index.php [L,QSA]
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpe?g|png|gif|webp|avif|svg|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
