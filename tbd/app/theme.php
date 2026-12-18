@@ -42,7 +42,7 @@ function home_defaults() {
     'grid' => array('title' => 'Semua Produk', 'limit' => '8', 'more_text' => 'Lihat Semua Produk'),
     'story' => array('image' => '', 'caption' => 'Dodol Betawi Jakarta · "Bang Den"', 'eyebrow' => 'Cerita Kami', 'title' => 'Paling Betawi, Paling Jakarta',
       'text' => "Dodol Betawi Jakarta \"Bang Den\" merupakan kue legendaris dari dapur Betawi dengan resep terbaik warisan turun-temurun.\n\nManis dan legit! Tidak bingung lagi membawa oleh-oleh khas Jakarta, kuliner legendaris dari Tanah Betawi dengan citarasa tradisi kebanggaan orang Betawi sudah bisa kamu coba.",
-      'trust' => array(array('icon' => 'medal', 'title' => 'Produsen Langsung', 'sub' => 'Bukan reseller'), array('icon' => 'shield', 'title' => 'Halal Indonesia', 'sub' => 'ID32110000329750522'), array('icon' => 'bowl', 'title' => 'Kayu Bakar & Wajan Kuningan', 'sub' => 'Diolah tradisional')),
+      'trust' => array(array('icon' => 'medal', 'title' => 'Produsen Langsung', 'sub' => 'Bukan reseller'), array('icon' => 'halal', 'title' => 'Halal Indonesia', 'sub' => 'ID32110000329750522'), array('icon' => 'flame', 'title' => 'Kayu Bakar & Wajan Kuningan', 'sub' => 'Diolah tradisional')),
       'more_text' => 'Baca cerita lengkap', 'more_link' => '/halaman/tentang-kami'),
     'reviews' => array('eyebrow' => 'Kata Mereka', 'title' => 'Dibawa Pulang, Dibilang Enak',
       'sources' => array(array('score' => '5,0', 'name' => 'Google Maps', 'count' => '3 ulasan', 'link' => 'https://maps.app.goo.gl/zHgw2a2M6uZDXtSB6', 'link_text' => 'Lihat ulasan Google ›')),
@@ -186,11 +186,11 @@ function sec_steps() {
   ob_start(); ?>
 <div aria-labelledby="order-title" class="visi-misi-section" role="region">
 <?php if (vis('steps')): ?><h3 class="mn-sec-h mn-reveal mn-in" data-eb="<?= eb($H['steps']['eyebrow']) ?>" id="order-title"><?= h($H['steps']['title']) ?></h3>
-<div class="mnl" id="mnl-steps"><?php foreach ($H['steps']['items'] as $i => $s): ?><div class="mnl-step"><i><?= $i + 1 ?></i><?= icon($s['icon']) ?><b><?= h($s['title']) ?></b><p><?= h($s['text']) ?></p></div><?php endforeach; ?></div>
+<div class="mnl" id="mnl-steps"><?php foreach ($H['steps']['items'] as $i => $s): ?><div class="mnl-step"><i><?= $i + 1 ?></i><?= ico($s['icon']) ?><b><?= h($s['title']) ?></b><p><?= h($s['text']) ?></p></div><?php endforeach; ?></div>
 <?php if ($wa): ?><p class="mnl-steps-wa mnl">Lebih suka chat langsung? <a href="<?= h(wa_link('Halo ' . setting('store_name') . ', saya mau pesan.')) ?>" rel="noopener" target="_blank">WhatsApp <?= h(fmt_wa($wa)) ?></a></p><?php endif; ?><?php endif; ?>
 <?php if (vis('metode')): ?><div class="visi-misi-grid">
 <section aria-labelledby="metode-title" class="visi-card"><h4 id="metode-title"><?= h($H['metode']['title']) ?></h4><div class="tb-metode"><?= setting('order_steps') ?></div></section>
-<section aria-labelledby="delivery-title" class="misi-card mnl-do mnl"><div class="mnl-do-hd"><i><?= icon('truck') ?></i><div><div class="mnl-eyebrow"><?= h($H['do']['eyebrow']) ?></div><h4 id="delivery-title"><?= h($H['do']['title']) ?></h4></div></div><p class="mnl-do-intro"><?= tb_inline($H['do']['intro']) ?></p><div class="mnl-do-grid"><?php foreach ($H['do']['items'] as $d): ?><div><i><?= icon($d['icon']) ?></i><b><?= h($d['title']) ?></b><span><?= h($d['text']) ?></span></div><?php endforeach; ?></div><div class="mnl-do-ft"><p><?= h($H['do']['footer']) ?></p><div><a class="mnl-btn" href="/produk">Pesan Sekarang</a><?php if ($wa): ?><a class="mnl-btn2" href="<?= h(wa_link('Halo ' . setting('store_name') . ', saya mau pesan delivery.')) ?>" rel="noopener" target="_blank"><?= icon('chat') ?>Tanya via WhatsApp</a><?php endif; ?></div></div></section>
+<section aria-labelledby="delivery-title" class="misi-card mnl-do mnl"><div class="mnl-do-hd"><i><?= icon('truck') ?></i><div><div class="mnl-eyebrow"><?= h($H['do']['eyebrow']) ?></div><h4 id="delivery-title"><?= h($H['do']['title']) ?></h4></div></div><p class="mnl-do-intro"><?= tb_inline($H['do']['intro']) ?></p><div class="mnl-do-grid"><?php foreach ($H['do']['items'] as $d): ?><div><i><?= ico($d['icon']) ?></i><b><?= h($d['title']) ?></b><span><?= h($d['text']) ?></span></div><?php endforeach; ?></div><div class="mnl-do-ft"><p><?= h($H['do']['footer']) ?></p><div><a class="mnl-btn" href="/produk">Pesan Sekarang</a><?php if ($wa): ?><a class="mnl-btn2" href="<?= h(wa_link('Halo ' . setting('store_name') . ', saya mau pesan delivery.')) ?>" rel="noopener" target="_blank"><?= icon('chat') ?>Tanya via WhatsApp</a><?php endif; ?></div></div></section>
 </div><?php endif; ?></div>
 <?php return ob_get_clean();
 }
@@ -254,6 +254,7 @@ function foot_html($sosmed = true) {
 <?php if (setting('logo')): ?><span class="mn-ft-logo"><img alt="<?= h(setting('store_name')) ?>" src="<?= h(setting('logo_footer') ?: setting('logo')) ?>"></span><?php endif; ?>
 <?php if ($first): ?><p><?= nl2br(h($first['address'])) ?></p><?php endif; ?>
 <p class="mn-ft-k">Jam Buka</p><p>Setiap hari, <?= h(str_replace(':', '.', setting('hours_open'))) ?> – <?= h(str_replace(':', '.', setting('hours_close'))) ?> WIB</p>
+<?php if (setting('halal_badge', '1') === '1'): ?><p class="mn-ft-k">Sertifikat</p><div class="mn-ft-halal"><?= halal_img('hl-ft') ?><span><b>Halal Indonesia</b><?php if (setting('halal_id')): ?><small><?= h(setting('halal_id')) ?></small><?php endif; ?></span></div><?php endif; ?>
 <?php if ($pays): ?><p class="mn-ft-k">Pembayaran</p><div class="mn-ft-pay"><?php foreach ($pays as $p): ?><span><?= h($p) ?></span><?php endforeach; ?></div><?php endif; ?>
 </div>
 <p class="mn-ft-links"><?php $pl = db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll(); foreach ($pl as $i => $pg): ?><?= $i ? '<i>|</i>' : '' ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?><i>|</i><a href="/artikel">Artikel</a><?php endif; ?></p>
@@ -280,7 +281,7 @@ function card($p) {
 <div class="post-image-wrapper"><a href="<?= h($url) ?>" title="Buka halaman produk"><img alt="<?= h($p['name']) ?>" class="post-image" decoding="async" loading="lazy" src="<?= h($p['photo'] ?: setting('logo')) ?>"<?= $p['photo'] ? '' : ' style="object-fit:contain;padding:18%;background:var(--mn-gold)"' ?>></a><?php if ($disc): ?><span class="discount-badge">-<?= $disc ?>%</span><?php elseif ($p['badge']): ?><span class="discount-badge tb-badge"><?= h($p['badge']) ?></span><?php endif; ?></div>
 <h3 class="post-title"><a href="<?= h($url) ?>"><?= h($p['name']) ?></a></h3>
 <div class="meta-box"><?php if (setting('type_delivery') === '1' && $p['mode'] === 'cart'): ?><span class="badge-icon gratis-ongkir-icon"><svg viewBox="0 0 24 24"><path d="M3 6h13v9H3V6zm15 0h3a1 1 0 0 1 1 1v5h-4V6zm0 7h4v2a1 1 0 0 1-1 1h-3v-3zM5.5 20a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"></path></svg> Antar Express</span><?php endif; ?>
-<?php if (setting('halal_badge', '1') === '1'): ?><span class="badge-icon halal-certified"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.25 3.4 10.2 8 11.5 4.6-1.3 8-6.25 8-11.5V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.8-4.8 1.4 1.4-6.2 6.2z" fill-rule="evenodd"></path></svg> Halal Certified</span><?php endif; ?>
+<?php if (setting('halal_badge', '1') === '1'): ?><span class="badge-icon halal-certified"><?= halal_img('hl-badge') ?> Halal Indonesia</span><?php endif; ?>
 <?php if (count($p['variants']) > 1): ?><span class="rating-info"><span class="sold"><?= count($p['variants']) ?> pilihan ukuran</span></span><?php endif; ?></div>
 <div class="price-tag"><?php if ($coret > $p['price_min']): ?><span class="price-coret-format" data-tk="1"><?= rp($coret) ?></span><?php endif; ?><span class="price-format" data-tk="1"><?= ($p['price_max'] > $p['price_min'] ? '<small class="tb-mulai">mulai </small>' : '') . rp($p['price_min']) ?></span></div>
 <?php if ($p['mode'] === 'form'): ?><a class="cart-button" href="<?= h($url) ?>"><span class="lbl-full">Pesan Sekarang</span><span class="lbl-short">Pesan</span></a>
@@ -294,10 +295,12 @@ function card($p) {
 function product_grid($list, $cls = 'product-grid mn-home-grid') {
   $o = '<div class="' . $cls . '">'; foreach ($list as $p) $o .= card($p); return $o . '</div>';
 }
+function halal_img($cls = 'hl-ic') { return '<img alt="Logo Halal Indonesia" class="' . $cls . '" loading="lazy" src="' . h(setting('halal_logo') ?: '/uploads/2026/12/logo-halal-indonesia-59aceb.png') . '">'; }
+function ico($k) { return $k === 'halal' ? halal_img() : icon($k); }
 function trust_icon($t) {
   if (!empty($t['image'])) return '<img alt="' . h($t['title']) . '" class="lhi" height="70" loading="lazy" src="' . h($t['image']) . '" width="40">';
-  if ($t['icon'] === 'halal') return '<img alt="Label Halal Indonesia" class="lhi" height="70" loading="lazy" src="https://mpoknini.co.id/assets/label-halal-indonesia.png" width="40">';
-  return icon($t['icon']);
+  if ($t['icon'] === 'halal') return halal_img('lhi');
+  return ico($t['icon']);
 }
 
 /* ---------------- Beranda ---------------- */
@@ -326,7 +329,7 @@ function page_home() {
 <section class="mnl" id="mnl-pick"><div class="mnl-wrap"><div class="mnl-eyebrow"><?= h($pk['eyebrow']) ?></div><h3 class="mnl-h"><?= h($pk['title']) ?></h3><p class="mnl-sub"><?= h($pk['sub']) ?></p>
 <div class="mnl-cards"><?php foreach ($pk['cards'] as $cd):
   $img = $cd['image']; if (!$img) foreach ($cd['options'] as $op) if (isset($bySlug[$op['product']]) && $bySlug[$op['product']]['photo']) { $img = $bySlug[$op['product']]['photo']; break; } ?>
-<div class="mnl-card"><div class="mnl-card-img" style="background-image:url(<?= h($img ?: setting('logo')) ?>)<?= $img ? '' : ';background-size:50%;background-repeat:no-repeat;background-position:center;background-color:var(--mn-gold)' ?>"></div><div class="mnl-card-b"><div class="mnl-card-t"><?= icon($cd['icon']) ?><?= h($cd['title']) ?></div><p class="mnl-card-d"><?= h($cd['desc']) ?></p>
+<div class="mnl-card"><div class="mnl-card-img" style="background-image:url(<?= h($img ?: setting('logo')) ?>)<?= $img ? '' : ';background-size:50%;background-repeat:no-repeat;background-position:center;background-color:var(--mn-gold)' ?>"></div><div class="mnl-card-b"><div class="mnl-card-t"><?= ico($cd['icon']) ?><?= h($cd['title']) ?></div><p class="mnl-card-d"><?= h($cd['desc']) ?></p>
 <?php foreach ($cd['options'] as $op): $pp = isset($bySlug[$op['product']]) ? $bySlug[$op['product']] : null; if (!$pp) continue; $price = $pp['price_min']; foreach ($pp['variants'] as $v) if ($v['name'] === $op['variant']) $price = (int)$v['price']; ?>
 <a class="mnl-opt" href="/produk/<?= h($pp['slug']) ?>"><span><b><?= h($op['label'] ?: $pp['name']) ?></b><small><?= h($op['sub']) ?></small></span><span class="mnl-pr"><?= rp($price) ?></span></a><?php endforeach; ?></div></div>
 <?php endforeach; ?></div>
@@ -349,7 +352,7 @@ function page_home() {
 <?php $cut('articles'); ?>
 <?php $st = $H['story']; $rv = $H['reviews']; $simg = $st['image'] ?: (isset($bySlug['dodol-betawi-lonjoran']) ? $bySlug['dodol-betawi-lonjoran']['photo'] : ''); ?>
 <?php if (vis('story') || vis('reviews')): ?><section class="mnl" id="mnl-story"><div class="mnl-wrap"><?php if (vis('story')): ?><div class="mnl-story-in"><figure class="mnl-story-ph"><img alt="<?= h($st['caption']) ?>" decoding="async" loading="lazy" src="<?= h($simg ?: setting('logo')) ?>"><figcaption><?= h($st['caption']) ?></figcaption></figure><div class="mnl-story-tx"><div class="mnl-eyebrow"><?= h($st['eyebrow']) ?></div><h3 class="mnl-h"><?= h($st['title']) ?></h3><?= tb_paras($st['text'], 'mnl-sub') ?>
-<div class="mnl-trust"><?php foreach ($st['trust'] as $t): ?><div><i><?= icon($t['icon']) ?></i><span><b><?= h($t['title']) ?></b><small><?= h($t['sub']) ?></small></span></div><?php endforeach; ?></div><?php if ($st['more_link']): ?><a class="mnl-btn2" href="<?= h($st['more_link']) ?>" id="mnl-story-more"><?= h($st['more_text']) ?></a><?php endif; ?></div></div><?php endif; ?>
+<div class="mnl-trust"><?php foreach ($st['trust'] as $t): ?><div><i><?= ico($t['icon']) ?></i><span><b><?= h($t['title']) ?></b><small><?= h($t['sub']) ?></small></span></div><?php endforeach; ?></div><?php if ($st['more_link']): ?><a class="mnl-btn2" href="<?= h($st['more_link']) ?>" id="mnl-story-more"><?= h($st['more_text']) ?></a><?php endif; ?></div></div><?php endif; ?>
 <?php if (vis('reviews')): ?><div id="mnl-rev"><div class="mnl-eyebrow"><?= h($rv['eyebrow']) ?></div><h3 class="mnl-h"><?= h($rv['title']) ?></h3><div class="mnl-proof"><?php foreach ($rv['sources'] as $s): ?><div><b><?= h($s['score']) ?></b><span><span class="st">★★★★★</span><small><strong><?= h($s['name']) ?></strong> · <?= h($s['count']) ?></small><?php if ($s['link']): ?><a class="mnl-proof-a" href="<?= h($s['link']) ?>" rel="noopener" target="_blank"><?= h($s['link_text']) ?></a><?php endif; ?></span></div><?php endforeach; ?></div>
 <div class="mnl-revs"><?php foreach ($rv['items'] as $r): ?><figure class="mnl-rv"><div aria-label="5 dari 5 bintang" class="st">★★★★★</div><blockquote><?= h($r['text']) ?></blockquote><figcaption><b><?= h($r['name']) ?></b> · <?= h($r['source']) ?></figcaption></figure><?php endforeach; ?></div><?php if ($rv['all_link']): ?><a class="mnl-rev-src" href="<?= h($rv['all_link']) ?>" rel="noopener" target="_blank"><?= h($rv['all_text']) ?></a><?php endif; ?></div><?php endif; ?>
 </div></section><?php endif; ?>
@@ -395,7 +398,7 @@ function page_product($p) {
   $H = home_cfg(); $rate = $H['intro']['rating'];
   $coret = 0; foreach ($p['variants'] as $v) if (!empty($v['coret']) && (int)$v['price'] === (int)$p['price_min']) $coret = (int)$v['coret'];
   $info = array(); if ($p['shelf_life']) $info[] = array('clock', 'Umur Simpan ' . $p['shelf_life'], 'Simpan di tempat sejuk & kering');
-  if (setting('halal_badge', '1') === '1') $info[] = array('shieldcheck', 'Halal Indonesia', 'Bersertifikat BPJPH'); $info[] = array('bowl', 'Produksi Sendiri', 'Fresh dari dapur kami'); ?>
+  if (setting('halal_badge', '1') === '1') $info[] = array('halal', 'Halal Indonesia', setting('halal_id') ?: 'Bersertifikat BPJPH'); $info[] = array('bowl', 'Produksi Sendiri', 'Fresh dari dapur kami'); ?>
 <div class="main section" id="main"><div class="widget Blog" id="Blog1"><div class="container"><?= $cr ?>
 <div class="container single-post-center"><div class="single-post" data-mn="1">
 <h1><?php if (setting('brand_prefix')): ?><span class="mn-eb"><?= h(setting('brand_prefix')) ?></span><span class="mn-sep"> - </span><?php endif; ?><?= h($p['name']) ?></h1><?php if ($rate): ?><a class="mnl" href="<?= h($H['intro']['rating_link']) ?>" id="mnl-rate" rel="noopener" target="_blank"><span class="s">★★★★★</span><b><?= h($rate) ?></b> di Google Maps <span class="l">Lihat ulasan ›</span></a><?php endif; ?>
@@ -406,7 +409,7 @@ function page_product($p) {
 <?php if (count($p['photos']) > 1): ?><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px;"><?php foreach ($p['photos'] as $ph): ?><img alt="<?= h($p['name']) ?>" onclick="showImage(this.src)" src="<?= h($ph) ?>" style="border:1px solid #ccc;cursor:pointer;height:auto;padding:2px;width:60px;"><?php endforeach; ?></div><?php endif; ?>
 </div>
 <blockquote><b><?= h(setting('store_name')) ?> - <?= h(setting('tagline')) ?></b></blockquote>
-<div><div class="mnl" id="mn-item-info"><div class="mnl-trust"><?php foreach ($info as $t): ?><div><i><?= icon($t[0]) ?></i><span><b><?= h($t[1]) ?></b><small><?= h($t[2]) ?></small></span></div><?php endforeach; ?></div></div>
+<div><div class="mnl" id="mn-item-info"><div class="mnl-trust"><?php foreach ($info as $t): ?><div><i><?= ico($t[0]) ?></i><span><b><?= h($t[1]) ?></b><small><?= h($t[2]) ?></small></span></div><?php endforeach; ?></div></div>
 <?php if (count($p['variants']) > 1): ?><h4><strong>Pilihan Ukuran</strong></h4><div class="tb-vars"><?php foreach ($p['variants'] as $v): ?><span class="tb-var<?= !empty($v['habis']) ? ' off' : '' ?>"><b><?= h($v['name']) ?></b><i><?= rp($v['price']) ?><?= !empty($v['habis']) ? ' · habis' : '' ?></i></span><?php endforeach; ?></div><?php endif; ?>
 <?php if ($p['mode'] === 'form') echo inquiry_form($p); ?>
 <h4><strong>Deskripsi Produk</strong></h4><div class="tb-desc"><?= preg_replace('#^\s*(<div[^>]*>\s*)?<(h[1-6]|p|b|strong)[^>]*>\s*(<[^>]+>\s*)*Deskripsi Produk:?\s*(<[^>]+>\s*)*</\2>#iu', '$1', $p['description'], 1) ?></div>
