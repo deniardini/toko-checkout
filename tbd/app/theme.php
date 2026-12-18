@@ -333,7 +333,7 @@ function page_product($p) {
 <div><div class="mnl" id="mn-item-info"><div class="mnl-trust"><?php foreach ($info as $t): ?><div><i><?= icon($t[0]) ?></i><span><b><?= h($t[1]) ?></b><small><?= h($t[2]) ?></small></span></div><?php endforeach; ?></div></div>
 <?php if (count($p['variants']) > 1): ?><h4><strong>Pilihan Ukuran</strong></h4><div class="tb-vars"><?php foreach ($p['variants'] as $v): ?><span class="tb-var<?= !empty($v['habis']) ? ' off' : '' ?>"><b><?= h($v['name']) ?></b><i><?= rp($v['price']) ?><?= !empty($v['habis']) ? ' · habis' : '' ?></i></span><?php endforeach; ?></div><?php endif; ?>
 <?php if ($p['mode'] === 'form') echo inquiry_form($p); ?>
-<h4><strong>Deskripsi Produk</strong></h4><div class="tb-desc"><?= $p['description'] ?></div>
+<h4><strong>Deskripsi Produk</strong></h4><div class="tb-desc"><?= preg_replace('#^\s*(<div[^>]*>\s*)?<(h[1-6]|p|b|strong)[^>]*>\s*(<[^>]+>\s*)*Deskripsi Produk:?\s*(<[^>]+>\s*)*</\2>#iu', '$1', $p['description'], 1) ?></div>
 </div></div></div>
 <div class="mn-buy"><div class="price-tag"><?php if ($coret > $p['price_min']): ?><span class="price-coret-format" data-tk="1"><?= rp($coret) ?></span><?php endif; ?><span class="price-format" data-tk="1"><?= ($p['price_max'] > $p['price_min'] ? '<small class="tb-mulai">mulai </small>' : '') . rp($p['price_min']) ?></span></div>
 <div class="mn-btns"><?php if ($p['mode'] === 'form'): ?><a class="cart-button" href="#inq">Isi Formulir Pesanan</a><?php elseif ($p['habis']): ?><button class="cart-button tk-habis" disabled>Stok Habis</button><?php else: ?><button class="cart-button" onclick="addToCartWithVariation(<?= h(jenc($p['name'])) ?>, 'price-<?= $id ?>')">Tambah ke Keranjang</button><?php endif; ?>
