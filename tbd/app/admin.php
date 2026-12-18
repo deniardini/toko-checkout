@@ -218,6 +218,13 @@ function a_page_edit() {
 }
 
 /* ---------------- Tampilan (desain beranda & warna) ---------------- */
+function a_link_choices() {
+  $L = array(array('Beranda', 'Bagian "Dodol buat siapa?"', '#mnl-pick'), array('Beranda', 'Bagian "Kirim sebagai hadiah"', '#mnl-gift'), array('Beranda', 'Bagian "Belanja per kategori"', '#mnl-kat'), array('Halaman', 'Beranda', '/'), array('Halaman', 'Semua produk', '/produk'), array('Halaman', 'Daftar artikel', '/artikel'));
+  foreach (categories() as $c) $L[] = array('Kategori', $c['name'], '/kategori/' . $c['slug']);
+  foreach (products('1=1') as $p) $L[] = array('Produk', $p['name'], '/produk/' . $p['slug']);
+  foreach (db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' ORDER BY sort, id")->fetchAll() as $pg) $L[] = array('Halaman', $pg['title'], '/halaman/' . $pg['slug']);
+  return $L;
+}
 function a_design() {
   require_once __DIR__ . '/theme.php';
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -232,7 +239,7 @@ function a_design() {
   $products = array_map(function ($p) { return array('slug' => $p['slug'], 'name' => $p['name'], 'variants' => array_map(function ($v) { return $v['name']; }, $p['variants'])); }, products('1=1'));
   a_head('Tampilan', '/tampilan');
   echo '<div class="a-bar"><h1>Tampilan beranda</h1></div>';
-  echo '<form id="dform" class="a-form" data-home="' . h(jenc(home_cfg())) . '" data-colors="' . h(jenc($colors)) . '" data-products="' . h(jenc($products)) . '" data-icons="' . h(jenc(array_keys(tb_icons()))) . '" data-sections="' . h(jenc(home_sections())) . '" data-order="' . h(jenc(home_order())) . '" data-extra="' . h(jenc(array('logo_footer' => setting('logo_footer'), 'og_image' => setting('og_image'), 'halal_badge' => setting('halal_badge', '1')))) . '"><div id="design"></div><div class="a-save"><button class="btn">Simpan tampilan</button><button type="button" class="btn ghost" id="dreset">Kembalikan isi bawaan</button><span id="msg"></span></div></form>';
+  echo '<form id="dform" class="a-form" data-home="' . h(jenc(home_cfg())) . '" data-colors="' . h(jenc($colors)) . '" data-products="' . h(jenc($products)) . '" data-icons="' . h(jenc(array_keys(tb_icons()))) . '" data-iconsvg="' . h(jenc(tb_icons())) . '" data-sections="' . h(jenc(home_sections())) . '" data-links="' . h(jenc(a_link_choices())) . '" data-order="' . h(jenc(home_order())) . '" data-extra="' . h(jenc(array('logo_footer' => setting('logo_footer'), 'og_image' => setting('og_image'), 'halal_badge' => setting('halal_badge', '1')))) . '"><div id="design"></div><div class="a-save"><button class="btn">Simpan tampilan</button><button type="button" class="btn ghost" id="dreset">Kembalikan isi bawaan</button><span id="msg"></span></div></form>';
   a_foot();
 }
 

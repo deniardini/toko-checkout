@@ -123,7 +123,7 @@
     LBL.deco_left = 'Gambar hiasan kiri'; LBL.deco_right = 'Gambar hiasan kanan'; LBL.ornament = 'Ornamen kecil di atas';
     var HINT = {
       chip_label: 'Pita kecil di atas judul (mis. "Baru" / "Promo"). Kosongkan kalau tidak dipakai.', chip_text: 'Isi pita kecil, mis. "Hantaran Lebaran sudah bisa dipesan". Kosongkan = pita tidak muncul.', chip_link: 'Halaman tujuan saat pita diklik, mis. /produk/dodol-betawi-hantaran.',
-      eyebrow: 'Tulisan kecil berhuruf kapital di atas judul.', title: 'Judul utama bagian ini.', sub: 'Kalimat penjelas di bawah judul (1–2 kalimat).', desc: 'Kalimat penjelas singkat.', text: 'Isi teks.',
+      eyebrow: 'Tulisan kecil berhuruf kapital di atas judul.', title: 'Judul utama bagian ini.', sub: 'Kalimat penjelas di bawah judul (1–2 kalimat).', desc: 'Kalimat penjelas singkat.', text: 'Tulis biasa saja. Tekan Enter 2x untuk paragraf baru. Apit kata dengan **bintang dua** supaya tebal.', intro: 'Tulis biasa. Apit kata dengan **bintang dua** supaya tebal.', steps: '',
       cta: 'Tulisan tombol utama.', cta_link: 'Tujuan tombol. #mnl-pick = loncat ke "Dodol buat siapa?", /produk = semua produk, /produk/nama-produk = satu produk.', cta2: 'Tulisan tombol kedua (otomatis membuka WhatsApp toko).',
       line_title: 'Baris khusus di bawah tombol, mis. tema kampanye. Kosongkan kalau tidak dipakai.', line_text: 'Teks pendek di sebelah judul baris khusus.', line_link: 'Tujuan saat baris khusus diklik.',
       deco_left: 'Mis. ondel-ondel laki-laki. Kosongkan supaya tidak tampil.', deco_right: 'Mis. ondel-ondel perempuan. Kosongkan supaya tidak tampil.', ornament: 'Hiasan kecil di puncak lengkung. Kosongkan supaya tidak tampil.',
@@ -136,7 +136,7 @@
     function field(obj, key, host, parentKey) {
       var v = obj[key], lab = document.createElement('label');
       if (Array.isArray(v)) {
-        var fs = document.createElement('fieldset'); fs.innerHTML = '<legend>' + esc(LBL[key] || key) + '</legend>'; host.appendChild(fs);
+        var fs = document.createElement('fieldset'); fs.innerHTML = '<legend>' + esc(LBL[key] || key) + '</legend>' + (key === 'steps' && parentKey === 'gift' ? '<small class="hint">Satu langkah per kotak. Apit kata dengan **bintang dua** supaya tebal.</small>' : '') + (key === 'banners' ? '<small class="hint">Urutan kotak = urutan banner. Pakai ↑↓ untuk menggeser, Hapus untuk membuang.</small>' : ''); host.appendChild(fs);
         var draw = function () { fs.querySelectorAll(':scope > .li, :scope > .addi').forEach(function (n) { n.remove(); });
           v.forEach(function (it, i) { var row = document.createElement('div'); row.className = 'li';
             if (typeof it === 'object') Object.keys(it).forEach(function (k) { field(it, k, row, key); });
@@ -154,13 +154,30 @@
       var hint = HINT[key] ? '<small class="hint">' + esc(HINT[key]) + '</small>' : '';
       if (hint) lab.insertAdjacentHTML('beforeend', hint);
       if (key === 'image' || key === 'deco_left' || key === 'deco_right' || key === 'ornament') { if (key === 'image' && parentKey === 'banners') lab.insertAdjacentHTML('beforeend', '<small class="hint">Kalau diisi, banner pakai gambar ini saja (ukuran 1200×600). Kosongkan untuk banner otomatis dari judul + foto produk.</small>'); host.appendChild(lab); host.appendChild(imageField(v, function (nv) { obj[key] = nv; setDirty(true); }, key === 'image' && parentKey === 'banners' ? 2400 : 1200)); return; }
-      if (key === 'icon') { inp = document.createElement('select'); ICONS.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; inp.appendChild(o); }); inp.value = v; }
+      if (/^(cta_link|link|more_link|chip_link|line_link|note_link)$/.test(key)) { host.appendChild(lab); lab.appendChild(linkField(v, function (nv) { obj[key] = nv; setDirty(true); })); return; }
+      if (key === 'icon') { var ISV = JSON.parse(df.dataset.iconsvg || '{}'); ISV.halal = '<b style="font-size:10px">HALAL</b>'; var IN = { gift: 'Kado', chat: 'Chat', award: 'Penghargaan', delivery: 'Antar', box: 'Kotak', fresh: 'Segar', home: 'Rumah', briefcase: 'Kantor', hourglass: 'Waktu', check: 'Centang', boxes: 'Banyak kotak', medal: 'Medali', shield: 'Perisai', bowl: 'Masak', cart: 'Keranjang', pin: 'Lokasi', truck: 'Truk', clock: 'Jam', bike: 'Motor', map: 'Peta', shieldcheck: 'Terjamin', halal: 'Label halal', wa: 'WhatsApp' };
+        var pk = document.createElement('div'); pk.className = 'icp'; Object.keys(IN).forEach(function (n) { if (!ISV[n]) return; var b = document.createElement('button'); b.type = 'button'; b.title = IN[n]; b.className = n === v ? 'on' : ''; b.innerHTML = ISV[n] + '<span>' + IN[n] + '</span>'; b.onclick = function () { obj[key] = n; setDirty(true); $$('button', pk).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); }; pk.appendChild(b); }); lab.appendChild(pk); host.appendChild(lab); return; }
       else if (key === 'product') { inp = document.createElement('select'); [{ slug: '', name: '— tidak ada —' }].concat(PRODS).forEach(function (p) { var o = document.createElement('option'); o.value = p.slug; o.textContent = p.name; inp.appendChild(o); }); inp.value = v; }
       else if (key === 'variant') { inp = document.createElement('input'); inp.setAttribute('list', 'tb-variants'); inp.value = v; }
       else if (LONG.test(key) && !(parentKey === 'trust' || parentKey === 'steps')) { inp = document.createElement('textarea'); inp.rows = 2; inp.value = v; }
       else { inp = document.createElement('input'); inp.value = v; }
       inp.oninput = inp.onchange = function () { obj[key] = inp.value; };
       lab.appendChild(inp); host.appendChild(lab);
+    }
+    var LINKS = JSON.parse(df.dataset.links || '[]');
+    function toPlain(s) { s = String(s || ''); if (!/<(p|br|strong|b|em|i)\b/i.test(s)) return s; s = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*/gi, '\n\n').replace(/<\/?(strong|b)>/gi, '**').replace(/<[^>]+>/g, ''); var t = document.createElement('textarea'); t.innerHTML = s; return t.value.trim(); }
+    if (HOME.story) HOME.story.text = toPlain(HOME.story.text);
+    if (HOME.do) HOME.do.intro = toPlain(HOME.do.intro);
+    if (HOME.gift && HOME.gift.steps) HOME.gift.steps = HOME.gift.steps.map(toPlain);
+    function linkField(val, onchange) {
+      var w = document.createElement('div'); w.className = 'lnk'; var sel = document.createElement('select'), inp = document.createElement('input'); inp.placeholder = 'Ketik alamat, mis. /produk/dodol-betawi-hantaran atau https://…';
+      var groups = {}; LINKS.forEach(function (l) { if (!groups[l[0]]) { groups[l[0]] = document.createElement('optgroup'); groups[l[0]].label = l[0]; sel.appendChild(groups[l[0]]); } var o = document.createElement('option'); o.value = l[2]; o.textContent = l[1]; groups[l[0]].appendChild(o); });
+      var oth = document.createElement('option'); oth.value = '__lain'; oth.textContent = 'Alamat lain (ketik sendiri)…'; sel.appendChild(oth);
+      var known = LINKS.some(function (l) { return l[2] === val; });
+      if (known) { sel.value = val; inp.hidden = true; } else if (val) { sel.value = '__lain'; inp.value = val; } else { sel.value = '__lain'; }
+      sel.onchange = function () { if (sel.value === '__lain') { inp.hidden = false; inp.focus(); onchange(inp.value); } else { inp.hidden = true; onchange(sel.value); } };
+      inp.oninput = function () { onchange(inp.value); };
+      w.appendChild(sel); w.appendChild(inp); return w;
     }
     var D = $('#design');
     var dl = document.createElement('datalist'); dl.id = 'tb-variants'; var seen = {}; PRODS.forEach(function (p) { p.variants.forEach(function (n) { if (!seen[n]) { seen[n] = 1; var o = document.createElement('option'); o.value = n; dl.appendChild(o); } }); }); D.appendChild(dl);
