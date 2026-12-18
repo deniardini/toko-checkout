@@ -8,7 +8,7 @@ require_once __DIR__ . '/icons.php';
 function home_defaults() {
   $wa = 'https://wa.me/62818831980?text=' . rawurlencode('Halo Dodol Betawi Jakarta, saya mau tanya produk.');
   return array(
-    'visible' => array('hero' => '1', 'banners' => '1', 'trust' => '1', 'intro' => '1', 'pick' => '1', 'gift' => '1', 'b2b' => '1', 'best' => '1', 'kat' => '1', 'grid' => '1', 'articles' => '1', 'story' => '1', 'reviews' => '1', 'steps' => '1', 'metode' => '1', 'markets' => '1', 'tentang' => '1', 'lokasi' => '1', 'faq' => '1', 'end' => '1', 'sosmed' => '1'),
+    'visible' => array('testi' => '0', 'video' => '1', 'hero' => '1', 'banners' => '1', 'trust' => '1', 'intro' => '1', 'pick' => '1', 'gift' => '1', 'b2b' => '1', 'best' => '1', 'kat' => '1', 'grid' => '1', 'articles' => '0', 'story' => '1', 'reviews' => '1', 'steps' => '1', 'metode' => '1', 'markets' => '0', 'tentang' => '0', 'lokasi' => '1', 'faq' => '1', 'end' => '1', 'sosmed' => '1'),
     'hero' => array('chip_label' => '', 'chip_text' => '', 'chip_link' => '', 'eyebrow' => 'Oleh-oleh Khas Jakarta · Tradisi Kebanggaan Betawi',
       'title' => 'Dodol Betawi Asli yang Bikin Bangga Dibawa Pulang', 'sub' => 'Kue legendaris dari dapur Betawi dengan resep warisan turun-temurun. 100% gula aren, tanpa pengawet, diantar hari yang sama se-Jabodetabek.',
       'cta' => 'Pilih Dodol', 'cta_link' => '#mnl-pick', 'cta2' => 'Tanya via WhatsApp', 'deco_left' => '', 'deco_right' => '', 'ornament' => '/uploads/2026/12/ornamen-betawi-22d96b.png', 'line_title' => '', 'line_text' => '', 'line_link' => ''),
@@ -60,6 +60,8 @@ function home_defaults() {
       'items' => array(array('icon' => 'clock', 'title' => 'Antar Hari yang Sama', 'text' => 'Pesan pagi, siang atau sore, langsung kami antar di hari yang sama.'), array('icon' => 'bike', 'title' => 'Kurir Sendiri / Ojek Online', 'text' => 'Layanan Delivery Order Ekspress pakai kurir sendiri atau ojek online.'), array('icon' => 'map', 'title' => 'Kirim Luar Kota', 'text' => 'Bisa juga dikirim luar kota, sampai keesokan harinya.')),
       'footer' => 'Pesan praktis, dodol khas Betawi langsung sampai ke tangan Anda!'),
     'markets' => array('eyebrow' => 'Belanja Online', 'title' => 'Temukan Kami Juga'),
+    'testi' => array('eyebrow' => 'Testimoni', 'title' => 'Apa Kata Mereka', 'score' => '5,0', 'text' => 'dari 3 ulasan pembeli di Google Maps Dodol Betawi Jakarta', 'link' => 'https://maps.app.goo.gl/zHgw2a2M6uZDXtSB6', 'link_text' => 'Lihat ulasan di Google ›'),
+    'video' => array('eyebrow' => 'Video', 'title' => 'Video Dodol Betawi Jakarta', 'videos' => array(array('yt' => 'https://www.youtube.com/watch?v=9aueiE_isV4', 'title' => 'Video Profil Kami')), 'more_link' => '', 'more_text' => 'Tonton video lainnya'),
     'tentang' => array('eyebrow' => 'Tradisi Kebanggaan Betawi', 'title' => 'Tentang Kami'),
     'lokasi' => array('eyebrow' => 'Kunjungi Kami', 'title' => 'Lokasi Toko'),
     'faq' => array('eyebrow' => 'FAQ', 'title' => 'Tanya Jawab Umum'),
@@ -74,8 +76,8 @@ function home_cfg() {
   if (is_array($s)) foreach ($s as $k => $v) { if (isset($c[$k]) && is_array($c[$k]) && is_array($v) && array_keys($c[$k]) !== range(0, count($c[$k]) - 1)) $c[$k] = array_merge($c[$k], $v); else $c[$k] = $v; }
   return $c;
 }
-function home_sections() { return array('hero' => 'Bagian pembuka', 'banners' => 'Banner geser', 'trust' => 'Pita kepercayaan', 'intro' => 'Judul toko & rating Google', 'pick' => '"Dodol buat siapa?"', 'gift' => 'Kirim sebagai hadiah', 'b2b' => 'Strip pesanan acara', 'best' => 'Best Seller', 'kat' => 'Belanja per kategori', 'grid' => 'Semua produk', 'articles' => 'Artikel', 'story' => 'Cerita & ulasan', 'steps' => 'Cara pesan & delivery', 'markets' => 'Marketplace', 'tentang' => 'Tentang kami', 'lokasi' => 'Lokasi toko', 'faq' => 'Tanya jawab', 'end' => 'Penutup', 'sosmed' => 'Media sosial & footer'); }
-function home_order() { $H = home_cfg(); $all = array_keys(home_sections()); $o = isset($H['order']) && is_array($H['order']) ? array_values(array_intersect($H['order'], $all)) : array(); foreach ($all as $k) if (!in_array($k, $o, true)) $o[] = $k; return $o; }
+function home_sections() { return array('hero' => 'Bagian pembuka', 'banners' => 'Banner geser', 'trust' => 'Pita kepercayaan', 'intro' => 'Judul toko & rating Google', 'pick' => '"Dodol buat siapa?"', 'gift' => 'Kirim sebagai hadiah', 'b2b' => 'Strip pesanan acara', 'best' => 'Best Seller', 'kat' => 'Belanja per kategori', 'grid' => 'Semua produk', 'articles' => 'Artikel', 'story' => 'Cerita & ulasan', 'steps' => 'Cara pesan & delivery', 'markets' => 'Marketplace', 'testi' => 'Testimoni (rating)', 'tentang' => 'Tentang kami', 'video' => 'Video YouTube', 'lokasi' => 'Lokasi toko', 'faq' => 'Tanya jawab', 'end' => 'Penutup', 'sosmed' => 'Media sosial & footer'); }
+function home_order() { $H = home_cfg(); $all = array_keys(home_sections()); $o = isset($H['order']) && is_array($H['order']) ? array_values(array_intersect($H['order'], $all)) : array(); $prev = null; foreach ($all as $k) { if (!in_array($k, $o, true)) { $pos = $prev === null ? 0 : array_search($prev, $o, true) + 1; array_splice($o, $pos, 0, array($k)); } $prev = $k; } return $o; }
 function vis($k) { $H = home_cfg(); return !isset($H['visible'][$k]) || $H['visible'][$k] === '1'; }
 /* Teks biasa dari dashboard -> HTML aman. **tebal**, baris baru, baris kosong = paragraf baru. HTML lama tetap didukung. */
 function tb_plain($s) { $s = (string)$s; if (preg_match('/<(p|br|strong|b|em|i)\b/i', $s)) { $s = preg_replace('#<br\s*/?>#i', "\n", $s); $s = preg_replace('#</p>\s*#i', "\n\n", $s); $s = preg_replace('#</?(strong|b)>#i', '**', $s); $s = html_entity_decode(strip_tags($s), ENT_QUOTES, 'UTF-8'); } return trim($s); }
@@ -221,8 +223,19 @@ function sec_faq() {
 <div class="qna-box"><h3 class="mn-sec-h mn-reveal mn-in" data-eb="<?= eb($H['faq']['eyebrow']) ?>"><?= h($H['faq']['title']) ?></h3><?php foreach ($faq as $f): ?><div class="qna-item"><button class="qna-question" type="button"><?= h($f['q']) ?></button><div class="qna-answer"><?= nl2br(h($f['a'])) ?></div></div><?php endforeach; ?></div>
 <?php return ob_get_clean();
 }
+function yt_id($s) { $s = trim((string)$s); if (preg_match('~(?:v=|youtu\.be/|embed/|shorts/)([A-Za-z0-9_-]{11})~', $s, $m)) return $m[1]; return preg_match('~^[A-Za-z0-9_-]{11}$~', $s) ? $s : ''; }
+function sec_testi() {
+  $H = home_cfg(); if (!vis('testi')) return ''; $T = $H['testi'];
+  return '<div aria-label="Ulasan Pelanggan" class="testi-fade-container" role="region"><h3 class="testi-title mn-sec-h" data-eb="' . eb($T['eyebrow']) . '">' . h($T['title']) . '</h3><div class="g-review-box"><div class="g-review-score">' . h($T['score']) . '</div><div class="g-stars">★★★★★</div><p>' . h($T['text']) . '</p>' . ($T['link'] ? '<a class="g-review-btn" href="' . h($T['link']) . '" rel="noopener" target="_blank">' . h($T['link_text']) . '</a>' : '') . '</div></div>';
+}
+function sec_video() {
+  $H = home_cfg(); if (!vis('video')) return ''; $V = $H['video']; $o = '';
+  foreach ($V['videos'] as $v) { $id = yt_id(isset($v['yt']) ? $v['yt'] : ''); if ($id) $o .= '<div class="video-container"><button aria-label="Putar video: ' . h($v['title']) . '" class="mn-yt" data-yt="' . h($id) . '" style="background-image:url(https://i.ytimg.com/vi/' . h($id) . '/hqdefault.jpg)" type="button"></button></div>'; }
+  if ($o === '') return '';
+  return '<div class="video-box"><h3 class="mn-sec-h mn-reveal mn-in" data-eb="' . eb($V['eyebrow']) . '">' . h($V['title']) . '</h3><div class="video-grid">' . $o . '</div>' . (!empty($V['more_link']) ? '<p class="mnl-yt-more"><a class="mnl-btn2" href="' . h($V['more_link']) . '" rel="noopener" target="_blank">' . h($V['more_text']) . ' ›</a></p>' : '') . '</div>';
+}
 function common_bottom($withSteps = true) {
-  return ($withSteps ? sec_steps() : '') . sec_markets() . sec_tentang() . sec_lokasi() . sec_faq();
+  return ($withSteps ? sec_steps() : '') . sec_markets() . sec_testi() . sec_tentang() . sec_video() . sec_lokasi() . sec_faq();
 }
 function sosmed_box() {
   $H = home_cfg(); $soc = setting_json('social'); $wa = preg_replace('/\D/', '', setting('wa'));
@@ -341,7 +354,7 @@ function page_home() {
 <?php if (vis('reviews')): ?><div id="mnl-rev"><div class="mnl-eyebrow"><?= h($rv['eyebrow']) ?></div><h3 class="mnl-h"><?= h($rv['title']) ?></h3><div class="mnl-proof"><?php foreach ($rv['sources'] as $s): ?><div><b><?= h($s['score']) ?></b><span><span class="st">★★★★★</span><small><strong><?= h($s['name']) ?></strong> · <?= h($s['count']) ?></small><?php if ($s['link']): ?><a class="mnl-proof-a" href="<?= h($s['link']) ?>" rel="noopener" target="_blank"><?= h($s['link_text']) ?></a><?php endif; ?></span></div><?php endforeach; ?></div>
 <div class="mnl-revs"><?php foreach ($rv['items'] as $r): ?><figure class="mnl-rv"><div aria-label="5 dari 5 bintang" class="st">★★★★★</div><blockquote><?= h($r['text']) ?></blockquote><figcaption><b><?= h($r['name']) ?></b> · <?= h($r['source']) ?></figcaption></figure><?php endforeach; ?></div><?php if ($rv['all_link']): ?><a class="mnl-rev-src" href="<?= h($rv['all_link']) ?>" rel="noopener" target="_blank"><?= h($rv['all_text']) ?></a><?php endif; ?></div><?php endif; ?>
 </div></section><?php endif; ?>
-<?php $cut('story'); echo sec_steps(); $cut('steps'); echo sec_markets(); $cut('markets'); echo sec_tentang(); $cut('tentang'); echo sec_lokasi(); $cut('lokasi'); echo sec_faq(); $cut('faq'); $e = $H['end']; if (vis('end')): ?>
+<?php $cut('story'); echo sec_steps(); $cut('steps'); echo sec_markets(); $cut('markets'); echo sec_testi(); $cut('testi'); echo sec_tentang(); $cut('tentang'); echo sec_video(); $cut('video'); echo sec_lokasi(); $cut('lokasi'); echo sec_faq(); $cut('faq'); $e = $H['end']; if (vis('end')): ?>
 <section class="mnl" id="mnl-end"><div class="mnl-wrap"><div class="mnl-end-in"><div class="mnl-eyebrow"><?= h($e['eyebrow']) ?></div><h3 class="mnl-h"><?= h($e['title']) ?></h3><p class="mnl-sub"><?= h($e['sub']) ?></p><div class="mnl-end-cta"><a class="mnl-btn" href="#mnl-pick"><?= h($e['cta']) ?></a><?php if ($wa): ?><a class="mnl-btn2" href="<?= h(wa_link('Halo ' . setting('store_name') . ', saya mau pesan.')) ?>" rel="noopener" target="_blank">Tanya via WhatsApp</a><?php endif; ?></div><?php if ($e['market_text']): ?><p class="mnl-end-mk"><?= h($e['market_text']) ?></p><?php endif; ?></div></div></section><?php endif; ?>
 <?php $cut('end'); echo sosmed_box(); $S['sosmed'] = ob_get_clean();
   foreach (home_order() as $k) if (isset($S[$k]) && trim($S[$k]) !== '') echo '<span class="tb-sec-a" id="sec-' . h($k) . '"></span>' . $S[$k];
