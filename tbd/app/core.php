@@ -64,6 +64,8 @@ function tb_default_settings() {
     'type_delivery' => '1', 'type_takeaway' => '1', 'type_ekspedisi' => '1', 'pay_transfer' => '1', 'pay_qris' => '1', 'pay_onsite' => '1', 'pay_note' => '',
     'gift_option' => '1', 'dp_percent' => '50', 'inquiry_lead_days' => '7',
     'hero_title' => '', 'hero_sub' => '', 'hero_image' => '', 'hero_cta' => 'Lihat Produk', 'trust' => '[]', 'story_title' => '', 'story_text' => '', 'story_image' => '', 'faq' => '[]',
+    'color_primary_dark' => '#2E140C', 'color_gold' => '#CFA040', 'color_gold_dark' => '#A8740A', 'color_star' => '#FBC02D', 'color_line' => '#EED9A8', 'color_bg2' => '#FFF1CC', 'color_dark' => '#3B1A10',
+    'home' => '', 'halal_badge' => '1', 'logo_footer' => '', 'og_image' => '',
     'social' => '{}', 'order_steps' => '', 'delivery_text' => '', 'features' => '[]', 'slogan' => '', 'testimonials' => '[]', 'maps_embed' => '', 'footer_text' => '', 'company' => '', 'seo_title' => '', 'seo_desc' => '', 'ga_id' => '', 'sheet_url' => '', 'maps_key' => '', 'site_url' => '', 'city' => 'Jakarta',
   );
 }

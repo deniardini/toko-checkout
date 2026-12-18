@@ -24,3 +24,6 @@ fieldset{border:1px solid #eee2d0;border-radius:10px;padding:10px 14px 14px;marg
 .listed .li{border:1px dashed #e2d3bd;border-radius:8px;padding:6px 12px 10px;margin-bottom:8px}
 details summary{cursor:pointer;font-weight:600;color:#3B1F14;margin-top:14px}
 .a-login{max-width:380px;margin:60px auto;background:#fff;border:1px solid #e9dfd0;border-radius:14px;padding:26px;text-align:center}.a-login input{display:block;width:100%;padding:11px;border:1px solid #d9cbb6;border-radius:9px;margin:10px 0;font-size:15px}.a-login .btn{width:100%}.a-login-logo{max-width:180px}.err{color:#a12a1f}
+
+.dsec{background:#fff;border:1px solid #e9dfd0;border-radius:10px;margin:10px 0;padding:4px 14px}.dsec>summary{padding:10px 0;font-size:15px}.dsec .li{position:relative}.li-tb{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 14px}

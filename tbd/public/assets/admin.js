@@ -111,6 +111,57 @@
   $$('select[data-order]').forEach(function (s) { s.onchange = function () { var fd = new FormData(); fd.append('id', s.dataset.order); fd.append('status', s.value); postForm('/kelola/pesanan/status', fd); }; });
 
   var ib = $('#impbtn'); if (ib) ib.onclick = function () { ib.disabled = true; $('#implog').textContent = 'Mengimpor… (bisa 1–2 menit)'; post('/kelola/impor', { src: $('#impsrc').value }).then(function (j) { ib.disabled = false; $('#implog').textContent = j.ok ? j.log.join('\n') : j.msg; }).catch(function () { ib.disabled = false; $('#implog').textContent = 'Gagal (koneksi/waktu habis). Coba lagi.'; }); };
+
+  /* ---------- Tampilan (editor beranda bertingkat) ---------- */
+  var df = $('#dform');
+  if (df) {
+    var HOME = JSON.parse(df.dataset.home), COLORS = JSON.parse(df.dataset.colors), PRODS = JSON.parse(df.dataset.products), ICONS = JSON.parse(df.dataset.icons).concat(['halal']), EXTRA = JSON.parse(df.dataset.extra), colOut = {};
+    var SEC = { hero: 'Bagian pembuka (paling atas)', banners: 'Banner geser (ukuran 1200×600)', trust: 'Pita kepercayaan', intro: 'Judul toko & rating Google', pick: '"Buat siapa?" (kartu pilihan)', gift: 'Kirim sebagai hadiah', b2b: 'Strip pesanan acara', best: 'Best Seller (produk bertanda Pilihan)', kat: 'Belanja per kategori', grid: 'Daftar produk', story: 'Cerita', reviews: 'Ulasan pelanggan (asli)', steps: 'Cara pesan (3 langkah)', metode: 'Metode pemesanan', do: 'Delivery order', markets: 'Marketplace', tentang: 'Tentang kami', lokasi: 'Lokasi toko', faq: 'Tanya jawab', end: 'Penutup', sosmed: 'Media sosial' };
+    var LBL = { eyebrow: 'Judul kecil', title: 'Judul', sub: 'Kalimat', cta: 'Tombol', cta_link: 'Tautan tombol', cta2: 'Tombol kedua', chip_label: 'Label pita kecil', chip_text: 'Teks pita kecil', chip_link: 'Tautan pita kecil', line_title: 'Baris khusus: judul', line_text: 'Baris khusus: teks', line_link: 'Baris khusus: tautan', image: 'Gambar', link: 'Tautan', alt: 'Keterangan gambar', icon: 'Ikon', text: 'Teks', desc: 'Keterangan', options: 'Pilihan produk', product: 'Produk', variant: 'Ukuran', label: 'Nama tampil', cards: 'Kartu', rating: 'Nilai rating', rating_text: 'Teks rating', rating_link: 'Tautan Google Maps', show: 'Tampilkan', shelf_show: 'Tampilkan kotak umur simpan', shelf_eyebrow: 'Umur simpan: judul kecil', shelf_title: 'Umur simpan: judul', shelf_badges: 'Umur simpan: label', shelf_text: 'Umur simpan: kalimat', shelf_items: 'Umur simpan: daftar', shelf_note: 'Umur simpan: catatan', n: 'Angka', unit: 'Satuan', steps: 'Langkah', link_text: 'Teks tautan', caption: 'Keterangan foto', trust: 'Poin', more_text: 'Tombol selengkapnya', more_link: 'Tautan selengkapnya', sources: 'Sumber rating', score: 'Nilai', name: 'Nama', count: 'Jumlah ulasan', items: 'Daftar', source: 'Sumber', all_text: 'Teks tautan semua ulasan', all_link: 'Tautan semua ulasan', intro: 'Pembuka', footer: 'Penutup', market_text: 'Teks marketplace' };
+    var LONG = /^(sub|desc|text|intro|shelf_text|footer)$/;
+    var TPL = { banners: { image: '', link: '', alt: '' }, trust: { icon: 'award', title: '', sub: '', image: '' }, cards: { icon: 'home', title: '', desc: '', image: '', options: [] }, options: { product: '', variant: '', label: '', sub: '' }, shelf_items: { n: '1', unit: 'bulan', label: '' }, sources: { score: '5,0', name: 'Google Maps', count: '', link: '', link_text: 'Lihat ulasan ›' }, shelf_badges: '', steps: '' };
+    function itemTpl(key, arr) { if (TPL.hasOwnProperty(key)) return JSON.parse(JSON.stringify(TPL[key])); if (arr.length) { var f = JSON.parse(JSON.stringify(arr[0])); if (typeof f === 'string') return ''; Object.keys(f).forEach(function (k) { f[k] = Array.isArray(f[k]) ? [] : (typeof f[k] === 'object' ? f[k] : ''); }); return f; } return ''; }
+    function field(obj, key, host, parentKey) {
+      var v = obj[key], lab = document.createElement('label');
+      if (Array.isArray(v)) {
+        var fs = document.createElement('fieldset'); fs.innerHTML = '<legend>' + esc(LBL[key] || key) + '</legend>'; host.appendChild(fs);
+        var draw = function () { fs.querySelectorAll(':scope > .li, :scope > .addi').forEach(function (n) { n.remove(); });
+          v.forEach(function (it, i) { var row = document.createElement('div'); row.className = 'li';
+            if (typeof it === 'object') Object.keys(it).forEach(function (k) { field(it, k, row, key); });
+            else { var inp = document.createElement('input'); inp.value = it; inp.oninput = function () { v[i] = inp.value; }; row.appendChild(inp); }
+            var tb = document.createElement('div'); tb.className = 'li-tb'; tb.innerHTML = '<button type="button" class="btn s ghost" data-a="u">↑</button><button type="button" class="btn s ghost" data-a="d">↓</button><button type="button" class="btn s ghost danger" data-a="x">Hapus</button>';
+            tb.onclick = function (e) { var a = e.target.dataset.a; if (a === 'x') v.splice(i, 1); if (a === 'u' && i) v.splice(i - 1, 0, v.splice(i, 1)[0]); if (a === 'd' && i < v.length - 1) v.splice(i + 1, 0, v.splice(i, 1)[0]); draw(); };
+            row.appendChild(tb); fs.appendChild(row); });
+          var add = document.createElement('button'); add.type = 'button'; add.className = 'btn s ghost addi'; add.textContent = '+ Tambah'; add.onclick = function () { v.push(itemTpl(key, v)); draw(); }; fs.appendChild(add); };
+        draw(); return;
+      }
+      if (v && typeof v === 'object') { var f2 = document.createElement('fieldset'); f2.innerHTML = '<legend>' + esc(LBL[key] || key) + '</legend>'; Object.keys(v).forEach(function (k) { field(v, k, f2, key); }); host.appendChild(f2); return; }
+      lab.textContent = LBL[key] || key; var inp;
+      if (key === 'show' || /_show$/.test(key)) { lab.className = 'chk'; inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = v === '1'; inp.onchange = function () { obj[key] = inp.checked ? '1' : '0'; }; lab.textContent = ''; lab.appendChild(inp); lab.appendChild(document.createTextNode(' ' + (LBL[key] || key))); host.appendChild(lab); return; }
+      if (key === 'image') { host.appendChild(lab); host.appendChild(imageField(v, function (nv) { obj[key] = nv; }, parentKey === 'banners' ? 1600 : 1200)); return; }
+      if (key === 'icon') { inp = document.createElement('select'); ICONS.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; inp.appendChild(o); }); inp.value = v; }
+      else if (key === 'product') { inp = document.createElement('select'); PRODS.forEach(function (p) { var o = document.createElement('option'); o.value = p.slug; o.textContent = p.name; inp.appendChild(o); }); inp.value = v; }
+      else if (key === 'variant') { inp = document.createElement('input'); inp.setAttribute('list', 'tb-variants'); inp.value = v; }
+      else if (LONG.test(key) && !(parentKey === 'trust' || parentKey === 'steps')) { inp = document.createElement('textarea'); inp.rows = 2; inp.value = v; }
+      else { inp = document.createElement('input'); inp.value = v; }
+      inp.oninput = inp.onchange = function () { obj[key] = inp.value; };
+      lab.appendChild(inp); host.appendChild(lab);
+    }
+    var D = $('#design');
+    var dl = document.createElement('datalist'); dl.id = 'tb-variants'; var seen = {}; PRODS.forEach(function (p) { p.variants.forEach(function (n) { if (!seen[n]) { seen[n] = 1; var o = document.createElement('option'); o.value = n; dl.appendChild(o); } }); }); D.appendChild(dl);
+    var fc = document.createElement('fieldset'); fc.innerHTML = '<legend>Warna & logo</legend><div class="g3 cols"></div>'; D.appendChild(fc);
+    COLORS.forEach(function (c) { var l = document.createElement('label'); l.textContent = c[1]; var i = document.createElement('input'); i.type = 'color'; i.value = c[2] || '#000000'; i.oninput = function () { colOut[c[0]] = i.value; }; l.appendChild(i); $('.cols', fc).appendChild(l); });
+    var lf = document.createElement('label'); lf.textContent = 'Logo footer (versi terang, opsional)'; fc.appendChild(lf); fc.appendChild(imageField(EXTRA.logo_footer, function (v) { colOut.logo_footer = v; }, 800));
+    var og = document.createElement('label'); og.textContent = 'Gambar saat link dibagikan (WhatsApp/Facebook, 1200×630)'; fc.appendChild(og); fc.appendChild(imageField(EXTRA.og_image, function (v) { colOut.og_image = v; }, 1200));
+    var hl = document.createElement('label'); hl.className = 'chk'; hl.innerHTML = '<input type="checkbox"' + (EXTRA.halal_badge === '1' ? ' checked' : '') + '> Tampilkan label "Halal Certified" di kartu produk'; $('input', hl).onchange = function () { colOut.halal_badge = this.checked ? '1' : '0'; }; fc.appendChild(hl);
+    Object.keys(HOME).forEach(function (k) {
+      var box = document.createElement('details'); box.className = 'dsec'; box.innerHTML = '<summary>' + esc(SEC[k] || k) + '</summary>'; D.appendChild(box);
+      var wrap = document.createElement('div'); box.appendChild(wrap);
+      if (Array.isArray(HOME[k])) field(HOME, k, wrap, ''); else Object.keys(HOME[k]).forEach(function (kk) { field(HOME[k], kk, wrap, k); });
+    });
+    df.onsubmit = function (e) { e.preventDefault(); var body = Object.assign({ home: HOME }, colOut); msg('Menyimpan…', true); post('/kelola/tampilan', body).then(function (j) { msg(j.ok ? 'Tersimpan ✓' : 'Gagal', j.ok); }); };
+    $('#dreset').onclick = function () { if (confirm('Kembalikan semua isi beranda ke bawaan? Warna tidak berubah.')) post('/kelola/tampilan', { reset: 1 }).then(function () { location.reload(); }); };
+  }
   /* ---------- Pengaturan ---------- */
   var sf = $('#sform');
   if (sf) {

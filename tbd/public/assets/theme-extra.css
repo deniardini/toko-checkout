@@ -1,0 +1,22 @@
+/* Penyesuaian tema untuk mesin TokoBangDen (di luar CSS asli Jakarta). */
+.tb-staging{position:relative;z-index:1001;background:#1f1714;color:#f1e4cf;text-align:center;font:12px/1.4 Arial,sans-serif;padding:5px}.tb-staging a{color:var(--mn-gold)}
+body:has(.tb-staging) .header{top:25px}
+.tb-logo-txt{font:700 22px Philosopher,Georgia,serif;color:var(--mn-red)}
+.mn-trust.tb-nobanner{margin-top:14px}
+.tb-grid-h{font-family:Philosopher,Georgia,serif;font-size:28px;color:var(--mn-brown);text-align:center;margin:26px 0 18px}
+.tb-mulai{font-size:.62em;font-weight:500;opacity:.75}
+.post .tb-badge{background:var(--mn-gold);color:var(--mn-brown)}
+.tb-habis .post-image{filter:grayscale(.5);opacity:.75}
+.cart-button.tk-habis{background:#bbb!important;cursor:not-allowed}
+.tb-cat-head{text-align:center;margin:18px auto 10px;max-width:820px}.tb-cat-intro{color:#6b4e45;font-size:15px}.tb-cat-intro p{margin:0 0 8px}
+.tb-empty{text-align:center;padding:30px 0}
+.tb-vars{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}.tb-var{border:1px solid var(--mn-line);background:#fff;border-radius:10px;padding:8px 12px;font-size:14px}.tb-var b{display:block;color:var(--mn-brown)}.tb-var i{font-style:normal;color:var(--mn-red);font-weight:700}.tb-var.off{opacity:.5}
+.tb-desc img{max-width:100%;height:auto;border-radius:10px}
+.tb-metode ol,.tb-metode ul{padding-left:20px;text-align:left}.tb-metode{text-align:left}
+.tb-tentang{max-width:900px;margin:0 auto;text-align:left}.tb-tentang .mn-why{columns:2;column-gap:28px}@media(max-width:700px){.tb-tentang .mn-why{columns:1}}
+.blog-article-list{display:grid;gap:14px;margin:30px 0}.tb-art{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--mn-line);border-radius:14px;padding:10px;text-decoration:none!important;color:inherit}.tb-art img{width:120px;height:80px;object-fit:cover;border-radius:10px;flex-shrink:0}.tb-art b{display:block;color:var(--mn-brown);font-size:16px}.tb-art small{color:#6b4e45}
+.tb-page{max-width:860px;margin:0 auto}.tb-page h1{font-family:Philosopher,Georgia,serif;color:var(--mn-brown)}
+/* Formulir pesanan khusus */
+.inq{background:#fff;border:1px solid var(--mn-line);border-radius:16px;padding:16px;margin:10px 0 18px;text-align:left}.inq label{display:block;font-size:13px;font-weight:600;color:var(--mn-brown);margin-bottom:10px}
+.inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #d9cbb6;border-radius:10px;font-size:15px;background:#fff}.inq .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inq .note{background:var(--mn-cream);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}.inq-total{font-weight:700;color:var(--mn-red);margin:6px 0 12px}.inq .btn{width:100%;background:var(--mn-red);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700}
