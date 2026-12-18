@@ -241,3 +241,4 @@ body:has(.tb-staging) .header{top:25px!important}
 #mnl-shelfsec{padding-top:0!important}#mnl-shelfsec .mnl-shelf{margin-top:0}
 #mnl-hero .mnl-leb-chip{display:table!important;margin:0 auto 16px!important}#mnl-hero .mnl-eyebrow{display:flex!important;justify-content:center;margin-top:0}#mnl-hero .mnl-5a-line{display:table!important;margin:16px auto 0!important}
 #mnl-hero .mnl-leb-chip span{margin-right:8px}#mnl-hero .mnl-5a-line b{margin-right:8px}
+#mnl-hero .mnl-wrap:not(.has-orn)::after{display:none!important}#mnl-hero .mnl-wrap:not(.has-orn){padding-top:34px}
