@@ -63,6 +63,7 @@ Kalau `TOKO_CONFIG` tidak diisi, skrip memakai pengaturan lama dari tema (`waNum
 | `siblingStores` | `[{ name, url, lat, lng }]` toko lain satu grup; pembeli diberi saran bila titik antarnya jauh lebih dekat ke toko itu |
 | `hidePayDetail` | default `true`: QRIS/rekening tidak tampil di web, dikirim CS bersama total final (`false` untuk menampilkan) |
 | `payments.<kunci>.onSite` / `.types` | mis. `kasir: { title: 'BAYAR DI TOKO', onSite: true, types: ['takeaway'] }` |
+| `outletAddress`, `extraOutlets[].address` | alamat toko; untuk Ambil di Toko dengan beberapa lokasi, pembeli memilih toko & alamat ikut di pesan WA |
 | `outletName` / `extraOutlets` | nama titik utama & titik kirim tambahan `[{ name, lat, lng }]`; ongkir otomatis dari titik terdekat, baris *Dikirim dari* di pesan WA |
 | `minAddressLength` | minimal karakter alamat (default 15) |
 

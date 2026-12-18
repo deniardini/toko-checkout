@@ -75,6 +75,7 @@
       // Toko lain dalam satu grup: [{ name, url, lat, lng }]. Bila titik antar jauh lebih dekat ke toko lain, pembeli diberi saran.
       // Titik kirim tambahan (stok sama, mis. gudang/pusat): [{ name, lat, lng }]. Ongkir dihitung dari titik terdekat.
       outletName: t.outletName || 'Toko',
+      outletAddress: t.outletAddress || '',
       origins: Array.isArray(t.extraOutlets) ? t.extraOutlets.filter(function (x) { return x && isFinite(x.lat) && isFinite(x.lng); }) : [],
       siblings: Array.isArray(t.siblingStores) ? t.siblingStores.filter(function (x) { return x && x.url && isFinite(x.lat) && isFinite(x.lng); }) : [],
       minAddr: num(t.minAddressLength, null, 15),
@@ -236,9 +237,11 @@
     if (ic) { ic.classList.remove('tk-bounce'); void ic.offsetWidth; ic.classList.add('tk-bounce'); }
     var t = $('tk-toast');
     if (!t) { t = el('div', { id: 'tk-toast', role: 'status' }); d.body.appendChild(t); }
-    t.textContent = '✔ ' + name + ' masuk keranjang';
-    t.classList.add('show');
-    clearTimeout(feedback._t); feedback._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    t.innerHTML = '';
+    t.appendChild(el('span', { text: '✔ ' + name + ' masuk keranjang' }));
+    t.appendChild(el('button', { type: 'button', class: 'tk-toast-btn', text: 'Lihat Keranjang →', onclick: function () { t.classList.remove('show'); showCart(); } }));
+    t.classList.add('show', 'tk-toast-act');
+    clearTimeout(feedback._t); feedback._t = setTimeout(function () { t.classList.remove('show'); }, 4500);
   }
 
   /* -------------------------------------------------------- popup (opsi) */
@@ -405,7 +408,7 @@
     a.appendChild(el('h4', { class: 'tk-step', text: 'Pilih Cara Pengambilan' }));
     ['delivery', 'takeaway', 'ekspedisi'].forEach(function (k) {
       var t = C.types[k]; if (!t) return;
-      var b = el('button', { type: 'button', class: 'tk-type', onclick: function () { state.type = k; state.step = 'form'; state.payment = null; render(); } });
+      var b = el('button', { type: 'button', class: 'tk-type', onclick: function () { state.type = k; state.step = 'form'; state.payment = null; state.pickup = null; render(); } });
       b.innerHTML = '<span class="tk-type-ic">' + typeIcon(k, t) + '</span><span><b>' + esc(t.label) + '</b><small>' + esc(t.desc || '') + '</small></span>';
       a.appendChild(b);
     });
@@ -454,6 +457,7 @@
         a.appendChild(field('Patokan (opsional)', pat));
       }
     }
+    if (state.type === 'takeaway' && C.origins.length) a.appendChild(pickupBlock());
     if (C.schedule.enabled && state.type !== 'ekspedisi') a.appendChild(scheduleBlock());
 
     a.appendChild(paymentBlock());
@@ -468,6 +472,26 @@
     if (state.type === 'delivery') setTimeout(initMap, 30);
   }
 
+  // Ambil di Toko dengan beberapa lokasi: pembeli memilih toko pengambilan.
+  function pickupList() { return [{ name: C.outletName, address: C.outletAddress || '' }].concat(C.origins.map(function (o) { return { name: o.name || 'Toko', address: o.address || '' }; })); }
+  function pickupBlock() {
+    var list = pickupList(), wrap = el('div', { class: 'tk-field' });
+    wrap.appendChild(el('div', { class: 'tk-label', text: 'Ambil di Toko' }));
+    var row = el('div', { class: 'tk-pays', id: 'tk-pickup' });
+    var info = el('div', { class: 'tk-muted', id: 'tk-pickup-info' });
+    list.forEach(function (o, i) {
+      var b = el('button', { type: 'button', class: 'tk-pay' + (state.pickup === i ? ' on' : ''), text: o.name, onclick: function () {
+        state.pickup = i; clearErr('tk-pickup');
+        qsa('.tk-pay', row).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+        info.textContent = o.address || '';
+      } });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row); wrap.appendChild(info);
+    wrap.appendChild(el('div', { class: 'tk-err', id: 'tk-pickup-err' }));
+    if (state.pickup != null && list[state.pickup]) info.textContent = list[state.pickup].address || '';
+    return wrap;
+  }
   function scheduleBlock() {
     var s = C.schedule, box = el('div', { class: 'tk-row2' });
     var now = new Date(); var min = new Date(now.getTime() + (s.minDateOffset || 0) * 86400000);
@@ -847,6 +871,7 @@
     if (name.trim().length < 2) { showErr('tk-name', 'Isi nama lengkap ya.'); return; }
     if (!/^08[0-9]{8,12}$/.test(phone)) { showErr('tk-phone', 'Isi No. HP / WhatsApp yang aktif (contoh: 0812xxxxxxx).'); return; }
     if (state.type !== 'takeaway' && addr.trim().length < C.minAddr) { showErr('tk-addr', 'Alamatnya kurang lengkap. Tulis nama jalan/perumahan, nomor rumah, dan RT/RW (cth: Jl. Melati No. 12, RT 03/05).'); return; }
+    if (state.type === 'takeaway' && C.origins.length && state.pickup == null) { showErr('tk-pickup', 'Pilih toko tempat mengambil pesanan.'); return; }
     if (state.payment && payKeys().indexOf(state.payment) < 0) state.payment = null;
     if (payKeys().length && !state.payment) { showErr('tk-pay', 'Pilih metode pembayaran dulu.'); return; }
     if (state.type === 'delivery' && state.loc && C.googleMapsKey && !state.geoDone) {
@@ -875,6 +900,7 @@
     L.push('*PESANAN BARU — ' + C.storeName + '*');
     L.push('No. Order: ' + inv);
     L.push('Jenis: ' + ((C.iconStyle === 'emoji' && t.icon) ? t.icon + ' ' : '') + t.label);
+    if (state.type === 'takeaway' && C.origins.length && state.pickup != null) { var pk = pickupList()[state.pickup]; L.push('Ambil di: *' + pk.name + '*' + (pk.address ? ' (' + pk.address + ')' : '')); }
     L.push('');
     cart.forEach(function (it, i) {
       L.push((i + 1) + '. *' + cleanTitle(it.title) + '*' + (it.options ? ' (' + it.options + ')' : ''));
@@ -1061,6 +1087,7 @@
       '.tk-opt.tk-dis{opacity:.5;cursor:not-allowed}', '.tk-qtyrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px}', '.tk-total{font-weight:800;color:' + P + ';margin-top:10px;text-align:right}',
       '#tk-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:' + D + ';color:#fff;padding:10px 16px;border-radius:24px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:100001;max-width:86vw;text-align:center}',
       '#tk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}',
+      '#tk-toast.tk-toast-act.show{pointer-events:auto}#tk-toast .tk-toast-btn{display:block;margin:8px auto 0;background:#fff;color:' + D + ';border:0;border-radius:18px;padding:7px 16px;font-weight:700;font-size:13px;cursor:pointer}',
       '.tk-bounce{animation:tkb .6s}', '@keyframes tkb{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}',
       '.tk-habis{background:#bbb!important;color:#fff!important}',
       '#tk-testbadge{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:0 0 8px 8px;z-index:100002;opacity:.85}',
