@@ -615,10 +615,27 @@
     parts.forEach(function (p) { p = (p || '').trim(); if (p && !seen[p.toLowerCase()]) { seen[p.toLowerCase()] = 1; out.push(p); } });
     return out.join(', ');
   }
+  function cityName(c) { return String(c || '').replace(/^(Kota Administrasi|Kota Adm\.?|Kota|Kabupaten|Kab\.?)\s+/i, '').replace(/\s+(City|Regency)$/i, '').trim(); }
+  // Plus Code (Open Location Code) versi pendek, mis. "QX4R+443". Ditambah nama kota bisa dicari di Google Maps / GoSend / Grab.
+  function plusCode(lat, lng) {
+    var A = '23456789CFGHJMPQRVWX', la = Math.min(Math.max(lat, -90), 89.9999999) + 90, ln = ((lng + 180) % 360 + 360) % 360, code = '', r = 20;
+    for (var i = 0; i < 5; i++) {
+      var dl = Math.floor(la / r), dg = Math.floor(ln / r);
+      la -= dl * r; ln -= dg * r;
+      code += A.charAt(dl) + A.charAt(dg);
+      if (i === 3) code += '+';
+      r /= 20;
+    }
+    // digit ke-11 (grid 4x5, presisi ~3 m) seperti kode di Google Maps
+    var row = Math.min(4, Math.floor(la / (r * 20 / 5))), col = Math.min(3, Math.floor(ln / (r * 20 / 4)));
+    code += A.charAt(row * 4 + col);
+    return code.slice(4);
+  }
   function osmReverse(lat, lng) {
     return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=id&lat=' + lat + '&lon=' + lng).then(function (r) { return r.json(); }).then(function (j) {
       var a = (j && j.address) || {};
       var jalan = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ');
+      state.locCity = cityName(a.city || a.town || a.municipality || a.county || '');
       return uniqJoin([a.amenity || a.building || a.shop || '', jalan, a.neighbourhood || a.hamlet || a.quarter || '', a.village || '', a.suburb || '', a.city_district || a.district || '', a.city || a.town || a.municipality || a.county || '']);
     });
   }
@@ -629,13 +646,15 @@
       var res = (r && r.results) || [];
       var best = res.find(function (x) { return (x.types || []).some(function (t) { return t === 'street_address' || t === 'premise' || t === 'route'; }); }) || res[0];
       if (!best) return '';
+      var ac = (best.address_components || []).find(function (c) { return (c.types || []).indexOf('administrative_area_level_2') >= 0; });
+      if (ac) state.locCity = cityName(ac.long_name);
       return best.formatted_address.replace(/^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\s*,?\s*/i, '').replace(/,?\s*(Jawa Barat|Daerah Khusus (Ibukota )?Jakarta|DKI Jakarta|Indonesia)\b/gi, '').replace(/,?\s*\d{5}\b/, '').replace(/,\s*,/g, ',').replace(/[,\s]+$/, '');
     });
   }
   // Baca alamat dari titik peta supaya CS/kurir punya nama jalan & kelurahan, bukan cuma koordinat.
   // Saat geser titik: OpenStreetMap (gratis). Google Geocoding (lebih detail) hanya 1x saat pesanan dikirim, supaya hemat kuota.
   function reverseAddr(lat, lng) {
-    state.locAddr = ''; state.geoDone = false; showLocAddr();
+    state.locAddr = ''; state.locCity = ''; state.geoDone = false; showLocAddr();
     clearTimeout(revTimer);
     var seq = ++revSeq;
     revTimer = setTimeout(function () {
@@ -840,6 +859,8 @@
       L.push('');
       L.push('*Titik Antar*');
       if (state.locAddr) L.push('Perkiraan alamat titik: ' + state.locAddr);
+      var pc = plusCode(state.loc.lat, state.loc.lng) + (state.locCity ? ' ' + state.locCity : '');
+      L.push('Kode lokasi (salin ke GoSend/Grab): ' + pc);
       L.push('Koordinat: ' + coord);
       L.push('Maps: ' + mapLink);
     }
