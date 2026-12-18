@@ -180,3 +180,40 @@ body:has(.tb-staging) .header{top:25px!important}
 /* Banner susun mengikuti rasio banner gambar supaya tinggi slide sama */
 .tb-slide{aspect-ratio:1200/599;min-height:0!important}
 @media(max-width:700px){.tb-slide{aspect-ratio:1200/640}}
+
+/* ===== Versi tenang: krem + coklat, emas hanya sebagai aksen tipis ===== */
+.header::after{display:none}
+#mnl-hero{background:var(--mn-bg)!important;padding:40px 0 28px!important}
+#mnl-hero::before,#mnl-hero::after{display:none!important}
+#mnl-hero .mnl-wrap{border:1px solid var(--mn-line);border-bottom:0}
+#mnl-hero .mnl-wrap::before{display:none}
+#mnl-hero .mnl-h{text-shadow:none!important}
+#mnl-hero .mnl-wrap{padding-bottom:18px}
+.mn-sec-h,.tb-grid-h,.tb-slide b{text-shadow:none!important}
+.tb-slide::before{display:none}
+.tb-slide::after{height:6px}
+.tb-slide-ph img{box-shadow:0 0 0 1px var(--mn-line),0 18px 34px -18px rgba(46,20,12,.5)!important;border-width:0!important}
+.mnl-shelf::after,.mnl-end-in::after,#mnl-gift .mnl-gift-in::before{display:none!important}
+.mnl-shelf::before,.mnl-end-in::before{border:1px solid rgba(255,224,138,.25)!important}
+.mnl-shelf,.mnl-end-in{background:var(--mn-red)!important}
+.mnl-shelf h4,.mnl-end-in .mnl-h{color:#FFE7A6!important;text-shadow:none!important}
+.mnl-shelf .q span{background:transparent!important;color:#FFE7A6!important;border:1px solid rgba(255,224,138,.5)!important}
+.mnl-shelf li{background:transparent!important}
+.mnl-end-in .mnl-btn{background:#FFE7A6!important}
+#mnl-gift .mnl-gift-in{background:#fff!important}
+.mnl-gift-steps i,.mnl-step i{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
+.mnl-b2b-in{border-left:3px solid var(--mn-gold2)!important}
+.mnl-do{border-top:1px solid var(--mn-line)!important}
+.mnl-do-hd>i{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
+.mnl-do-grid>div{background:#fff!important}
+.mnl-story-ph img{box-shadow:0 18px 34px -20px rgba(46,20,12,.5)!important}
+.footer::before,.footer::after{display:none!important}
+.footer{background:var(--mn-red)!important}
+.mn-ft-pay span{border-color:rgba(255,224,138,.5)!important;color:#FFE7A6!important}
+.footer .mn-ft-k{color:#FFE7A6!important}
+.sosmed-icons a{box-shadow:none!important;color:#FFE7A6!important}
+.mnl-kat-c .im{background:var(--mn-bg2)!important}
+.post .detail-button{border-color:var(--mn-line)!important}
+.post .detail-button:hover{background:var(--mn-bg2)!important;border-color:var(--mn-gold2)!important}
+.discount-badge{background:var(--mn-red)!important;color:#fff!important}
+.single-post blockquote{border-left-width:2px!important}
