@@ -81,6 +81,15 @@
     var del = $('#delprod'); if (del) del.onclick = function () { if (!confirm('Hapus produk ini? Tindakan ini tidak bisa dibatalkan.')) return; var fd = new FormData(); fd.append('id', del.dataset.id); postForm('/kelola/produk/hapus', fd).then(function () { location.href = '/kelola/produk'; }); };
   }
 
+  /* ---------- Cadangan & Aktivasi ---------- */
+  var bk = $('#bkform');
+  if (bk) {
+    $$('[data-mode]').forEach(function (b) { b.onclick = function () { var m = b.dataset.mode; var t = { standby: 'Jadikan web ini SIAGA? Pengunjung akan dialihkan ke web utama.', public: 'AKTIFKAN web ini sekarang? Pengunjung & pesanan akan dilayani dari web ini.', private: 'Set web ini BELUM TAYANG?' }[m]; if (!confirm(t)) return; post('/kelola/cadangan', { act: 'mode', mode: m }).then(function (j) { if (j.ok) location.reload(); }); }; });
+    var collect = function () { var o = { act: 'save' }; $$('input[name],select[name]', bk).forEach(function (x) { o[x.name] = x.type === 'checkbox' ? (x.checked ? '1' : '0') : x.value; }); return o; };
+    bk.onsubmit = function (e) { e.preventDefault(); msg('Menyimpan…', true); post('/kelola/cadangan', collect()).then(function (j) { msg(j.ok ? 'Tersimpan ✓' : 'Gagal', j.ok); }); };
+    $('#bksync').onclick = function () { var b = this; b.disabled = true; msg('Memperbarui dari web sumber… (bisa 1–2 menit)', true); post('/kelola/cadangan', collect()).then(function () { return post('/kelola/cadangan', { act: 'sync' }); }).then(function (j) { b.disabled = false; msg(j.ok ? 'Selesai ✓ ' + j.n + ' item diperbarui' : (j.msg || 'Gagal'), j.ok); if (j.log) $('#bklog').textContent = j.log.join('\n'); }).catch(function () { b.disabled = false; msg('Gagal / waktu habis. Coba lagi.', false); }); };
+  }
+
   /* ---------- Saklar stok di daftar produk ---------- */
   $$('input[data-stock]').forEach(function (cb) { cb.onchange = function () { var l = cb.closest('td').querySelector('.stk-l'); l.textContent = 'Menyimpan…'; post('/kelola/produk/stok', { id: cb.dataset.stock, ready: cb.checked }).then(function (j) { l.textContent = j.ok ? (cb.checked ? 'Ready' : 'Habis') : 'Gagal'; }); }; });
 
@@ -236,6 +245,8 @@
     var lf = document.createElement('label'); lf.textContent = 'Logo footer (versi terang, opsional)'; fl.appendChild(lf); fl.appendChild(imageField(EXTRA.logo_footer, function (v) { colOut.logo_footer = v; setDirty(true); }, 800));
     var og = document.createElement('label'); og.textContent = 'Gambar saat link dibagikan (WhatsApp/Facebook, 1200×630)'; fl.appendChild(og); fl.appendChild(imageField(EXTRA.og_image, function (v) { colOut.og_image = v; setDirty(true); }, 1200));
     var hl = document.createElement('label'); hl.className = 'chk'; hl.innerHTML = '<input type="checkbox"' + (EXTRA.halal_badge === '1' ? ' checked' : '') + '> Tampilkan label "Halal Certified" di kartu produk'; $('input', hl).onchange = function () { colOut.halal_badge = this.checked ? '1' : '0'; setDirty(true); }; fl.appendChild(hl);
+    var fg = document.createElement('fieldset'); fg.innerHTML = '<legend>Gaya tampilan</legend>'; W.appendChild(fg);
+    [['base_css', 'Dasar tampilan', [['theme', 'Standar (warna ikut pilihan di atas)'], ['jakarta', 'Asli oleholehjakarta.com (persis)']]], ['skin', 'Kulit merek', [['dodol', 'Dodol Betawi Jakarta (krem-coklat, tombol kuning)'], ['none', 'Tanpa kulit (polos sesuai dasar)']]], ['icon_style', 'Gaya ikon', [['line', 'Garis tipis seragam'], ['jakarta', 'Ikon asli oleholehjakarta.com']]], ['font_display', 'Huruf judul', [['', 'Bawaan'], ['Philosopher', 'Philosopher (MPOK NINI)'], ['Playfair Display', 'Playfair Display (Dodol)']]]].forEach(function (o) { var l = document.createElement('label'); l.textContent = o[1]; var s = document.createElement('select'); o[2].forEach(function (x) { var op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; s.appendChild(op); }); s.value = EXTRA[o[0]] || o[2][0][0]; s.onchange = function () { colOut[o[0]] = s.value; setDirty(true); }; l.appendChild(s); fg.appendChild(l); });
     W.insertAdjacentHTML('beforeend', '<p class="muted">Warna langsung terlihat di pratinjau saat digeser. Tekan Simpan supaya permanen. Logo utama & favicon ada di Pengaturan → Identitas toko.</p>');
     $('.tb-tabs').onclick = function (e) { var t = e.target.dataset.t; if (!t) return; $$('.tb-tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); list.hidden = t !== 'sec'; W.hidden = t !== 'warna'; $('.tb-help').hidden = t !== 'sec'; };
     $('.tb-prev-bar').onclick = function (e) { var w = e.target.dataset.w; if (!w) return; $$('.tb-prev-bar [data-w]').forEach(function (b) { b.classList.toggle('on', b.dataset.w === w); }); $('.tb-frame').classList.toggle('hp', w === 'hp'); };
@@ -252,7 +263,7 @@
     if ((!S.why_items || S.why_items === '[]') && S.features) S.why_items = S.features;
     function J(k, d) { try { var v = JSON.parse(S[k] || ''); return v == null ? d : v; } catch (e) { return d; } }
     var SECTIONS = [
-      ['Status web', 'tayang', [['site_mode', 'Status', 'select', [['private', 'Belum tayang (hanya admin, tidak diindeks Google)'], ['public', 'TAYANG untuk umum']]], ['site_url', 'Alamat web utama (untuk Google)', 'text', 'https://www.dodolbetawijakarta.com']]],
+      ['Status web', 'tayang', [['site_mode', 'Status', 'select', [['private', 'Belum tayang (hanya admin, tidak diindeks Google)'], ['public', 'TAYANG untuk umum'], ['standby', 'SIAGA: alihkan pengunjung ke web utama (atur di Cadangan & Aktivasi)']]], ['site_url', 'Alamat web utama (untuk Google)', 'text', 'https://www.dodolbetawijakarta.com']]],
       ['Identitas toko', 'toko', [['store_name', 'Nama toko'], ['halal_id', 'Nomor sertifikat Halal Indonesia (tampil di footer & halaman produk)'], ['tagline', 'Kalimat pendek di atas judul beranda'], ['company', 'Nama perusahaan (footer)'], ['logo', 'Logo', 'image', 800], ['favicon', 'Ikon tab (favicon, persegi)', 'image', 256], ['wa', 'Nomor WhatsApp (format 62…)'], ['email', 'Email'], ['city', 'Kota'], ['hours_open', 'Jam buka', 'time'], ['hours_close', 'Jam tutup', 'time'], ['hours_note', 'Catatan jam buka'], ['footer_text', 'Teks singkat di footer', 'textarea']]],
       ['Halaman produk', 'produkpage', [['brand_prefix', 'Merek kecil di atas nama produk (mis. Bang Den). Kosongkan untuk menyembunyikan.'], ['why_show', 'Tampilkan daftar "Kenapa …?" di halaman produk', 'toggle'], ['why_title', 'Judul daftar'], ['why_items', 'Isi daftar (satu poin per baris)', 'lines']]],
       ['Tentang kami', 'tentang', [['story_text', 'Isi Tentang Kami', 'html'], ['features', 'Poin keunggulan (satu per baris)', 'lines'], ['slogan', 'Slogan (tampil di bawah Tentang Kami)']]],

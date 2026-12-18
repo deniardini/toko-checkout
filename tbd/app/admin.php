@@ -24,6 +24,7 @@ function admin_route($p) {
     case '/halaman': a_pages(); return;
     case '/halaman/ubah': a_page_edit(); return;
     case '/pengaturan': a_settings(); return;
+    case '/cadangan': a_backup(); return;
     case '/tampilan': a_design(); return;
     case '/impor': require_once __DIR__ . '/import.php'; $in = json_decode(file_get_contents('php://input'), true) ?: array(); $src = isset($in['src']) ? trim($in['src']) : '';
       if (!preg_match('~^https?://[a-z0-9.-]+$~i', rtrim($src, '/'))) { json_out(array('ok' => false, 'msg' => 'Alamat tidak valid.')); return; }
@@ -42,12 +43,13 @@ function a_icon($k) {
     '/kategori' => 'M12 2 6.5 11h11L12 2zm5.5 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 21.5h8v-8H3v8z',
     '/halaman' => 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
     '/tampilan' => 'M3 3h8v8H3V3zm10 0h8v5h-8V3zM3 13h8v8H3v-8zm10-3h8v11h-8V10z',
+    '/cadangan' => 'M12 2 4 5v6c0 5.25 3.4 10.2 8 11.5 4.6-1.3 8-6.25 8-11.5V5l-8-3zm-1 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9.5l-7 7z',
     '/pengaturan' => 'M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z');
   return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="' . (isset($p[$k]) ? $p[$k] : '') . '"/></svg>';
 }
 function a_head($t, $active = '') {
   header('Content-Type: text/html; charset=UTF-8');
-  $menu = array('/' => 'Ringkasan', '/pesanan' => 'Pesanan', '/produk' => 'Produk', '/kategori' => 'Kategori', '/halaman' => 'Halaman & Artikel', '/tampilan' => 'Tampilan', '/pengaturan' => 'Pengaturan');
+  $menu = array('/' => 'Ringkasan', '/pesanan' => 'Pesanan', '/produk' => 'Produk', '/kategori' => 'Kategori', '/halaman' => 'Halaman & Artikel', '/tampilan' => 'Tampilan', '/cadangan' => 'Cadangan & Aktivasi', '/pengaturan' => 'Pengaturan');
   echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($t) . ' · Kelola ' . h(setting('store_name')) . '</title><link rel="stylesheet" href="/assets/admin.css?v=' . h(@filemtime(rtrim(cfg('docroot'), '/') . '/assets/admin.css')) . '"></head><body class="' . (is_admin() ? 'adm' : '') . ($active === '/tampilan' ? ' adm-wide' : '') . '">';
   if (is_admin()) {
     $live = setting('site_mode') === 'public';
@@ -235,14 +237,46 @@ function a_design() {
     if (isset($in['reset'])) { set_setting('home', ''); json_out(array('ok' => true)); return; }
     if (isset($in['home']) && is_array($in['home'])) set_setting('home', jenc($in['home']));
     foreach (array('color_button', 'color_button_hover', 'color_button_text', 'color_primary', 'color_primary_dark', 'color_accent', 'color_gold', 'color_gold_dark', 'color_star', 'color_dark', 'color_soft', 'color_line', 'color_bg', 'color_bg2') as $k) if (isset($in[$k]) && preg_match('/^#[0-9a-fA-F]{6}$/', $in[$k])) set_setting($k, $in[$k]);
-    foreach (array('logo_footer', 'og_image', 'halal_badge') as $k) if (isset($in[$k])) set_setting($k, (string)$in[$k]);
+    foreach (array('logo_footer', 'og_image', 'halal_badge', 'base_css', 'skin', 'icon_style', 'font_display') as $k) if (isset($in[$k])) set_setting($k, (string)$in[$k]);
     json_out(array('ok' => true)); return;
   }
   $colors = array(); foreach (array('color_button' => 'Tombol utama (Beli, Pilih, Keranjang)', 'color_button_hover' => 'Tombol utama saat disentuh', 'color_button_text' => 'Tulisan di tombol utama', 'color_primary' => 'Warna utama (judul, footer)', 'color_primary_dark' => 'Warna utama gelap', 'color_accent' => 'Warna kuning/aksen', 'color_gold' => 'Emas', 'color_gold_dark' => 'Emas gelap (judul kecil)', 'color_star' => 'Bintang', 'color_dark' => 'Teks coklat tua', 'color_soft' => 'Krem lembut', 'color_line' => 'Garis', 'color_bg' => 'Latar halaman', 'color_bg2' => 'Latar kedua') as $k => $l) $colors[] = array($k, $l, setting($k));
   $products = array_map(function ($p) { return array('slug' => $p['slug'], 'name' => $p['name'], 'variants' => array_map(function ($v) { return $v['name']; }, $p['variants'])); }, products('1=1'));
   a_head('Tampilan', '/tampilan');
   echo '<div class="a-bar"><h1>Tampilan beranda</h1></div>';
-  echo '<form id="dform" class="a-form" data-home="' . h(jenc(home_cfg())) . '" data-colors="' . h(jenc($colors)) . '" data-products="' . h(jenc($products)) . '" data-icons="' . h(jenc(array_keys(tb_icons()))) . '" data-iconsvg="' . h(jenc(tb_icons())) . '" data-sections="' . h(jenc(home_sections())) . '" data-links="' . h(jenc(a_link_choices())) . '" data-order="' . h(jenc(home_order())) . '" data-extra="' . h(jenc(array('logo_footer' => setting('logo_footer'), 'og_image' => setting('og_image'), 'halal_badge' => setting('halal_badge', '1')))) . '"><div id="design"></div><div class="a-save"><button class="btn">Simpan tampilan</button><button type="button" class="btn ghost" id="dreset">Kembalikan isi bawaan</button><span id="msg"></span></div></form>';
+  echo '<form id="dform" class="a-form" data-home="' . h(jenc(home_cfg())) . '" data-colors="' . h(jenc($colors)) . '" data-products="' . h(jenc($products)) . '" data-icons="' . h(jenc(array_keys(tb_icons()))) . '" data-iconsvg="' . h(jenc(tb_icons())) . '" data-sections="' . h(jenc(home_sections())) . '" data-links="' . h(jenc(a_link_choices())) . '" data-order="' . h(jenc(home_order())) . '" data-extra="' . h(jenc(array('logo_footer' => setting('logo_footer'), 'og_image' => setting('og_image'), 'halal_badge' => setting('halal_badge', '1'), 'base_css' => setting('base_css', 'theme'), 'skin' => setting('skin', 'dodol'), 'icon_style' => setting('icon_style', 'line'), 'font_display' => setting('font_display')))) . '"><div id="design"></div><div class="a-save"><button class="btn">Simpan tampilan</button><button type="button" class="btn ghost" id="dreset">Kembalikan isi bawaan</button><span id="msg"></span></div></form>';
+  a_foot();
+}
+
+/* ---------------- Cadangan & Aktivasi ---------------- */
+function a_backup() {
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $in = json_decode(file_get_contents('php://input'), true) ?: array(); $act = isset($in['act']) ? $in['act'] : '';
+    if ($act === 'mode' && in_array($in['mode'], array('private', 'public', 'standby'), true)) { set_setting('site_mode', $in['mode']); json_out(array('ok' => true)); return; }
+    if ($act === 'save') { foreach (array('standby_url', 'sync_src', 'sync_prefix', 'sync_auto', 'sync_scope') as $k) if (isset($in[$k])) set_setting($k, trim((string)$in[$k])); if (!setting('cron_key')) set_setting('cron_key', bin2hex(random_bytes(12))); json_out(array('ok' => true)); return; }
+    if ($act === 'sync') { if (!setting('sync_src')) { json_out(array('ok' => false, 'msg' => 'Isi dulu alamat web sumber.')); return; } require_once __DIR__ . '/import.php'; @set_time_limit(0);
+      $log = tb_import_shop(setting('sync_src'), array('strip_prefix' => setting('sync_prefix'), 'keep_featured' => true, 'only' => setting('sync_scope', 'all'))); set_setting('sync_last', now() . ' · manual · ' . count($log) . ' item'); json_out(array('ok' => true, 'n' => count($log), 'log' => array_slice($log, 0, 60))); return; }
+    json_out(array('ok' => false)); return;
+  }
+  $m = setting('site_mode', 'private');
+  $lab = array('standby' => array('SIAGA', 'Pengunjung otomatis dialihkan ke web utama. Web ini menunggu, isinya tetap disiapkan & diperbarui.', '#8a5a00', '#FFF1D6'), 'public' => array('AKTIF / TAYANG', 'Web ini sedang melayani pengunjung & pesanan secara langsung.', '#2e6b34', '#E3F2E5'), 'private' => array('BELUM TAYANG', 'Pengunjung melihat halaman "sedang disiapkan". Hanya admin yang bisa melihat isi web.', '#6b5a50', '#F1E8DA'));
+  $L = $lab[isset($lab[$m]) ? $m : 'private'];
+  $cron = setting('cron_key') ? canon_url('/cron/sync?k=' . setting('cron_key')) : '';
+  a_head('Cadangan & Aktivasi', '/cadangan');
+  echo '<h1>Cadangan & Aktivasi</h1><div class="bk-status" style="background:' . $L[3] . ';border-color:' . $L[2] . '33"><span class="bk-dot" style="background:' . $L[2] . '"></span><div><small>Status web sekarang</small><b style="color:' . $L[2] . '">' . $L[0] . '</b><p>' . h($L[1]) . '</p></div></div>';
+  echo '<div class="bk-grid">';
+  echo '<div class="bk-card' . ($m === 'standby' ? ' on' : '') . '"><b>Siaga (cadangan)</b><p>Semua pengunjung dialihkan ke web utama. Pakai ini selama web utama normal.</p><button class="btn ghost" data-mode="standby">Jadikan siaga</button></div>';
+  echo '<div class="bk-card danger' . ($m === 'public' ? ' on' : '') . '"><b>Aktifkan (mode darurat)</b><p>Web ini langsung melayani pengunjung & pesanan. Pakai saat web utama bermasalah (mis. Blogger diblokir).</p><button class="btn" data-mode="public">Aktifkan sekarang</button></div>';
+  echo '<div class="bk-card' . ($m === 'private' ? ' on' : '') . '"><b>Belum tayang</b><p>Untuk masa persiapan: pengunjung melihat halaman "sedang disiapkan".</p><button class="btn ghost" data-mode="private">Set belum tayang</button></div>';
+  echo '</div>';
+  echo '<form id="bkform" class="a-form"><h2 style="margin-top:0">Pengaturan cadangan</h2>';
+  echo '<label>Web utama (tujuan pengalihan saat siaga)<input name="standby_url" value="' . h(setting('standby_url')) . '" placeholder="https://www.oleholehjakarta.com"></label>';
+  echo '<label>Sumber data untuk diperbarui (web Blogger)<input name="sync_src" value="' . h(setting('sync_src')) . '" placeholder="https://www.oleholehjakarta.com"><small class="hint">Produk, harga, foto, artikel & halaman disalin dari web ini.</small></label>';
+  echo '<label>Awalan nama produk yang dibuang (opsional)<input name="sync_prefix" value="' . h(setting('sync_prefix')) . '" placeholder="MPOK NINI - "></label>';
+  echo '<label>Yang diperbarui<select name="sync_scope"><option value="all"' . (setting('sync_scope', 'all') === 'all' ? ' selected' : '') . '>Semua (produk, harga, foto, artikel, halaman)</option><option value="products"' . (setting('sync_scope') === 'products' ? ' selected' : '') . '>Produk & harga saja</option></select></label>';
+  echo '<label class="chk"><input type="checkbox" name="sync_auto" value="1"' . (setting('sync_auto') === '1' ? ' checked' : '') . '> Perbarui otomatis setiap malam (pukul 02.30 WIB)</label>';
+  echo '<p class="muted">Terakhir diperbarui: <b>' . h(setting('sync_last') ?: 'belum pernah') . '</b>. Catatan: pembaruan menimpa nama, harga, foto & deskripsi produk dengan isi web sumber. Tampilan beranda, warna & pengaturan tidak ikut berubah.</p>';
+  echo '<div class="a-save"><button class="btn" type="submit">Simpan pengaturan</button><button class="btn ghost" type="button" id="bksync">Perbarui sekarang dari web sumber</button><span id="msg"></span></div><pre id="bklog" class="muted" style="white-space:pre-wrap"></pre></form>';
   a_foot();
 }
 

@@ -122,6 +122,7 @@ function tb_import_shop($src, $opt = array()) {
     $title = trim($e['title']['$t']); $html = $e['content']['$t']; $old = $path($e); $i++;
     $labels = array(); foreach ((isset($e['category']) ? $e['category'] : array()) as $c) $labels[] = $c['term'];
     if (in_array('Blog', $labels, true) || !preg_match('~Harga/~', $html)) {
+      if (isset($opt['only']) && $opt['only'] === 'products') continue;
       $slug = slugify(preg_replace('~\.html$~', '', basename($old)));
       $body = imp_rewrite_imgs(imp_clean($html), $log); $img = preg_match('~<img[^>]+src="([^"]+)~', $body, $m) ? $m[1] : '';
       $pub = date('Y-m-d H:i:s', strtotime($e['published']['$t']));
@@ -149,11 +150,12 @@ function tb_import_shop($src, $opt = array()) {
     $f = array('slug' => $slug, 'name' => $name, 'category_id' => $cid, 'tagline' => $tagline, 'description' => $desc, 'photos' => jenc($photos), 'variants' => jenc($vars), 'min_qty' => $minq, 'mode' => 'cart', 'badge' => '',
       'featured' => in_array(mb_strtolower($name), $featured, true) ? 1 : 0, 'status' => 'published', 'sort' => $i, 'sold_out' => $sold, 'shelf_life' => '', 'seo_title' => '', 'seo_desc' => '', 'updated' => now());
     $ex = product_by_slug($slug);
+    if ($ex && !empty($opt['keep_featured'])) { $f['featured'] = (int)$ex['featured']; $f['sort'] = (int)$ex['sort']; $f['category_id'] = $cid ?: (int)$ex['category_id']; }
     if ($ex) { $set = implode(',', array_map(function ($k) { return "$k=?"; }, array_keys($f))); db()->prepare("UPDATE tb_products SET $set WHERE id=?")->execute(array_merge(array_values($f), array($ex['id']))); }
     else { $f['created'] = now(); db()->prepare('INSERT INTO tb_products (' . implode(',', array_keys($f)) . ') VALUES (' . implode(',', array_fill(0, count($f), '?')) . ')')->execute(array_values($f)); }
     imp_redirect($old, '/produk/' . $slug); $log[] = 'Produk: ' . $name . ' (' . count($photos) . ' foto, ' . rp($vars[0]['price']) . ')';
   }
-  foreach ($pages as $e) {
+  foreach ((isset($opt['only']) && $opt['only'] === 'products') ? array() : $pages as $e) {
     $title = $e['title']['$t']; $old = $path($e); $slug = slugify(preg_replace('~\.html$~', '', basename($old)));
     $body = imp_rewrite_imgs(imp_clean($e['content']['$t']), $log);
     db()->prepare('REPLACE INTO tb_pages (kind, slug, title, content, status, in_menu, sort, published, updated) VALUES (?,?,?,?,?,?,?,?,?)')->execute(array('page', $slug, $title, $body, 'published', 0, 10, now(), now()));

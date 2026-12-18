@@ -141,9 +141,10 @@ function head_html($o) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="/assets/theme.css?v=<?= h(asset_ver('theme.css')) ?>">
+<?php $base = setting('base_css') === 'jakarta' ? 'theme-jakarta.css' : 'theme.css'; ?><link rel="stylesheet" href="/assets/<?= $base ?>?v=<?= h(asset_ver($base)) ?>">
 <style>:root{--mn-red:<?= h($c('color_primary', '#4F2318')) ?>;--mn-deep:<?= h($c('color_primary_dark', '#2E140C')) ?>;--mn-gold:<?= h($c('color_accent', '#FFC21A')) ?>;--mn-gold2:<?= h($c('color_gold', '#CFA040')) ?>;--mn-gold3:<?= h($c('color_gold_dark', '#A8740A')) ?>;--mn-star:<?= h($c('color_star', '#FBC02D')) ?>;--mn-brown:<?= h($c('color_dark', '#3B1A10')) ?>;--mn-cream:<?= h($c('color_soft', '#FFF5DA')) ?>;--mn-line:<?= h($c('color_line', '#EED9A8')) ?>;--mn-bg:<?= h($c('color_bg', '#FFFBF0')) ?>;--mn-bg2:<?= h($c('color_bg2', '#FFF1CC')) ?>;--btn:<?= h($c('color_button', '#FFC21A')) ?>;--btn-h:<?= h($c('color_button_hover', '#F2B000')) ?>;--btn-t:<?= h($c('color_button_text', '#2E140C')) ?>;<?php $fd = preg_replace('/[^A-Za-z0-9 ]/', '', setting('font_display')); if ($fd): ?>--disp-set:"<?= h($fd) ?>";<?php endif; ?>}</style>
 <link rel="stylesheet" href="/assets/theme-extra.css?v=<?= h(asset_ver('theme-extra.css')) ?>">
+<?php if (setting('skin', 'dodol') === 'dodol'): ?><link rel="stylesheet" href="/assets/skin-dodol.css?v=<?= h(asset_ver('skin-dodol.css')) ?>"><?php endif; ?>
 <?php foreach (isset($o['ld']) ? $o['ld'] : array() as $ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <?php endforeach; ?>
 <?= verify_metas() ?><?= tracking_head() ?>

@@ -11,6 +11,11 @@ function tb_handle() {
   if ($path === '/api/inquiry') { api_order('inquiry'); return; }
   if (!setting('seeded')) { require_once __DIR__ . '/seed.php'; tb_seed(); header('Location: ' . $_SERVER['REQUEST_URI']); return; }
   $admin = is_admin();
+  if ($path === '/cron/sync') { cron_sync(); return; }
+  if (setting('site_mode') === 'standby' && !$admin && setting('standby_url')) {
+    $r = db()->prepare('SELECT old_path FROM tb_redirects WHERE new_path=? LIMIT 1'); $r->execute(array($path)); $old = $r->fetchColumn();
+    header('Cache-Control: no-store'); header('X-Robots-Tag: noindex'); header('Location: ' . rtrim(setting('standby_url'), '/') . ($old ?: ($path === '/' ? '/' : '/')), true, 302); return;
+  }
   if (setting('site_mode') !== 'public' && !$admin) { header('X-Robots-Tag: noindex, nofollow'); if ($path === '/robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow: /\n"; return; } coming_soon(); return; }
   if (setting('site_mode') !== 'public') header('X-Robots-Tag: noindex, nofollow');
   if ($path === '/robots.txt') { header('Content-Type: text/plain; charset=UTF-8'); echo "User-agent: *\nDisallow: /kelola\nDisallow: /api/\nAllow: /\nSitemap: " . canon_url('/sitemap.xml') . "\n"; return; }
@@ -118,6 +123,14 @@ function inquiry_form($p) {
 
 
 
+function cron_sync() {
+  header('Content-Type: text/plain; charset=UTF-8');
+  if (!setting('cron_key') || !hash_equals(setting('cron_key'), (string)(isset($_GET['k']) ? $_GET['k'] : ''))) { http_response_code(403); echo 'no'; return; }
+  if (setting('sync_auto') !== '1' || !setting('sync_src')) { echo 'skip'; return; }
+  require_once __DIR__ . '/import.php';
+  $log = tb_import_shop(setting('sync_src'), array('strip_prefix' => setting('sync_prefix'), 'keep_featured' => true, 'only' => setting('sync_scope', 'all')));
+  set_setting('sync_last', now() . ' · otomatis · ' . count($log) . ' item'); echo 'ok ' . count($log);
+}
 function coming_soon() {
   http_response_code(200); header('Content-Type: text/html; charset=UTF-8');
   echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">' . (function_exists('verify_metas') ? verify_metas() : '') . '<title>' . h(setting('store_name')) . '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:' . h(setting('color_bg')) . ';color:' . h(setting('color_primary')) . ';font:16px/1.6 Georgia,serif;text-align:center;padding:24px}img{max-width:220px}</style></head><body><div>'

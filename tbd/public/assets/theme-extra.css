@@ -1,4 +1,5 @@
 /* Penyesuaian tema untuk mesin TokoBangDen (di luar CSS asli Jakarta). */
+:root{--disp:var(--disp-set,Philosopher),Georgia,serif;--paper:#FFF8E8;--gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>")}
 .tb-staging{position:relative;z-index:1001;background:#1f1714;color:#f1e4cf;text-align:center;font:12px/1.4 Arial,sans-serif;padding:5px}.tb-staging a{color:var(--mn-gold)}
 body:has(.tb-staging) .header{top:25px}
 .tb-logo-txt{font:700 22px Philosopher,Georgia,serif;color:var(--mn-red)}
@@ -24,45 +25,7 @@ body:has(.tb-staging) .header{top:25px}
 .blog-article-list{max-width:1000px;margin:30px auto!important;padding:0 16px}
 .tentang-kami-container{max-width:1000px;margin:40px auto;padding:0 16px}
 
-/* ===== Lapisan brand Dodol Betawi Jakarta "Bang Den" =====
-   Bahasa visual dari banner outlet: kertas krem, sinar matahari tipis, bingkai lengkung bertitik,
-   huruf serif tebal coklat dengan bayangan emas, strip kuning kemasan. */
-:root{--gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");
---rays:repeating-conic-gradient(from 0deg at 50% 0%,rgba(207,160,64,.16) 0deg 1.2deg,transparent 1.2deg 6deg);
---rays-c:repeating-conic-gradient(from 0deg at 50% 50%,rgba(207,160,64,.14) 0deg 1.2deg,transparent 1.2deg 6deg);
---disp:var(--disp-set,"Playfair Display"),Georgia,serif;--paper:#FFF8E8}
-body{background:var(--mn-bg)}
-.mnl-h,.mn-sec-h,.mn-kat-h1,.tb-grid-h,.single-post h1,.tb-page h1,#mnl-rev .mnl-h{font-family:var(--disp)!important;font-weight:800!important;letter-spacing:-.2px;color:var(--mn-red)!important}
-.mn-sec-h,.tb-grid-h{text-shadow:1.5px 1.5px 0 rgba(207,160,64,.55)}
-.mnl-eyebrow,.mn-sec-h::before{color:var(--mn-gold3)!important;letter-spacing:.24em!important}
-.mnl-eyebrow{display:inline-flex;align-items:center;gap:10px}
-.mnl-eyebrow::before,.mnl-eyebrow::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--mn-gold2))}
-.mnl-eyebrow::after{transform:scaleX(-1)}
-/* Header */
-.header{border-bottom:1px solid var(--mn-line)!important;background:rgba(255,251,240,.94)!important;backdrop-filter:blur(10px)}
-.header::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:3px;background:radial-gradient(circle,var(--mn-gold2) 1.2px,transparent 1.6px) 0 0/9px 3px repeat-x;opacity:.8}
-.mn-dnav a{font-weight:600}
-.mn-dnav a.on,.mn-dnav a:hover{color:var(--mn-red)!important;box-shadow:inset 0 -2px 0 var(--mn-gold)}
-/* Hero: kertas krem + sinar + bingkai lengkung bertitik */
-#mnl-hero{position:relative;background:var(--paper)!important;padding:46px 0 40px!important;overflow:hidden}
-#mnl-hero::before{content:"";position:absolute;inset:0;background:var(--rays);-webkit-mask:radial-gradient(120% 100% at 50% 0%,#000 30%,transparent 75%);mask:radial-gradient(120% 100% at 50% 0%,#000 30%,transparent 75%);pointer-events:none}
-#mnl-hero .mnl-wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:46px 28px 34px;border:2px solid var(--mn-gold2);border-bottom:0;border-radius:420px 420px 0 0/220px 220px 0 0}
-#mnl-hero .mnl-wrap::before{content:"";position:absolute;inset:10px 10px 0;border-radius:410px 410px 0 0/212px 212px 0 0;border-top:4px dotted var(--mn-red);border-left:4px dotted var(--mn-red);border-right:4px dotted var(--mn-red);opacity:.85;pointer-events:none}
-#mnl-hero .mnl-wrap::after{content:"";position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);width:44px;height:44px;background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%234F2318'><path d='M20 4c3 0 5 2 5 5s-2 4-4 4c2 0 3 1 3 3h-8c0-2 1-3 3-3-2 0-4-1-4-4s2-5 5-5zM20 36c-3 0-5-2-5-5s2-4 4-4c-2 0-3-1-3-3h8c0 2-1 3-3 3 2 0 4 1 4 4s-2 5-5 5zM4 20c0-3 2-5 5-5s4 2 4 4c0-2 1-3 3-3v8c-2 0-3-1-3-3 0 2-1 4-4 4s-5-2-5-5zM36 20c0 3-2 5-5 5s-4-2-4-4c0 2-1 3-3 3v-8c2 0 3 1 3 3 0-2 1-4 4-4s5 2 5 5z'/><rect x='17' y='17' width='6' height='6' transform='rotate(45 20 20)'/></svg>") center/34px no-repeat;border-radius:50%}
-#mnl-hero .mnl-h{font-size:clamp(30px,5.6vw,54px)!important;line-height:1.08!important;color:var(--mn-red)!important;text-shadow:2px 2px 0 var(--mn-gold2),3px 3px 0 rgba(79,35,24,.12);margin:10px auto 12px;max-width:720px}
-#mnl-hero .mnl-sub{color:#5b3a2c!important;max-width:620px;margin:0 auto}
-#mnl-hero .mnl-btn{background:var(--mn-red)!important;color:#fff!important;border-radius:999px!important;padding:13px 24px!important;box-shadow:0 10px 24px -10px rgba(46,20,12,.7)!important}
-#mnl-hero .mnl-btn2{background:#fff!important;color:var(--mn-red)!important;border:1.5px solid var(--mn-gold2)!important;border-radius:999px!important}
-#mnl-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--mn-gold)}
-@media(max-width:700px){#mnl-hero{padding:26px 10px 30px!important}#mnl-hero .mnl-wrap{padding:38px 14px 24px;border-radius:220px 220px 0 0/120px 120px 0 0}#mnl-hero .mnl-wrap::before{border-radius:212px 212px 0 0/114px 114px 0 0;border-width:3px}}
-/* Slider */
-#promo-slider{border-radius:20px!important;box-shadow:0 18px 40px -18px rgba(46,20,12,.45)!important;border:1px solid var(--mn-line)}
-#promo-slider .carousel-inner{background:var(--paper)!important}
-.mn-trust{border:1px solid var(--mn-line);box-shadow:0 14px 34px -16px rgba(46,20,12,.35)!important}
-.mn-trust b{color:var(--mn-red)}
-.mn-trust svg,.mnl-trust i svg,.mnl-card-t svg{color:var(--mn-gold3)}
-.mn-trust.tb-nobanner{margin-top:26px!important}
-.g-rating{border:1px solid var(--mn-line)!important;background:#fff!important}
+/* Banner susun (tanpa file gambar) */
 /* Banner susun (tanpa file gambar) bergaya banner outlet */
 #promo-slider.tb-composed .carousel-inner{aspect-ratio:auto!important}
 .tb-slide{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;min-height:330px;padding:0 0 0 56px;text-decoration:none!important;color:var(--mn-red)!important;background:var(--paper);position:relative;overflow:hidden}
@@ -77,91 +40,6 @@ body{background:var(--mn-bg)}
 .tb-slide-ph img{width:min(270px,90%);aspect-ratio:1;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 2px var(--mn-gold2),0 0 0 9px var(--paper),0 0 0 11px var(--mn-red),0 22px 40px -16px rgba(46,20,12,.6)}
 .tb-slide-ph img.lg{object-fit:contain;background:var(--mn-gold);padding:18%}
 @media(max-width:700px){.tb-slide{grid-template-columns:1.2fr .8fr;min-height:220px;padding-left:20px}.tb-slide-tx{gap:6px;padding:20px 0 34px}.tb-slide .tx{display:none}.tb-slide .bt{padding:8px 14px;font-size:12.5px}.tb-slide .eb{font-size:9.5px;letter-spacing:.16em}.tb-slide-ph{padding:14px 10px 24px 0}.tb-slide-ph img{border-width:4px;box-shadow:0 0 0 2px var(--mn-gold2),0 0 0 6px var(--paper),0 0 0 8px var(--mn-red),0 14px 26px -12px rgba(46,20,12,.6)}}
-/* Kartu pilihan */
-.mnl-card{border:1px solid var(--mn-line)!important;border-radius:20px!important;box-shadow:0 16px 36px -22px rgba(46,20,12,.45)!important;transition:transform .25s,box-shadow .25s}
-.mnl-card:hover{transform:translateY(-4px);box-shadow:0 26px 46px -22px rgba(46,20,12,.5)!important}
-.mnl-card-t{font-family:var(--disp)!important;font-weight:700!important;color:var(--mn-red)!important;font-size:19px!important}
-.mnl-opt{border-color:var(--mn-line)!important;background:var(--paper)!important}
-.mnl-opt:hover{background:#fff!important;border-color:var(--mn-gold2)!important}
-.mnl-pr{color:var(--mn-red)!important;font-weight:800!important}
-/* Kartu produk */
-.post{border:1px solid var(--mn-line)!important;border-radius:18px!important;box-shadow:0 14px 30px -22px rgba(46,20,12,.45)!important;transition:transform .25s,box-shadow .25s}
-.post:hover{transform:translateY(-4px);box-shadow:0 24px 40px -22px rgba(46,20,12,.55)!important}
-.post .post-title a{font-family:var(--disp);font-weight:700;color:var(--mn-red)!important}
-.post .price-format{color:var(--mn-red)!important;font-weight:800}
-.post .cart-button:not(.detail-button){background:var(--mn-red)!important;color:#fff!important;border-radius:999px!important}
-.post .cart-button:not(.detail-button):hover{background:var(--mn-deep)!important}
-.post .detail-button{border:1.5px solid var(--mn-gold2)!important;color:var(--mn-red)!important;background:#fff!important;border-radius:999px!important}
-.post .detail-button:hover{background:var(--mn-gold)!important;border-color:var(--mn-gold)!important}
-.discount-badge{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
-.badge-icon.gratis-ongkir-icon{background:var(--mn-bg2)!important;color:var(--mn-red)!important}.badge-icon.gratis-ongkir-icon svg{fill:var(--mn-red)!important}
-.product-card{border:1px solid var(--mn-line)!important;border-radius:18px!important}
-.product-card h4{font-family:var(--disp)!important;color:var(--mn-red)!important}
-.product-card a{background:var(--mn-red)!important;border-radius:999px!important}
-/* Kategori */
-.mnl-kat-c{border:1px solid var(--mn-line)!important;border-radius:16px!important;transition:transform .25s}
-.mnl-kat-c:hover{transform:translateY(-3px);border-color:var(--mn-gold2)!important}
-.mnl-kat-c .im{background:var(--mn-gold)!important}
-.mnl-kat-c b{font-family:var(--disp);color:var(--mn-red)}
-/* Kotak gelap: coklat tua + sinar emas + bingkai bertitik */
-.mnl-shelf,.mnl-end-in{position:relative;background:radial-gradient(120% 140% at 50% 0%,#5e2c1d 0%,var(--mn-red) 40%,var(--mn-deep) 100%)!important;box-shadow:0 26px 50px -24px rgba(46,20,12,.7)!important;overflow:hidden}
-.mnl-shelf::after,.mnl-end-in::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,194,26,.07) 0deg 1.2deg,transparent 1.2deg 6deg);pointer-events:none}
-.mnl-shelf::before,.mnl-end-in::before{border:2px dotted rgba(255,194,26,.55)!important;z-index:1}
-.mnl-shelf>*,.mnl-end-in>*{position:relative;z-index:2}
-.mnl-shelf h4,.mnl-end-in .mnl-h{font-family:var(--disp)!important;color:var(--mn-gold)!important;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
-.mnl-shelf .ey,.mnl-end-in .mnl-eyebrow{color:#FFE08A!important}
-.mnl-shelf em{color:var(--mn-gold)!important;font-family:var(--disp)}
-.mnl-shelf li{border-color:rgba(255,194,26,.3)!important;background:rgba(255,255,255,.04)!important}
-.mnl-shelf .q span{background:var(--mn-gold)!important;color:var(--mn-deep)!important;border-color:var(--mn-gold)!important}
-.mnl-end-in .mnl-btn{background:var(--mn-gold)!important;color:var(--mn-deep)!important;border-radius:999px!important}
-.mnl-end-in .mnl-btn2{color:#fff!important;border-color:rgba(255,224,138,.6)!important;border-radius:999px!important}
-/* Hadiah, B2B, cerita */
-#mnl-gift .mnl-gift-in{position:relative;background:var(--paper)!important;border:1px solid var(--mn-line)!important;border-radius:24px!important;overflow:hidden}
-#mnl-gift .mnl-gift-in::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 100% 0%,rgba(207,160,64,.12) 0deg 1.2deg,transparent 1.2deg 6deg);pointer-events:none}
-#mnl-gift .mnl-gift-in>*{position:relative}
-.mnl-gift-steps li{border-color:var(--mn-line)!important;background:#fff!important}
-.mnl-gift-steps i,.mnl-step i{background:var(--mn-gold)!important;color:var(--mn-deep)!important;font-family:var(--disp);font-style:normal;font-weight:800}
-.mnl-b2b-in{border:1px solid var(--mn-line)!important;border-left:5px solid var(--mn-gold)!important;border-radius:14px!important}
-.mnl-b2b-ic{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
-.mnl-b2b-t b{font-family:var(--disp);color:var(--mn-red)}
-#mnl-story .mnl-story-in{background:var(--paper)!important;border:1px solid var(--mn-line)!important;border-radius:24px!important}
-.mnl-story-ph img{border-radius:18px;box-shadow:0 0 0 2px var(--mn-gold2),0 0 0 8px var(--paper),0 0 0 10px var(--mn-red)}
-.mnl-rv{border:1px solid var(--mn-line)!important;border-radius:16px!important;background:#fff!important}
-.mnl-rv blockquote{font-family:var(--disp);font-style:italic;color:var(--mn-red)}
-.mnl-proof>div{border:1px solid var(--mn-line)!important;background:#fff!important}
-/* Cara pesan & delivery */
-.mnl-step{border:1px solid var(--mn-line)!important;border-radius:18px!important;background:#fff!important}
-.mnl-step b{font-family:var(--disp);color:var(--mn-red)}
-.visi-card,.mnl-do{border:1px solid var(--mn-line)!important;border-radius:22px!important}
-.mnl-do{border-top:5px solid var(--mn-gold)!important}
-.mnl-do-hd>i{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
-.mnl-do-grid>div{border-color:var(--mn-line)!important;background:var(--paper)!important}
-.mnl-do-grid i{color:var(--mn-red)!important}
-/* Tanya jawab */
-.qna-item{border-bottom:1px dashed var(--mn-line)!important}
-.qna-question{font-family:var(--disp)!important;font-weight:700!important;color:var(--mn-red)!important}
-.qna-question::after{color:var(--mn-gold3)!important}
-/* Footer */
-.footer{border-top:0!important;background:var(--mn-deep)!important}
-.footer::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:var(--mn-gold)}
-.footer::after{content:"";position:absolute;left:0;right:0;top:20px;height:4px;background:radial-gradient(circle,var(--mn-gold2) 1.5px,transparent 2px) 0 0/10px 4px repeat-x;opacity:.7}
-.footer .mn-ft{padding-top:22px}
-.footer .mn-ft-k{color:var(--mn-gold)!important;letter-spacing:.2em}
-.footer a{color:#FFE08A!important}
-.mn-ft-logo img{background:var(--paper);border-radius:12px;padding:6px 10px}
-.mn-ft-pay span{border-color:var(--mn-gold)!important;color:var(--mn-gold)!important}
-.sosmed-icons a{background:var(--mn-red)!important;color:var(--mn-gold)!important;box-shadow:0 0 0 2px var(--mn-gold2)}
-/* Keranjang, bar beli, produk */
-#cart-icon{background:var(--mn-red)!important}
-#cart-count{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
-.mn-bar button{background:var(--mn-red)!important;border-radius:999px!important}
-.mn-buy{border:1px solid var(--mn-line)!important;border-radius:18px!important}
-.mn-buy .price-format{color:var(--mn-red)!important;font-family:var(--disp)}
-.tb-var{border-color:var(--mn-line);border-radius:12px}.tb-var i{color:var(--mn-red)}
-#previewArea{border:1px solid var(--mn-line)!important;border-radius:18px;box-shadow:0 18px 36px -22px rgba(46,20,12,.5)}
-.single-post blockquote{border-left:4px solid var(--mn-gold)!important;background:var(--paper)!important;color:var(--mn-red)}
-.breadcrumb{background:transparent!important;font-size:13px;padding:10px 0!important}
-.breadcrumb a{color:var(--mn-gold3)!important}
 /* Bar pratinjau admin tidak menggeser header */
 .tb-staging{position:fixed;top:0;left:0;right:0;height:25px;z-index:1002;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:has(.tb-staging) .header{top:25px!important}
@@ -181,85 +59,14 @@ body:has(.tb-staging) .header{top:25px!important}
 .tb-slide{aspect-ratio:1200/599;min-height:0!important}
 @media(max-width:700px){.tb-slide{aspect-ratio:1200/640}}
 
-/* ===== Versi tenang: krem + coklat, emas hanya sebagai aksen tipis ===== */
-.header::after{display:none}
-#mnl-hero{background:var(--mn-bg)!important;padding:40px 0 28px!important}
-#mnl-hero::before,#mnl-hero::after{display:none!important}
-#mnl-hero .mnl-wrap{border:1px solid var(--mn-line);border-bottom:0}
-#mnl-hero .mnl-wrap::before{display:none}
-#mnl-hero .mnl-h{text-shadow:none!important}
-#mnl-hero .mnl-wrap{padding-bottom:18px}
-.mn-sec-h,.tb-grid-h,.tb-slide b{text-shadow:none!important}
-.tb-slide::before{display:none}
-.tb-slide::after{height:6px}
-.tb-slide-ph img{box-shadow:0 0 0 1px var(--mn-line),0 18px 34px -18px rgba(46,20,12,.5)!important;border-width:0!important}
-.mnl-shelf::after,.mnl-end-in::after,#mnl-gift .mnl-gift-in::before{display:none!important}
-.mnl-shelf::before,.mnl-end-in::before{border:1px solid rgba(255,224,138,.25)!important}
-.mnl-shelf,.mnl-end-in{background:var(--mn-red)!important}
-.mnl-shelf h4,.mnl-end-in .mnl-h{color:#FFE7A6!important;text-shadow:none!important}
-.mnl-shelf .q span{background:transparent!important;color:#FFE7A6!important;border:1px solid rgba(255,224,138,.5)!important}
-.mnl-shelf li{background:transparent!important}
-.mnl-end-in .mnl-btn{background:#FFE7A6!important}
-#mnl-gift .mnl-gift-in{background:#fff!important}
-.mnl-gift-steps i,.mnl-step i{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
-.mnl-b2b-in{border-left:3px solid var(--mn-gold2)!important}
-.mnl-do{border-top:1px solid var(--mn-line)!important}
-.mnl-do-hd>i{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
-.mnl-do-grid>div{background:#fff!important}
-.mnl-story-ph img{box-shadow:0 18px 34px -20px rgba(46,20,12,.5)!important}
-.footer::before,.footer::after{display:none!important}
-.footer{background:var(--mn-red)!important}
-.mn-ft-pay span{border-color:rgba(255,224,138,.5)!important;color:#FFE7A6!important}
-.footer .mn-ft-k{color:#FFE7A6!important}
-.sosmed-icons a{box-shadow:none!important;color:#FFE7A6!important}
-.mnl-kat-c .im{background:var(--mn-bg2)!important}
-.post .detail-button{border-color:var(--mn-line)!important}
-.post .detail-button:hover{background:var(--mn-bg2)!important;border-color:var(--mn-gold2)!important}
-.discount-badge{background:var(--mn-red)!important;color:#fff!important}
-.single-post blockquote{border-left-width:2px!important}
-
-/* ===== Footer persis pola oleholehjakarta.com, warna brand dodol ===== */
-.footer{background:var(--mn-brown)!important;color:var(--mn-cream)!important;padding:30px 16px 26px!important}
-.footer::before{display:block!important;content:""!important;position:absolute;left:0;right:0;top:-11px;height:12px;background:linear-gradient(45deg,var(--mn-brown) 25%,transparent 25%) 0 0/12px 12px,linear-gradient(-45deg,var(--mn-brown) 25%,transparent 25%) 0 0/12px 12px!important}
-.footer::after{display:none!important}
-.footer .mn-ft{padding-top:8px!important;border-bottom:1px solid rgba(255,194,26,.22)!important}
-.footer .mn-ft-logo{background:var(--mn-cream)!important;border-radius:14px;padding:8px 14px}
-.footer .mn-ft-logo img{background:none!important;padding:0!important;height:46px!important}
-.footer .mn-ft p{color:#F3E3C6!important}
-.footer .mn-ft .mn-ft-k,.footer .mn-ft-k{color:var(--mn-gold)!important}
-.footer .mn-ft-pay span{border-color:rgba(255,194,26,.45)!important;color:var(--mn-cream)!important}
-.footer .mn-ft-links{margin:4px 0 8px}
-.footer .mn-ft-links a,.footer .mn-ft-note a{color:var(--mn-gold)!important;text-decoration:none!important;font-weight:500}
-.footer .mn-ft-links a:hover,.footer .mn-ft-note a:hover{text-decoration:underline!important}
-.footer .mn-ft-links i{font-style:normal;color:rgba(255,194,26,.5);margin:0 10px}
-.footer .mn-ft-note{font-size:12.5px;margin:0 0 4px}.footer .mn-ft-note a{text-decoration:underline!important}
-.footer .mn-ft-copy{font-size:12.5px;color:#F3E3C6!important;margin:0}
-.sosmed-box{margin-bottom:34px!important}
-.sosmed-icons a{background:var(--mn-red)!important;color:#fff!important;box-shadow:none!important}
-.sosmed-icons a:hover{background:var(--mn-deep)!important}
-.tb-more{display:flex;flex-direction:column;align-items:center;gap:8px;margin:26px 0 10px}.tb-more .mnl-btn{display:inline-flex;align-items:center;gap:8px;background:var(--mn-red)!important;color:#fff!important;border-radius:999px!important;padding:13px 28px!important;font-weight:700;text-decoration:none!important;box-shadow:0 10px 24px -12px rgba(46,20,12,.7)}.tb-more .mnl-btn:hover{background:var(--mn-deep)!important}.tb-more small{color:#8a6f60;font-size:12.5px}
+/* Penanda tambahan footer */
+.footer .mn-ft-links i{font-style:normal;margin:0 10px;opacity:.6}
+.footer .mn-ft-note,.footer .mn-ft-copy{font-size:12.5px;margin:0 0 4px}
 #mnl-shelfsec{padding-top:0!important}#mnl-shelfsec .mnl-shelf{margin-top:0}
 #mnl-hero .mnl-leb-chip{display:table!important;margin:0 auto 16px!important}#mnl-hero .mnl-eyebrow{display:flex!important;justify-content:center;margin-top:0}#mnl-hero .mnl-5a-line{display:table!important;margin:16px auto 0!important}
 #mnl-hero .mnl-leb-chip span{margin-right:8px}#mnl-hero .mnl-5a-line b{margin-right:8px}
 #mnl-hero .mnl-wrap:not(.has-orn)::after{display:none!important}#mnl-hero .mnl-wrap:not(.has-orn){padding-top:34px}
 
-/* ===== Pembuka tanpa lengkung + tombol utama kuning (seperti merahnya MPOK NINI) ===== */
-#mnl-hero .mnl-wrap{border:0!important;border-radius:0!important;padding:28px 20px 8px!important}
-#mnl-hero{padding:24px 0 20px!important}
-#mnl-hero + .tb-sec-a + #promo-slider,#sec-banners + #promo-slider{margin-top:4px!important}
-
-.mnl-btn,#mnl-hero .mnl-btn,.tb-more .mnl-btn,.mnl-end-in .mnl-btn,.mnl-do-ft .mnl-btn,#mnl-gift .mnl-btn,
-.post .cart-button:not(.detail-button),.mn-btns .cart-button:first-child,.mn-bar button,.product-card a,.tb-slide .bt,.inq .btn{
-  background:var(--btn)!important;color:var(--btn-t)!important;border-color:var(--btn)!important;font-weight:700!important;
-  box-shadow:0 8px 18px -10px rgba(194,140,0,.9)!important}
-.mnl-btn:hover,#mnl-hero .mnl-btn:hover,.tb-more .mnl-btn:hover,.mnl-end-in .mnl-btn:hover,.mnl-do-ft .mnl-btn:hover,#mnl-gift .mnl-btn:hover,
-.post .cart-button:not(.detail-button):hover,.mn-btns .cart-button:first-child:hover,.mn-bar button:hover,.product-card a:hover,.inq .btn:hover{background:var(--btn-h)!important}
-.mnl-btn svg,.post .cart-button svg{color:var(--btn-t)!important;fill:currentColor}
-.cart-button.tk-habis{background:#ddd!important;color:#777!important;box-shadow:none!important}
-#cart-icon{background:var(--btn)!important;color:var(--btn-t)!important}#cart-icon svg{fill:var(--btn-t)!important;color:var(--btn-t)!important}
-#cart-count{background:var(--mn-red)!important;color:#fff!important}
-.discount-badge{background:var(--btn)!important;color:var(--btn-t)!important}
-.mn-dnav a.on,.mn-dnav a:hover{box-shadow:inset 0 -3px 0 var(--btn)!important}
 
 /* ===== Ikon garis tipis seragam + logo Halal Indonesia ===== */
 svg.ln,svg.ln *{fill:none!important}
