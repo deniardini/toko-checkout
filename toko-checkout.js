@@ -505,7 +505,7 @@
   function payInfo(p) {
     if (p.onSite) return '<div class="tk-note-box" style="margin:0 0 8px">' + esc(p.note || 'Bayar langsung di kasir saat mengambil pesanan.') + '</div>';
     // Bila bayar setelah konfirmasi CS, detail QRIS/rekening tidak ditampilkan di web: dikirim CS bersama total final.
-    if (C.payAfterConfirm && C.hidePayDetail) return '<div class="tk-note-box" style="margin:0 0 8px">' + esc((p.title || 'Pembayaran') + ': detail pembayaran dikirim CS kami lewat WhatsApp bersama total final, setelah stok dan ongkir dicek. Mohon bayar setelah menerima total final ya.') + '</div>';
+    if (C.payAfterConfirm && C.hidePayDetail) return '<div class="tk-note-box" style="margin:0 0 8px">' + esc((p.title || 'Pembayaran') + ': detail pembayaran dikirim CS kami lewat WhatsApp bersama total final, setelah stok' + (state.type === 'takeaway' ? '' : ' dan ongkir') + ' dicek. Mohon bayar setelah menerima total final ya.') + '</div>';
     return payNote() + payInstruction(p.instruction || '');
   }
   // Alur bayar: pesan dulu, CS konfirmasi stok & total final, baru bayar.
