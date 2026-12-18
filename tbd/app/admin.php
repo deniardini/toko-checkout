@@ -32,14 +32,27 @@ function admin_route($p) {
 }
 
 /* ---------------- Kerangka ---------------- */
+function a_icon($k) {
+  $p = array(
+    '/' => 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+    '/pesanan' => 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z',
+    '/produk' => 'M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z',
+    '/kategori' => 'M12 2 6.5 11h11L12 2zm5.5 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 21.5h8v-8H3v8z',
+    '/halaman' => 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+    '/tampilan' => 'M3 3h8v8H3V3zm10 0h8v5h-8V3zM3 13h8v8H3v-8zm10-3h8v11h-8V10z',
+    '/pengaturan' => 'M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z');
+  return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="' . (isset($p[$k]) ? $p[$k] : '') . '"/></svg>';
+}
 function a_head($t, $active = '') {
   header('Content-Type: text/html; charset=UTF-8');
-  $menu = array('/' => 'Ringkasan', '/pesanan' => 'Pesanan', '/produk' => 'Produk', '/kategori' => 'Kategori', '/halaman' => 'Halaman', '/tampilan' => 'Tampilan', '/pengaturan' => 'Pengaturan');
-  echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($t) . ' · Kelola ' . h(setting('store_name')) . '</title><link rel="stylesheet" href="/assets/admin.css?v=' . h(@filemtime(rtrim(cfg('docroot'), '/') . '/assets/admin.css')) . '"></head><body>';
+  $menu = array('/' => 'Ringkasan', '/pesanan' => 'Pesanan', '/produk' => 'Produk', '/kategori' => 'Kategori', '/halaman' => 'Halaman & Artikel', '/tampilan' => 'Tampilan', '/pengaturan' => 'Pengaturan');
+  echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($t) . ' · Kelola ' . h(setting('store_name')) . '</title><link rel="stylesheet" href="/assets/admin.css?v=' . h(@filemtime(rtrim(cfg('docroot'), '/') . '/assets/admin.css')) . '"></head><body class="' . (is_admin() ? 'adm' : '') . ($active === '/tampilan' ? ' adm-wide' : '') . '">';
   if (is_admin()) {
-    echo '<header class="a-top"><div class="a-wrap"><a class="a-brand" href="/kelola">' . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="">' : '') . '<span>Kelola Toko</span></a><nav>';
-    foreach ($menu as $k => $v) echo '<a href="/kelola' . ($k === '/' ? '' : $k) . '"' . ($active === $k ? ' class="on"' : '') . '>' . $v . '</a>';
-    echo '<a href="/" target="_blank">Lihat web ↗</a><a href="/kelola/keluar">Keluar</a></nav></div></header>';
+    $live = setting('site_mode') === 'public';
+    echo '<header class="a-top"><button type="button" class="a-burger" aria-label="Menu" onclick="document.body.classList.toggle(\'nav-open\')">☰</button><a class="a-brand" href="/kelola">' . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="">' : '') . '<span>' . h(setting('store_name')) . '</span></a><span class="a-status ' . ($live ? 'live' : 'draft') . '">' . ($live ? 'Tayang' : 'Belum tayang') . '</span><span class="a-sp"></span><a class="btn s ghost" href="/" target="_blank">Lihat web ↗</a><a class="a-out" href="/kelola/keluar">Keluar</a></header>';
+    echo '<aside class="a-side"><a class="a-new" href="/kelola/produk/ubah">+ Produk baru</a><nav>';
+    foreach ($menu as $k => $v) echo '<a href="/kelola' . ($k === '/' ? '' : $k) . '"' . ($active === $k ? ' class="on"' : '') . '>' . a_icon($k) . '<span>' . $v . '</span></a>';
+    echo '</nav><div class="a-side-ft">TokoBangDen</div></aside>';
   }
   echo '<main class="a-wrap">';
 }
@@ -78,9 +91,24 @@ function a_home() {
   $inq = db()->query("SELECT COUNT(*) FROM tb_orders WHERE kind='inquiry' AND status='baru'")->fetchColumn();
   $np = db()->query("SELECT COUNT(*) FROM tb_products WHERE status='published'")->fetchColumn();
   a_head('Ringkasan', '/');
-  echo '<h1>Halo, selamat datang 👋</h1>';
+  echo '<h1>Ringkasan</h1>';
   if (setting('site_mode') !== 'public') echo '<div class="a-note"><b>Web belum tayang untuk umum.</b> Pengunjung melihat halaman "sedang disiapkan" dan Google tidak mengindeks. Ubah di <a href="/kelola/pengaturan#tayang">Pengaturan → Status web</a> saat siap.</div>';
   echo '<div class="a-cards"><div><b>' . (int)$today['c'] . '</b><span>Pesanan hari ini · ' . rp($today['t']) . '</span></div><div><b>' . (int)$week['c'] . '</b><span>Pesanan 7 hari · ' . rp($week['t']) . '</span></div><div><b>' . (int)$inq . '</b><span>Permintaan pesanan khusus baru</span></div><div><b>' . (int)$np . '</b><span>Produk tayang</span></div></div>';
+  $cnt = function ($sql) { return (int)db()->query($sql)->fetchColumn(); };
+  $nophoto = 0; foreach (products('1=1') as $p) if (!$p['photo']) $nophoto++;
+  $steps = array(
+    array(setting('logo') && setting('store_name'), 'Identitas toko', 'Nama, logo, WhatsApp, jam buka.', '/kelola/pengaturan#toko'),
+    array((bool)setting_json('outlets'), 'Lokasi & ongkir', 'Titik toko untuk hitung ongkir dan peta.', '/kelola/pengaturan#lokasi'),
+    array($np > 0 && $nophoto === 0, 'Produk & foto', $nophoto ? $nophoto . ' produk belum ada fotonya.' : 'Semua produk sudah berfoto.', '/kelola/produk'),
+    array($cnt("SELECT COUNT(*) FROM tb_categories") > 0, 'Kategori', 'Kelompokkan produk supaya mudah dicari.', '/kelola/kategori'),
+    array(setting('home') !== '', 'Tampilan beranda', 'Atur urutan, isi, dan tampil/sembunyi tiap bagian.', '/kelola/tampilan'),
+    array($cnt("SELECT COUNT(*) FROM tb_pages WHERE kind='page' AND status='published'") >= 2, 'Halaman penting', 'Tentang Kami, Cara Pesan, Kebijakan Privasi, Syarat & Ketentuan.', '/kelola/halaman'),
+    array(setting('gsc_verify') !== '' && setting('ga_id') !== '', 'Kode Google', 'Search Console, Analytics, Ads, Pixel.', '/kelola/pengaturan#verifikasi'),
+    array($live = setting('site_mode') === 'public', 'Tayangkan web', 'Ubah status jadi TAYANG setelah semua siap.', '/kelola/pengaturan#tayang'));
+  $done = 0; foreach ($steps as $s) if ($s[0]) $done++;
+  echo '<div class="a-guide"><div class="a-guide-hd"><div><h2>Panduan menyiapkan toko</h2><span class="muted">' . $done . ' dari ' . count($steps) . ' langkah selesai</span></div><div class="a-prog"><i style="width:' . round($done / count($steps) * 100) . '%"></i></div></div><ol>';
+  foreach ($steps as $i => $s) echo '<li class="' . ($s[0] ? 'ok' : '') . '"><span class="n">' . ($s[0] ? '✓' : $i + 1) . '</span><span class="t"><b>' . h($s[1]) . '</b><small>' . h($s[2]) . '</small></span><a class="btn s ' . ($s[0] ? 'ghost' : '') . '" href="' . h($s[3]) . '">' . ($s[0] ? 'Ubah' : 'Atur sekarang') . '</a></li>';
+  echo '</ol></div>';
   echo '<h2>Pesanan terbaru</h2>'; a_order_table(db()->query('SELECT * FROM tb_orders ORDER BY id DESC LIMIT 10')->fetchAll());
   a_foot();
 }
@@ -203,8 +231,8 @@ function a_design() {
   $colors = array(); foreach (array('color_primary' => 'Warna utama (tombol, footer)', 'color_primary_dark' => 'Warna utama gelap', 'color_accent' => 'Warna kuning/aksen', 'color_gold' => 'Emas', 'color_gold_dark' => 'Emas gelap (judul kecil)', 'color_star' => 'Bintang', 'color_dark' => 'Teks coklat tua', 'color_soft' => 'Krem lembut', 'color_line' => 'Garis', 'color_bg' => 'Latar halaman', 'color_bg2' => 'Latar kedua') as $k => $l) $colors[] = array($k, $l, setting($k));
   $products = array_map(function ($p) { return array('slug' => $p['slug'], 'name' => $p['name'], 'variants' => array_map(function ($v) { return $v['name']; }, $p['variants'])); }, products('1=1'));
   a_head('Tampilan', '/tampilan');
-  echo '<div class="a-bar"><h1>Tampilan</h1><a class="btn ghost" href="/" target="_blank">Lihat beranda ↗</a></div><p class="muted">Atur warna, banner, dan isi setiap bagian beranda. Teks di bagian "Tentang Kami", "Cara Pesan", dan "Tanya Jawab" diatur di menu Pengaturan.</p>';
-  echo '<form id="dform" class="a-form" data-home="' . h(jenc(home_cfg())) . '" data-colors="' . h(jenc($colors)) . '" data-products="' . h(jenc($products)) . '" data-icons="' . h(jenc(array_keys(tb_icons()))) . '" data-extra="' . h(jenc(array('logo_footer' => setting('logo_footer'), 'og_image' => setting('og_image'), 'halal_badge' => setting('halal_badge', '1')))) . '"><div id="design"></div><div class="a-save"><button class="btn">Simpan tampilan</button><button type="button" class="btn ghost" id="dreset">Kembalikan isi bawaan</button><span id="msg"></span></div></form>';
+  echo '<div class="a-bar"><h1>Tampilan beranda</h1></div>';
+  echo '<form id="dform" class="a-form" data-home="' . h(jenc(home_cfg())) . '" data-colors="' . h(jenc($colors)) . '" data-products="' . h(jenc($products)) . '" data-icons="' . h(jenc(array_keys(tb_icons()))) . '" data-sections="' . h(jenc(home_sections())) . '" data-order="' . h(jenc(home_order())) . '" data-extra="' . h(jenc(array('logo_footer' => setting('logo_footer'), 'og_image' => setting('og_image'), 'halal_badge' => setting('halal_badge', '1')))) . '"><div id="design"></div><div class="a-save"><button class="btn">Simpan tampilan</button><button type="button" class="btn ghost" id="dreset">Kembalikan isi bawaan</button><span id="msg"></span></div></form>';
   a_foot();
 }
 

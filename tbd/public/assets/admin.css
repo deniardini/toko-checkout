@@ -29,3 +29,47 @@ details summary{cursor:pointer;font-weight:600;color:#3B1F14;margin-top:14px}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 14px}
 
 .dsec.vis>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 16px}
+
+/* ===== Kerangka gaya dashboard Blogger ===== */
+body.adm{background:#F5F2EC}
+body.adm .a-top{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-bottom:1px solid #e9dfd0;z-index:20}
+.a-top .a-brand img{height:32px}.a-top .a-brand span{font-size:17px}
+.a-status{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:3px 9px}.a-status.live{background:#E3F2E5;color:#2e6b34}.a-status.draft{background:#FFF1D6;color:#8a5a00}
+.a-sp{flex:1}.a-out{color:#6b5a50;text-decoration:none;font-size:14px;padding:6px 8px}
+.a-burger{display:none;border:0;background:none;font-size:22px;cursor:pointer;color:#3B1F14}
+body.adm .a-side{position:fixed;top:60px;bottom:0;left:0;width:236px;background:#fff;border-right:1px solid #e9dfd0;padding:16px 0;overflow:auto;z-index:15;display:flex;flex-direction:column}
+.a-new{margin:0 16px 14px;display:block;text-align:center;background:#3B1F14;color:#fff!important;text-decoration:none;border-radius:999px;padding:11px 0;font-weight:700;box-shadow:0 6px 14px -8px rgba(59,31,20,.7)}
+.a-side nav a{display:flex;align-items:center;gap:14px;padding:11px 22px;color:#4a3a33;text-decoration:none;font-size:14.5px;border-radius:0 999px 999px 0;margin-right:12px}
+.a-side nav a:hover{background:#F7EFE3}.a-side nav a.on{background:#F3E2C4;color:#3B1F14;font-weight:700}.a-side nav a svg{color:#8a6a55}.a-side nav a.on svg{color:#3B1F14}
+.a-side-ft{margin-top:auto;padding:12px 22px;font-size:11px;color:#b3a294;letter-spacing:.08em;text-transform:uppercase}
+body.adm main.a-wrap{margin-left:236px;max-width:none;padding:84px 32px 90px}
+body.adm main.a-wrap>*{max-width:1040px}
+body.adm-wide main.a-wrap>*{max-width:none}
+@media(max-width:900px){.a-burger{display:block}body.adm .a-side{transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.15)}body.nav-open .a-side{transform:none}body.adm main.a-wrap{margin-left:0;padding:78px 14px 90px}.a-top .a-brand span{display:none}}
+/* Panduan setup */
+.a-guide{background:#fff;border:1px solid #e9dfd0;border-radius:14px;padding:18px 20px;margin:18px 0}
+.a-guide-hd{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.a-guide h2{margin:0 0 2px}
+.a-prog{flex:0 0 220px;height:8px;background:#F1E8DA;border-radius:9px;overflow:hidden}.a-prog i{display:block;height:100%;background:#3B1F14;border-radius:9px}
+.a-guide ol{list-style:none;padding:0;margin:14px 0 0}.a-guide li{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid #f3ece1}
+.a-guide .n{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#F3E8D6;color:#3B1F14;font-weight:700;font-size:13px}.a-guide li.ok .n{background:#E3F2E5;color:#2e6b34}
+.a-guide .t{flex:1}.a-guide .t b{display:block;color:#3B1F14}.a-guide .t small{color:#8a7a70}.a-guide li.ok .t b{color:#6b5a50}
+/* Pembuat tampilan (gaya "Tata Letak" Blogger) */
+body.adm-wide .a-form{padding:0;border:0;background:none}
+.tb-builder{display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:20px;align-items:start}
+.tb-side{background:#fff;border:1px solid #e9dfd0;border-radius:14px;padding:14px;max-height:calc(100vh - 170px);overflow:auto;position:sticky;top:76px}
+.tb-tabs{display:flex;gap:4px;background:#F5EFE5;border-radius:10px;padding:4px;margin-bottom:10px}.tb-tabs button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:600 13px inherit;font-family:inherit;color:#6b5a50;cursor:pointer}.tb-tabs button.on{background:#fff;color:#3B1F14;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tb-help{font-size:12.5px;color:#6b5a50;background:#FFF8EA;border:1px solid #f0e0bd;border-radius:10px;padding:9px 11px;margin-bottom:10px;line-height:1.5}
+.sc{border:1px solid #e6dccb;border-radius:12px;margin-bottom:8px;background:#fff;transition:box-shadow .2s,border-color .2s}
+.sc.open{border-color:#C9A35A;box-shadow:0 6px 20px -10px rgba(59,31,20,.35)}.sc.off .sc-t b{color:#a8998d;text-decoration:line-through}.sc.over{border-color:#3B1F14;border-style:dashed}.sc.drag{opacity:.4}
+.sc-hd{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 6px;cursor:pointer;user-select:none}
+.sc-h{cursor:grab;color:#b3a294;font-size:16px;padding:0 4px}.sc-n{flex:0 0 22px;height:22px;border-radius:6px;background:#F3E8D6;color:#5b3020;font-size:11px;font-weight:700;display:grid;place-items:center}
+.sc-t{flex:1;min-width:0}.sc-t b{display:block;font-size:14px;color:#3B1F14}.sc-t small{display:block;font-size:11.5px;color:#9a8a7e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-ar button{border:1px solid #e6dccb;background:#fff;border-radius:6px;width:24px;height:24px;cursor:pointer;color:#6b5a50;padding:0;margin-left:2px}.sc-ar button:hover{background:#F3E8D6}
+.sw{position:relative;width:38px;height:22px;flex:0 0 38px;margin:0!important}.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1;width:100%!important;height:100%}.sw i{position:absolute;inset:0;background:#d8ccbd;border-radius:20px;transition:.2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}.sw input:checked+i{background:#3B1F14}.sw input:checked+i::after{left:19px}
+.sc-bd{padding:0 14px 14px}.sc:not(.open) .sc-bd{display:none}.sc-sub{margin:14px 0 0;padding-top:10px;border-top:1px dashed #e6dccb;font-weight:700;color:#5b3020;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.sc-save{position:sticky;bottom:-14px;background:#fff;padding:10px 0 4px;margin-top:10px}
+.tb-prev{background:#fff;border:1px solid #e9dfd0;border-radius:14px;overflow:hidden;position:sticky;top:76px}
+.tb-prev-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid #eee2d0;background:#FBF8F3}.tb-prev-bar .sp{flex:1}.tb-prev-bar [data-w]{border:1px solid #e6dccb;background:#fff;border-radius:8px;padding:5px 10px;font:600 12px inherit;font-family:inherit;cursor:pointer;color:#6b5a50}.tb-prev-bar [data-w].on{background:#3B1F14;color:#fff;border-color:#3B1F14}
+.tb-frame{height:calc(100vh - 210px);background:#eae4da;display:flex;justify-content:center}.tb-frame iframe{width:100%;height:100%;border:0;background:#fff}.tb-frame.hp iframe{width:390px;border-left:1px solid #ddd;border-right:1px solid #ddd}
+.tb-dirty{color:#a15c00;font-weight:600;font-size:13px}
+@media(max-width:1100px){.tb-builder{grid-template-columns:1fr}.tb-side,.tb-prev{position:static;max-height:none}.tb-frame{height:70vh}}

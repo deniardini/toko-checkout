@@ -4,6 +4,7 @@
   var CS = window.TB_CSRF || '';
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': CS }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function postForm(url, fd) { fd.append('csrf', CS); return fetch(url, { method: 'POST', body: fd }).then(function (r) { return r.json(); }); }
@@ -150,19 +151,63 @@
     }
     var D = $('#design');
     var dl = document.createElement('datalist'); dl.id = 'tb-variants'; var seen = {}; PRODS.forEach(function (p) { p.variants.forEach(function (n) { if (!seen[n]) { seen[n] = 1; var o = document.createElement('option'); o.value = n; dl.appendChild(o); } }); }); D.appendChild(dl);
-    var fc = document.createElement('fieldset'); fc.innerHTML = '<legend>Warna & logo</legend><div class="g3 cols"></div>'; D.appendChild(fc);
-    COLORS.forEach(function (c) { var l = document.createElement('label'); l.textContent = c[1]; var i = document.createElement('input'); i.type = 'color'; i.value = c[2] || '#000000'; i.oninput = function () { colOut[c[0]] = i.value; }; l.appendChild(i); $('.cols', fc).appendChild(l); });
-    var lf = document.createElement('label'); lf.textContent = 'Logo footer (versi terang, opsional)'; fc.appendChild(lf); fc.appendChild(imageField(EXTRA.logo_footer, function (v) { colOut.logo_footer = v; }, 800));
-    var og = document.createElement('label'); og.textContent = 'Gambar saat link dibagikan (WhatsApp/Facebook, 1200×630)'; fc.appendChild(og); fc.appendChild(imageField(EXTRA.og_image, function (v) { colOut.og_image = v; }, 1200));
-    var hl = document.createElement('label'); hl.className = 'chk'; hl.innerHTML = '<input type="checkbox"' + (EXTRA.halal_badge === '1' ? ' checked' : '') + '> Tampilkan label "Halal Certified" di kartu produk'; $('input', hl).onchange = function () { colOut.halal_badge = this.checked ? '1' : '0'; }; fc.appendChild(hl);
-    Object.keys(HOME).forEach(function (k) {
-      var box = document.createElement('details'); box.className = 'dsec' + (k === 'visible' ? ' vis' : ''); if (k === 'visible') box.open = true; box.innerHTML = '<summary>' + esc(SEC[k] || k) + '</summary>' + (k === 'visible' ? '<p class="muted" style="margin:0 0 8px">Centang = tampil di beranda. Isi tiap bagian diubah di kotak-kotak di bawah. Teks Tentang Kami, Tanya Jawab, dan Metode Pemesanan diubah di menu Pengaturan.</p>' : ''); D.appendChild(box);
-      var wrap = document.createElement('div'); box.appendChild(wrap);
-      if (Array.isArray(HOME[k])) field(HOME, k, wrap, ''); else Object.keys(HOME[k]).forEach(function (kk) { field(HOME[k], kk, wrap, k); });
-    });
-    df.onsubmit = function (e) { e.preventDefault(); var body = Object.assign({ home: HOME }, colOut); msg('Menyimpan…', true); post('/kelola/tampilan', body).then(function (j) { msg(j.ok ? 'Tersimpan ✓' : 'Gagal', j.ok); }); };
-    $('#dreset').onclick = function () { if (confirm('Kembalikan semua isi beranda ke bawaan? Warna tidak berubah.')) post('/kelola/tampilan', { reset: 1 }).then(function () { location.reload(); }); };
+    var SECS = JSON.parse(df.dataset.sections), ORDER = JSON.parse(df.dataset.order);
+    var MAP = { hero: ['hero'], banners: ['banners'], trust: ['trust'], intro: ['intro'], pick: ['pick'], gift: ['gift'], b2b: ['b2b'], best: ['best'], kat: ['kat'], grid: ['grid'], articles: [], story: ['story', 'reviews'], steps: ['steps', 'metode', 'do'], markets: ['markets'], tentang: ['tentang'], lokasi: ['lokasi'], faq: ['faq'], end: ['end'], sosmed: ['sosmed'] };
+    var NOTE = { hero: 'Judul besar, kalimat, tombol, dan ornamen di bagian paling atas.', banners: 'Upload gambar 1200×600, atau isi judul + pilih produk untuk banner otomatis.', best: 'Produk yang tampil = produk yang dicentang "Pilihan" di menu Produk.', kat: 'Daftar kategori & fotonya diatur di menu Kategori.', grid: 'Daftar produk diatur di menu Produk.', articles: 'Isi artikel diatur di menu Halaman → Artikel. Di sini cukup tampil/sembunyi & urutan.', story: 'Cerita singkat brand + ulasan pelanggan asli.', steps: 'Teks "Metode Pemesanan" diatur di menu Pengaturan.', markets: 'Tautan Shopee/Tokopedia/TikTok diatur di Pengaturan → Media sosial.', tentang: 'Isi teks & keunggulan diatur di Pengaturan → Beranda.', lokasi: 'Alamat & titik peta diatur di Pengaturan → Toko & titik kirim.', faq: 'Daftar pertanyaan diatur di menu Pengaturan.', sosmed: 'Tautan akun diatur di Pengaturan → Media sosial.', intro: 'Judul utama toko (penting untuk Google) + rating.' };
+    var SUB = { story: [['reviews', 'Tampilkan ulasan pelanggan']], steps: [['metode', 'Tampilkan Metode Pemesanan + Delivery Order']] };
+    HOME.visible = HOME.visible || {};
+    D.insertAdjacentHTML('beforeend', '<div class="tb-builder"><div class="tb-side"><div class="tb-tabs"><button type="button" class="on" data-t="sec">Urutan & isi bagian</button><button type="button" data-t="warna">Warna & logo</button></div><div class="tb-help">① Klik nama bagian untuk edit isinya &nbsp;② Saklar = tampil/sembunyi &nbsp;③ Seret <b>⠿</b> atau pakai panah untuk ubah urutan. Saklar & urutan langsung tersimpan.</div><div id="tb-list"></div><div id="tb-warna" hidden></div></div><div class="tb-prev"><div class="tb-prev-bar"><b>Pratinjau langsung</b><span class="sp"></span><button type="button" class="on" data-w="pc">Komputer</button><button type="button" data-w="hp">HP</button><a href="/" target="_blank" class="btn s ghost">Buka ↗</a></div><div class="tb-frame"><iframe id="tb-frame" src="/?pv=1" title="Pratinjau beranda"></iframe></div></div></div>');
+    var list = $('#tb-list'), frame = $('#tb-frame'), active = null, dirty = false;
+    function setDirty(v) { dirty = v; var b = $('#tb-dirty'); if (b) b.hidden = !v; }
+    df.addEventListener('input', function () { setDirty(true); }); df.addEventListener('change', function (e) { if (!e.target.closest('.sc-hd')) setDirty(true); });
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    function goto(k) { try { var d = frame.contentDocument, a = d && d.getElementById('sec-' + k); if (a) { var y = a.getBoundingClientRect().top + frame.contentWindow.scrollY - 90; frame.contentWindow.scrollTo({ top: y, behavior: 'smooth' }); var nx = a.nextElementSibling; if (nx) { nx.style.transition = 'box-shadow .3s'; nx.style.boxShadow = '0 0 0 3px #CFA040'; setTimeout(function () { nx.style.boxShadow = ''; }, 1400); } return true; } } catch (x) { } return false; }
+    frame.addEventListener('load', function () { if (active) setTimeout(function () { goto(active); }, 150); });
+    function reloadFrame() { try { frame.contentWindow.location.reload(); } catch (x) { frame.src = '/?pv=' + Date.now(); } }
+    function save(quiet) { HOME.order = ORDER.slice(); var body = Object.assign({ home: HOME }, colOut); msg('Menyimpan…', true); return post('/kelola/tampilan', body).then(function (j) { msg(j.ok ? 'Tersimpan ✓' : 'Gagal menyimpan', j.ok); if (j.ok) { setDirty(false); reloadFrame(); } return j; }); }
+    function render() {
+      list.innerHTML = '';
+      ORDER.forEach(function (k, idx) {
+        var on = HOME.visible[k] !== '0';
+        var c = document.createElement('div'); c.className = 'sc' + (on ? '' : ' off') + (active === k ? ' open' : ''); c.dataset.k = k;
+        c.innerHTML = '<div class="sc-hd"><span class="sc-h" draggable="true" title="Seret untuk pindah urutan">⠿</span><span class="sc-n">' + (idx + 1) + '</span><span class="sc-t"><b>' + esc(SECS[k] || k) + '</b><small>' + esc(on ? (NOTE[k] || '') : 'Disembunyikan dari beranda') + '</small></span><span class="sc-ar"><button type="button" data-a="u" title="Naik">↑</button><button type="button" data-a="d" title="Turun">↓</button></span><label class="sw" title="Tampil / sembunyi"><input type="checkbox"' + (on ? ' checked' : '') + '><i></i></label></div><div class="sc-bd"></div>';
+        list.appendChild(c);
+        var hd = $('.sc-hd', c), bd = $('.sc-bd', c);
+        $('input', hd).onchange = function () { HOME.visible[k] = this.checked ? '1' : '0'; active = k; render(); save(); };
+        $('.sc-ar', hd).onclick = function (e) { var a = e.target.dataset.a; if (!a) return; e.stopPropagation(); var i = ORDER.indexOf(k), j = a === 'u' ? i - 1 : i + 1; if (j < 0 || j >= ORDER.length) return; ORDER.splice(j, 0, ORDER.splice(i, 1)[0]); active = k; render(); save(); };
+        hd.onclick = function (e) { if (e.target.closest('.sw') || e.target.closest('.sc-ar') || e.target.closest('.sc-h')) return; active = active === k ? null : k; render(); if (active && !goto(k) && HOME.visible[k] === '0') msg('Bagian ini sedang disembunyikan, jadi tidak terlihat di pratinjau.', false); };
+        var hdl = $('.sc-h', hd);
+        hdl.addEventListener('dragstart', function (e) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); c.classList.add('drag'); });
+        hdl.addEventListener('dragend', function () { c.classList.remove('drag'); });
+        c.addEventListener('dragover', function (e) { e.preventDefault(); c.classList.add('over'); });
+        c.addEventListener('dragleave', function () { c.classList.remove('over'); });
+        c.addEventListener('drop', function (e) { e.preventDefault(); c.classList.remove('over'); var from = e.dataTransfer.getData('text/plain'); if (!from || from === k) return; var i = ORDER.indexOf(from); ORDER.splice(i, 1); ORDER.splice(ORDER.indexOf(k), 0, from); active = from; render(); save(); });
+        if (active === k) {
+          (SUB[k] || []).forEach(function (s) { var l = document.createElement('label'); l.className = 'chk'; l.innerHTML = '<input type="checkbox"' + (HOME.visible[s[0]] !== '0' ? ' checked' : '') + '> ' + esc(s[1]); $('input', l).onchange = function () { HOME.visible[s[0]] = this.checked ? '1' : '0'; setDirty(true); }; bd.appendChild(l); });
+          MAP[k].forEach(function (ck) { if (HOME[ck] === undefined) return; if (MAP[k].length > 1) { var h = document.createElement('div'); h.className = 'sc-sub'; h.textContent = SECS[ck] || ({ reviews: 'Ulasan pelanggan', metode: 'Metode pemesanan', do: 'Delivery order', story: 'Cerita', steps: 'Cara pesan (3 langkah)' }[ck] || ck); bd.appendChild(h); }
+            if (Array.isArray(HOME[ck])) field(HOME, ck, bd, ''); else Object.keys(HOME[ck]).forEach(function (kk) { field(HOME[ck], kk, bd, ck); }); });
+          if (!MAP[k].length) bd.insertAdjacentHTML('beforeend', '<p class="muted">' + esc(NOTE[k] || '') + '</p>');
+          var sv = document.createElement('div'); sv.className = 'sc-save'; sv.innerHTML = '<button class="btn">Simpan & lihat hasil</button>'; bd.appendChild(sv);
+        }
+      });
+    }
+    render();
+    // Tab warna
+    var W = $('#tb-warna'); var fc = document.createElement('fieldset'); fc.innerHTML = '<legend>Warna</legend><div class="cols"></div>'; W.appendChild(fc);
+    COLORS.forEach(function (c) { var l = document.createElement('label'); l.textContent = c[1]; var i = document.createElement('input'); i.type = 'color'; i.value = c[2] || '#000000'; i.oninput = function () { colOut[c[0]] = i.value; try { frame.contentDocument.documentElement.style.setProperty({ color_primary: '--mn-red', color_primary_dark: '--mn-deep', color_accent: '--mn-gold', color_gold: '--mn-gold2', color_gold_dark: '--mn-gold3', color_star: '--mn-star', color_dark: '--mn-brown', color_soft: '--mn-cream', color_line: '--mn-line', color_bg: '--mn-bg', color_bg2: '--mn-bg2' }[c[0]], i.value); } catch (x) { } setDirty(true); }; l.appendChild(i); $('.cols', fc).appendChild(l); });
+    var fl = document.createElement('fieldset'); fl.innerHTML = '<legend>Logo & gambar</legend>'; W.appendChild(fl);
+    var lf = document.createElement('label'); lf.textContent = 'Logo footer (versi terang, opsional)'; fl.appendChild(lf); fl.appendChild(imageField(EXTRA.logo_footer, function (v) { colOut.logo_footer = v; setDirty(true); }, 800));
+    var og = document.createElement('label'); og.textContent = 'Gambar saat link dibagikan (WhatsApp/Facebook, 1200×630)'; fl.appendChild(og); fl.appendChild(imageField(EXTRA.og_image, function (v) { colOut.og_image = v; setDirty(true); }, 1200));
+    var hl = document.createElement('label'); hl.className = 'chk'; hl.innerHTML = '<input type="checkbox"' + (EXTRA.halal_badge === '1' ? ' checked' : '') + '> Tampilkan label "Halal Certified" di kartu produk'; $('input', hl).onchange = function () { colOut.halal_badge = this.checked ? '1' : '0'; setDirty(true); }; fl.appendChild(hl);
+    W.insertAdjacentHTML('beforeend', '<p class="muted">Warna langsung terlihat di pratinjau saat digeser. Tekan Simpan supaya permanen. Logo utama & favicon ada di Pengaturan → Identitas toko.</p>');
+    $('.tb-tabs').onclick = function (e) { var t = e.target.dataset.t; if (!t) return; $$('.tb-tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); list.hidden = t !== 'sec'; W.hidden = t !== 'warna'; $('.tb-help').hidden = t !== 'sec'; };
+    $('.tb-prev-bar').onclick = function (e) { var w = e.target.dataset.w; if (!w) return; $$('.tb-prev-bar [data-w]').forEach(function (b) { b.classList.toggle('on', b.dataset.w === w); }); $('.tb-frame').classList.toggle('hp', w === 'hp'); };
+    $('.a-save').insertAdjacentHTML('beforeend', '<span id="tb-dirty" class="tb-dirty" hidden>● Ada perubahan belum disimpan</span>');
+    df.onsubmit = function (e) { e.preventDefault(); save(); };
+    document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
+    $('#dreset').onclick = function () { if (confirm('Kembalikan semua isi beranda ke bawaan? Warna tidak berubah.')) post('/kelola/tampilan', { reset: 1 }).then(function () { dirty = false; location.reload(); }); };
   }
+
   /* ---------- Pengaturan ---------- */
   var sf = $('#sform');
   if (sf) {
