@@ -1,0 +1,40 @@
+/* Mode malam - dibuat otomatis dari theme-extra.css oleh tools/night_gen.py. Jangan diedit manual. */
+html.tb-night{--nt-disp:var(--nt-disp-set,Philosopher),Georgia,serif;--nb-disp:var(--nb-disp-set,Philosopher),Georgia,serif;--nl-disp:var(--nl-disp-set,Philosopher),Georgia,serif;--nt-paper:#FFF8E8;--nb-paper:#262114;--nl-paper:#3d3421;--nt-gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");--nb-gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");--nl-gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>")}
+html.tb-night .tb-staging{background:#1a1411}
+html.tb-night .tb-staging a{color:var(--nt-mn-gold)}
+html.tb-night .tb-logo-txt{color:var(--nt-mn-red)}
+html.tb-night .tb-grid-h{color:var(--nt-mn-brown)}
+html.tb-night .post .tb-badge{background:var(--nb-mn-gold);color:var(--nt-mn-brown)}
+html.tb-night .cart-button.tk-habis{background:#3c352d !important}
+html.tb-night .tb-cat-intro{color:#d5c3be}
+html.tb-night .tb-var{border:1px solid var(--nl-mn-line);background:#1c1815}
+html.tb-night .tb-var b{color:var(--nt-mn-brown)}
+html.tb-night .tb-var i{color:var(--nt-mn-red)}
+html.tb-night .tb-art{background:#1c1815;border:1px solid var(--nl-mn-line)}
+html.tb-night .tb-art b{color:var(--nt-mn-brown)}
+html.tb-night .tb-art small{color:#d5c3be}
+html.tb-night .tb-page h1{color:var(--nt-mn-brown)}
+html.tb-night .inq{background:#1c1815;border:1px solid var(--nl-mn-line)}
+html.tb-night .inq label{color:var(--nt-mn-brown)}
+html.tb-night .inq input,html.tb-night .inq select,html.tb-night .inq textarea{border:1px solid #4e402a;background:#1c1815}
+html.tb-night .inq .note{background:var(--nb-mn-cream)}
+html.tb-night .inq-total{color:var(--nt-mn-red)}
+html.tb-night .inq .btn{background:var(--nb-mn-red)}
+html.tb-night .qna-box h3,html.tb-night .sosmed-box h3,html.tb-night [style*="text-fill"]{color:var(--nt-mn-red) !important}
+html.tb-night .tb-slide{color:var(--nt-mn-red) !important;background:var(--nb-paper)}
+html.tb-night .tb-slide::before{background:repeating-conic-gradient(from 0deg at 72% 50%,rgba(193,148,56,0.18) 0deg 1.2deg,transparent 1.2deg 6deg)}
+html.tb-night .tb-slide::after{background:var(--nb-mn-gold)}
+html.tb-night .tb-slide .eb{color:var(--nt-mn-gold3)}
+html.tb-night .tb-slide b{color:var(--nt-mn-red);text-shadow:2px 2px 0 var(--nb-mn-gold2)}
+html.tb-night .tb-slide .tx{color:#e0c9c0}
+html.tb-night .tb-slide .bt{background:var(--nb-mn-red);box-shadow:0 10px 22px -10px rgba(39,17,10,0.7)}
+html.tb-night .tb-slide-ph img{border:6px solid #312b25;box-shadow:0 0 0 2px var(--nb-mn-gold2),0 0 0 9px var(--nb-paper),0 0 0 11px var(--nb-mn-red),0 22px 40px -16px rgba(39,17,10,0.6)}
+html.tb-night .tb-slide-ph img.lg{background:var(--nb-mn-gold)}
+@media (max-width:700px){html.tb-night .tb-slide-ph img{box-shadow:0 0 0 2px var(--nb-mn-gold2),0 0 0 6px var(--nb-paper),0 0 0 8px var(--nb-mn-red),0 14px 26px -12px rgba(39,17,10,0.6)}}
+html.tb-night .tb-orn{background:var(--nb-paper)}
+html.tb-night .mn-trust svg.ln{color:var(--nt-mn-gold3)}
+html.tb-night .mnl-card-t svg.ln{color:var(--nt-mn-gold3)}
+html.tb-night .mnl-step svg.ln{color:var(--nt-mn-gold3)}
+html.tb-night .mn-ft-halal{background:#1c1815}
+html.tb-night .mn-ft-halal b{color:var(--nt-mn-brown)}
+html.tb-night .mn-ft-halal small{color:#d0c6c0}

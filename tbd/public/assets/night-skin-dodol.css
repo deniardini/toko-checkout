@@ -1,0 +1,140 @@
+/* Mode malam - dibuat otomatis dari skin-dodol.css oleh tools/night_gen.py. Jangan diedit manual. */
+html.tb-night{--nt-gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");--nb-gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");--nl-gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");--nt-rays:repeating-conic-gradient(from 0deg at 50% 0%,rgba(215,181,113,0.16) 0deg 1.2deg,transparent 1.2deg 6deg);--nb-rays:repeating-conic-gradient(from 0deg at 50% 0%,rgba(193,148,56,0.16) 0deg 1.2deg,transparent 1.2deg 6deg);--nl-rays:repeating-conic-gradient(from 0deg at 50% 0%,rgba(154,124,63,0.16) 0deg 1.2deg,transparent 1.2deg 6deg);--nt-rays-c:repeating-conic-gradient(from 0deg at 50% 50%,rgba(215,181,113,0.14) 0deg 1.2deg,transparent 1.2deg 6deg);--nb-rays-c:repeating-conic-gradient(from 0deg at 50% 50%,rgba(193,148,56,0.14) 0deg 1.2deg,transparent 1.2deg 6deg);--nl-rays-c:repeating-conic-gradient(from 0deg at 50% 50%,rgba(154,124,63,0.14) 0deg 1.2deg,transparent 1.2deg 6deg);--nt-disp:var(--nt-disp-set,"Playfair Display"),Georgia,serif;--nb-disp:var(--nb-disp-set,"Playfair Display"),Georgia,serif;--nl-disp:var(--nl-disp-set,"Playfair Display"),Georgia,serif;--nt-paper:#FFF8E8;--nb-paper:#262114;--nl-paper:#3d3421}
+html.tb-night body{background:var(--nb-mn-bg)}
+html.tb-night .mnl-h,html.tb-night .mn-sec-h,html.tb-night .mn-kat-h1,html.tb-night .tb-grid-h,html.tb-night .single-post h1,html.tb-night .tb-page h1,html.tb-night #mnl-rev .mnl-h{color:var(--nt-mn-red) !important}
+html.tb-night .mn-sec-h,html.tb-night .tb-grid-h{text-shadow:1.5px 1.5px 0 rgba(193,148,56,0.55)}
+html.tb-night .mnl-eyebrow,html.tb-night .mn-sec-h::before{color:var(--nt-mn-gold3) !important}
+html.tb-night .mnl-eyebrow::before,html.tb-night .mnl-eyebrow::after{background:linear-gradient(90deg,transparent,var(--nb-mn-gold2))}
+html.tb-night .header{border-bottom:1px solid var(--nl-mn-line) !important;background:rgba(36,31,19,0.94) !important}
+html.tb-night .header::after{background:radial-gradient(circle,var(--nb-mn-gold2) 1.2px,transparent 1.6px) 0 0/9px 3px repeat-x}
+html.tb-night .mn-dnav a.on,html.tb-night .mn-dnav a:hover{color:var(--nt-mn-red) !important;box-shadow:inset 0 -2px 0 var(--nb-mn-gold)}
+html.tb-night #mnl-hero{background:var(--nb-paper) !important}
+html.tb-night #mnl-hero::before{background:var(--nb-rays)}
+html.tb-night #mnl-hero .mnl-wrap{border:2px solid var(--nl-mn-gold2)}
+html.tb-night #mnl-hero .mnl-wrap::before{border-top:4px dotted var(--nl-mn-red);border-left:4px dotted var(--nl-mn-red);border-right:4px dotted var(--nl-mn-red)}
+html.tb-night #mnl-hero .mnl-wrap::after{background:var(--nb-paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%234F2318'><path d='M20 4c3 0 5 2 5 5s-2 4-4 4c2 0 3 1 3 3h-8c0-2 1-3 3-3-2 0-4-1-4-4s2-5 5-5zM20 36c-3 0-5-2-5-5s2-4 4-4c-2 0-3-1-3-3h8c0 2-1 3-3 3 2 0 4 1 4 4s-2 5-5 5zM4 20c0-3 2-5 5-5s4 2 4 4c0-2 1-3 3-3v8c-2 0-3-1-3-3 0 2-1 4-4 4s-5-2-5-5zM36 20c0 3-2 5-5 5s-4-2-4-4c0 2-1 3-3 3v-8c2 0 3 1 3 3 0-2 1-4 4-4s5 2 5 5z'/><rect x='17' y='17' width='6' height='6' transform='rotate(45 20 20)'/></svg>") center/34px no-repeat}
+html.tb-night #mnl-hero .mnl-h{color:var(--nt-mn-red) !important;text-shadow:2px 2px 0 var(--nb-mn-gold2),3px 3px 0 rgba(71,33,24,0.12)}
+html.tb-night #mnl-hero .mnl-sub{color:#e0c9c0 !important}
+html.tb-night #mnl-hero .mnl-btn{background:var(--nb-mn-red) !important;box-shadow:0 10px 24px -10px rgba(39,17,10,0.7) !important}
+html.tb-night #mnl-hero .mnl-btn2{background:#1c1815 !important;color:var(--nt-mn-red) !important;border:1.5px solid var(--nl-mn-gold2) !important}
+html.tb-night #mnl-hero::after{background:var(--nb-mn-gold)}
+html.tb-night #promo-slider{box-shadow:0 18px 40px -18px rgba(46,20,12,0.45) !important;border:1px solid var(--nl-mn-line)}
+html.tb-night #promo-slider .carousel-inner{background:var(--nb-paper) !important}
+html.tb-night .mn-trust{border:1px solid var(--nl-mn-line);box-shadow:0 14px 34px -16px rgba(46,20,12,0.35) !important}
+html.tb-night .mn-trust b{color:var(--nt-mn-red)}
+html.tb-night .mn-trust svg,html.tb-night .mnl-trust i svg,html.tb-night .mnl-card-t svg{color:var(--nt-mn-gold3)}
+html.tb-night .g-rating{border:1px solid var(--nl-mn-line) !important;background:#1c1815 !important}
+html.tb-night .mnl-card{border:1px solid var(--nl-mn-line) !important;box-shadow:0 16px 36px -22px rgba(46,20,12,0.45) !important}
+html.tb-night .mnl-card:hover{box-shadow:0 26px 46px -22px rgba(39,17,10,0.5) !important}
+html.tb-night .mnl-card-t{color:var(--nt-mn-red) !important}
+html.tb-night .mnl-opt{border-color:var(--nl-mn-line) !important;background:var(--nb-paper) !important}
+html.tb-night .mnl-opt:hover{background:#1c1815 !important;border-color:var(--nl-mn-gold2) !important}
+html.tb-night .mnl-pr{color:var(--nt-mn-red) !important}
+html.tb-night .post{border:1px solid var(--nl-mn-line) !important;box-shadow:0 14px 30px -22px rgba(46,20,12,0.45) !important}
+html.tb-night .post:hover{box-shadow:0 24px 40px -22px rgba(39,17,10,0.55) !important}
+html.tb-night .post .post-title a{color:var(--nt-mn-red) !important}
+html.tb-night .post .price-format{color:var(--nt-mn-red) !important}
+html.tb-night .post .cart-button:not(.detail-button){background:var(--nb-mn-red) !important}
+html.tb-night .post .cart-button:not(.detail-button):hover{background:var(--nb-mn-deep) !important}
+html.tb-night .post .detail-button{border:1.5px solid var(--nl-mn-gold2) !important;color:var(--nt-mn-red) !important;background:#1c1815 !important}
+html.tb-night .post .detail-button:hover{background:var(--nb-mn-gold) !important;border-color:var(--nl-mn-gold) !important}
+html.tb-night .discount-badge{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .badge-icon.gratis-ongkir-icon{background:var(--nb-mn-bg2) !important;color:var(--nt-mn-red) !important}
+html.tb-night .badge-icon.gratis-ongkir-icon svg{fill:var(--nt-mn-red) !important}
+html.tb-night .product-card{border:1px solid var(--nl-mn-line) !important}
+html.tb-night .product-card h4{color:var(--nt-mn-red) !important}
+html.tb-night .product-card a{background:var(--nb-mn-red) !important}
+html.tb-night .mnl-kat-c{border:1px solid var(--nl-mn-line) !important}
+html.tb-night .mnl-kat-c:hover{border-color:var(--nl-mn-gold2) !important}
+html.tb-night .mnl-kat-c .im{background:var(--nb-mn-gold) !important}
+html.tb-night .mnl-kat-c b{color:var(--nt-mn-red)}
+html.tb-night .mnl-shelf,html.tb-night .mnl-end-in{background:radial-gradient(120% 140% at 50% 0%,#542a1d 0%,var(--nb-mn-red) 40%,var(--nb-mn-deep) 100%) !important;box-shadow:0 26px 50px -24px rgba(39,17,10,0.7) !important}
+html.tb-night .mnl-shelf::after,html.tb-night .mnl-end-in::after{background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(245,183,14,0.07) 0deg 1.2deg,transparent 1.2deg 6deg)}
+html.tb-night .mnl-shelf::before,html.tb-night .mnl-end-in::before{border:2px dotted rgba(191,149,34,0.55) !important}
+html.tb-night .mnl-shelf h4,html.tb-night .mnl-end-in .mnl-h{color:var(--nt-mn-gold) !important;text-shadow:2px 2px 0 rgba(0,0,0,0.25)}
+html.tb-night .mnl-shelf em{color:var(--nt-mn-gold) !important}
+html.tb-night .mnl-shelf li{border-color:rgba(191,149,34,0.3) !important;background:rgba(28,24,21,0.04) !important}
+html.tb-night .mnl-shelf .q span{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important;border-color:var(--nl-mn-gold) !important}
+html.tb-night .mnl-end-in .mnl-btn{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mnl-end-in .mnl-btn2{border-color:rgba(226,189,89,0.6) !important}
+html.tb-night #mnl-gift .mnl-gift-in{background:var(--nb-paper) !important;border:1px solid var(--nl-mn-line) !important}
+html.tb-night #mnl-gift .mnl-gift-in::before{background:repeating-conic-gradient(from 0deg at 100% 0%,rgba(193,148,56,0.12) 0deg 1.2deg,transparent 1.2deg 6deg)}
+html.tb-night .mnl-gift-steps li{border-color:var(--nl-mn-line) !important;background:#1c1815 !important}
+html.tb-night .mnl-gift-steps i,html.tb-night .mnl-step i{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mnl-b2b-in{border:1px solid var(--nl-mn-line) !important;border-left:5px solid var(--nl-mn-gold) !important}
+html.tb-night .mnl-b2b-ic{background:var(--nb-mn-bg2) !important;color:var(--nt-mn-red) !important}
+html.tb-night .mnl-b2b-t b{color:var(--nt-mn-red)}
+html.tb-night #mnl-story .mnl-story-in{background:var(--nb-paper) !important;border:1px solid var(--nl-mn-line) !important}
+html.tb-night .mnl-story-ph img{box-shadow:0 0 0 2px var(--nb-mn-gold2),0 0 0 8px var(--nb-paper),0 0 0 10px var(--nb-mn-red)}
+html.tb-night .mnl-rv{border:1px solid var(--nl-mn-line) !important;background:#1c1815 !important}
+html.tb-night .mnl-rv blockquote{color:var(--nt-mn-red)}
+html.tb-night .mnl-proof>div{border:1px solid var(--nl-mn-line) !important;background:#1c1815 !important}
+html.tb-night .mnl-step{border:1px solid var(--nl-mn-line) !important;background:#1c1815 !important}
+html.tb-night .mnl-step b{color:var(--nt-mn-red)}
+html.tb-night .visi-card,html.tb-night .mnl-do{border:1px solid var(--nl-mn-line) !important}
+html.tb-night .mnl-do{border-top:5px solid var(--nl-mn-gold) !important}
+html.tb-night .mnl-do-hd>i{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mnl-do-grid>div{border-color:var(--nl-mn-line) !important;background:var(--nb-paper) !important}
+html.tb-night .mnl-do-grid i{color:var(--nt-mn-red) !important}
+html.tb-night .qna-item{border-bottom:1px dashed var(--nl-mn-line) !important}
+html.tb-night .qna-question{color:var(--nt-mn-red) !important}
+html.tb-night .qna-question::after{color:var(--nt-mn-gold3) !important}
+html.tb-night .footer{background:var(--nb-mn-deep) !important}
+html.tb-night .footer::before{background:var(--nb-mn-gold)}
+html.tb-night .footer::after{background:radial-gradient(circle,var(--nb-mn-gold2) 1.5px,transparent 2px) 0 0/10px 4px repeat-x}
+html.tb-night .footer .mn-ft-k{color:var(--nt-mn-gold) !important}
+html.tb-night .mn-ft-logo img{background:var(--nb-paper)}
+html.tb-night .mn-ft-pay span{border-color:var(--nl-mn-gold) !important;color:var(--nt-mn-gold) !important}
+html.tb-night .sosmed-icons a{background:var(--nb-mn-red) !important;color:var(--nt-mn-gold) !important;box-shadow:0 0 0 2px var(--nb-mn-gold2)}
+html.tb-night #cart-icon{background:var(--nb-mn-red) !important}
+html.tb-night #cart-count{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mn-bar button{background:var(--nb-mn-red) !important}
+html.tb-night .mn-buy{border:1px solid var(--nl-mn-line) !important}
+html.tb-night .mn-buy .price-format{color:var(--nt-mn-red) !important}
+html.tb-night .tb-var{border-color:var(--nl-mn-line)}
+html.tb-night .tb-var i{color:var(--nt-mn-red)}
+html.tb-night #previewArea{border:1px solid var(--nl-mn-line) !important;box-shadow:0 18px 36px -22px rgba(39,17,10,0.5)}
+html.tb-night .single-post blockquote{border-left:4px solid var(--nl-mn-gold) !important;background:var(--nb-paper) !important;color:var(--nt-mn-red)}
+html.tb-night .breadcrumb a{color:var(--nt-mn-gold3) !important}
+html.tb-night #mnl-hero{background:var(--nb-mn-bg) !important}
+html.tb-night #mnl-hero .mnl-wrap{border:1px solid var(--nl-mn-line)}
+html.tb-night .tb-slide-ph img{box-shadow:0 0 0 1px var(--nb-mn-line),0 18px 34px -18px rgba(39,17,10,0.5) !important}
+html.tb-night .mnl-shelf::before,html.tb-night .mnl-end-in::before{border:1px solid rgba(226,189,89,0.25) !important}
+html.tb-night .mnl-shelf,html.tb-night .mnl-end-in{background:var(--nb-mn-red) !important}
+html.tb-night .mnl-shelf .q span{border:1px solid rgba(226,189,89,0.5) !important}
+html.tb-night .mnl-end-in .mnl-btn{background:#39311d !important}
+html.tb-night #mnl-gift .mnl-gift-in{background:#1c1815 !important}
+html.tb-night .mnl-gift-steps i,html.tb-night .mnl-step i{background:var(--nb-mn-bg2) !important;color:var(--nt-mn-red) !important}
+html.tb-night .mnl-b2b-in{border-left:3px solid var(--nl-mn-gold2) !important}
+html.tb-night .mnl-do{border-top:1px solid var(--nl-mn-line) !important}
+html.tb-night .mnl-do-hd>i{background:var(--nb-mn-bg2) !important;color:var(--nt-mn-red) !important}
+html.tb-night .mnl-do-grid>div{background:#1c1815 !important}
+html.tb-night .mnl-story-ph img{box-shadow:0 18px 34px -20px rgba(39,17,10,0.5) !important}
+html.tb-night .footer{background:var(--nb-mn-red) !important}
+html.tb-night .mn-ft-pay span{border-color:rgba(226,189,89,0.5) !important}
+html.tb-night .mnl-kat-c .im{background:var(--nb-mn-bg2) !important}
+html.tb-night .post .detail-button{border-color:var(--nl-mn-line) !important}
+html.tb-night .post .detail-button:hover{background:var(--nb-mn-bg2) !important;border-color:var(--nl-mn-gold2) !important}
+html.tb-night .discount-badge{background:var(--nb-mn-red) !important}
+html.tb-night .footer{background:var(--nb-mn-brown) !important;color:var(--nt-mn-cream) !important}
+html.tb-night .footer::before{background:linear-gradient(45deg,var(--nb-mn-brown) 25%,transparent 25%) 0 0/12px 12px,linear-gradient(-45deg,var(--nb-mn-brown) 25%,transparent 25%) 0 0/12px 12px !important}
+html.tb-night .footer .mn-ft{border-bottom:1px solid rgba(191,149,34,0.22) !important}
+html.tb-night .footer .mn-ft-logo{background:var(--nb-mn-cream) !important}
+html.tb-night .footer .mn-ft .mn-ft-k,html.tb-night .footer .mn-ft-k{color:var(--nt-mn-gold) !important}
+html.tb-night .footer .mn-ft-pay span{border-color:rgba(191,149,34,0.45) !important;color:var(--nt-mn-cream) !important}
+html.tb-night .footer .mn-ft-links a,html.tb-night .footer .mn-ft-note a{color:var(--nt-mn-gold) !important}
+html.tb-night .footer .mn-ft-links i{color:rgba(246,201,79,0.5)}
+html.tb-night .sosmed-icons a{background:var(--nb-mn-red) !important}
+html.tb-night .sosmed-icons a:hover{background:var(--nb-mn-deep) !important}
+html.tb-night .tb-more .mnl-btn{background:var(--nb-mn-red) !important;box-shadow:0 10px 24px -12px rgba(39,17,10,0.7)}
+html.tb-night .tb-more .mnl-btn:hover{background:var(--nb-mn-deep) !important}
+html.tb-night .tb-more small{color:#cbbdb5}
+html.tb-night .mnl-btn,html.tb-night #mnl-hero .mnl-btn,html.tb-night .tb-more .mnl-btn,html.tb-night .mnl-end-in .mnl-btn,html.tb-night .mnl-do-ft .mnl-btn,html.tb-night #mnl-gift .mnl-btn,html.tb-night .post .cart-button:not(.detail-button),html.tb-night .mn-btns .cart-button:first-child,html.tb-night .mn-bar button,html.tb-night .product-card a,html.tb-night .tb-slide .bt,html.tb-night .inq .btn{background:var(--nb-btn) !important;color:var(--nt-btn-t) !important;border-color:var(--nl-btn) !important;box-shadow:0 8px 18px -10px rgba(171,126,7,0.9) !important}
+html.tb-night .mnl-btn:hover,html.tb-night #mnl-hero .mnl-btn:hover,html.tb-night .tb-more .mnl-btn:hover,html.tb-night .mnl-end-in .mnl-btn:hover,html.tb-night .mnl-do-ft .mnl-btn:hover,html.tb-night #mnl-gift .mnl-btn:hover,html.tb-night .post .cart-button:not(.detail-button):hover,html.tb-night .mn-btns .cart-button:first-child:hover,html.tb-night .mn-bar button:hover,html.tb-night .product-card a:hover,html.tb-night .inq .btn:hover{background:var(--nb-btn-h) !important}
+html.tb-night .mnl-btn svg,html.tb-night .post .cart-button svg{color:var(--nt-btn-t) !important}
+html.tb-night .cart-button.tk-habis{background:#2c2721 !important;color:#cbbfb4 !important}
+html.tb-night #cart-icon{background:var(--nb-btn) !important;color:var(--nt-btn-t) !important}
+html.tb-night #cart-icon svg{fill:var(--nt-btn-t) !important;color:var(--nt-btn-t) !important}
+html.tb-night #cart-count{background:var(--nb-mn-red) !important}
+html.tb-night .discount-badge{background:var(--nb-btn) !important;color:var(--nt-btn-t) !important}
+html.tb-night .mn-dnav a.on,html.tb-night .mn-dnav a:hover{box-shadow:inset 0 -3px 0 var(--nb-btn) !important}

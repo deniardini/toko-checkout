@@ -1,0 +1,15 @@
+/* Mode malam - penyesuaian manual (melengkapi file night-*.css yang dibuat otomatis) */
+html.tb-night{color-scheme:dark}
+html.tb-night body{background:#1b1714;color:#e9e1d6}
+html.tb-night img{filter:brightness(.94) contrast(1.02)}
+html.tb-night #Header1_headerimg,html.tb-night .tb-logo-light{background:#f4ead8;border-radius:10px;padding:3px 8px;filter:none}
+html.tb-night input,html.tb-night select,html.tb-night textarea{background-color:#241f1b;color:#eee6da;border-color:#3d342d}
+html.tb-night input::placeholder,html.tb-night textarea::placeholder{color:#9b8f83}
+html.tb-night .modal-content,html.tb-night .card,html.tb-night .dropdown-menu,html.tb-night .list-group-item{background-color:#221d19;color:#e9e1d6;border-color:#3a312a}
+html.tb-night .table,html.tb-night table{color:#e9e1d6}
+html.tb-night hr{border-color:#3a312a}
+html.tb-night [style*="background:#fff"]{background:#221d19!important;border-color:#3a312a!important}
+/* tombol mode */
+.tb-nightbtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:transparent;color:inherit;cursor:pointer;flex:0 0 38px;padding:0;margin:0 4px}
+.tb-nightbtn .i-sun,html.tb-night .tb-nightbtn .i-moon{display:none}html.tb-night .tb-nightbtn .i-sun{display:block}
+html.tb-night .tb-nightbtn{border-color:rgba(255,255,255,.2);color:#f1e4c8}
