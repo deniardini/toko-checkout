@@ -27,3 +27,5 @@ details summary{cursor:pointer;font-weight:600;color:#3B1F14;margin-top:14px}
 
 .dsec{background:#fff;border:1px solid #e9dfd0;border-radius:10px;margin:10px 0;padding:4px 14px}.dsec>summary{padding:10px 0;font-size:15px}.dsec .li{position:relative}.li-tb{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 14px}
+
+.dsec.vis>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 16px}
