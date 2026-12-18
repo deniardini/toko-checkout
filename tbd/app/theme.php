@@ -64,6 +64,7 @@ function home_defaults() {
     'lokasi' => array('eyebrow' => 'Kunjungi Kami', 'title' => 'Lokasi Toko'),
     'faq' => array('eyebrow' => 'FAQ', 'title' => 'Tanya Jawab Umum'),
     'end' => array('eyebrow' => 'Paling Betawi, Paling Jakarta', 'title' => 'Siap Bawa Pulang Dodol Betawi?', 'sub' => 'Pilih dodolnya sekarang, kami siapkan dengan rapi. Diantar hari yang sama se-Jabodetabek.', 'cta' => 'Pilih Dodol', 'market_text' => ''),
+    'footer' => array('note' => 'Aneka oleh-oleh khas Jakarta lainnya ada di MPOK NINI →', 'note_link' => 'https://www.oleholehjakarta.com/'),
     'sosmed' => array('eyebrow' => 'Media Sosial', 'title' => 'Ikuti Kami'),
   );
 }
@@ -73,7 +74,7 @@ function home_cfg() {
   if (is_array($s)) foreach ($s as $k => $v) { if (isset($c[$k]) && is_array($c[$k]) && is_array($v) && array_keys($c[$k]) !== range(0, count($c[$k]) - 1)) $c[$k] = array_merge($c[$k], $v); else $c[$k] = $v; }
   return $c;
 }
-function home_sections() { return array('hero' => 'Bagian pembuka', 'banners' => 'Banner geser', 'trust' => 'Pita kepercayaan', 'intro' => 'Judul toko & rating Google', 'pick' => '"Dodol buat siapa?"', 'gift' => 'Kirim sebagai hadiah', 'b2b' => 'Strip pesanan acara', 'best' => 'Best Seller', 'kat' => 'Belanja per kategori', 'grid' => 'Semua produk', 'articles' => 'Artikel', 'story' => 'Cerita & ulasan', 'steps' => 'Cara pesan & delivery', 'markets' => 'Marketplace', 'tentang' => 'Tentang kami', 'lokasi' => 'Lokasi toko', 'faq' => 'Tanya jawab', 'end' => 'Penutup', 'sosmed' => 'Media sosial'); }
+function home_sections() { return array('hero' => 'Bagian pembuka', 'banners' => 'Banner geser', 'trust' => 'Pita kepercayaan', 'intro' => 'Judul toko & rating Google', 'pick' => '"Dodol buat siapa?"', 'gift' => 'Kirim sebagai hadiah', 'b2b' => 'Strip pesanan acara', 'best' => 'Best Seller', 'kat' => 'Belanja per kategori', 'grid' => 'Semua produk', 'articles' => 'Artikel', 'story' => 'Cerita & ulasan', 'steps' => 'Cara pesan & delivery', 'markets' => 'Marketplace', 'tentang' => 'Tentang kami', 'lokasi' => 'Lokasi toko', 'faq' => 'Tanya jawab', 'end' => 'Penutup', 'sosmed' => 'Media sosial & footer'); }
 function home_order() { $H = home_cfg(); $all = array_keys(home_sections()); $o = isset($H['order']) && is_array($H['order']) ? array_values(array_intersect($H['order'], $all)) : array(); foreach ($all as $k) if (!in_array($k, $o, true)) $o[] = $k; return $o; }
 function vis($k) { $H = home_cfg(); return !isset($H['visible'][$k]) || $H['visible'][$k] === '1'; }
 function wa_link($text = '') { $wa = preg_replace('/\D/', '', setting('wa')); return 'https://wa.me/' . $wa . ($text !== '' ? '?text=' . rawurlencode($text) : ''); }
@@ -240,8 +241,9 @@ function foot_html($sosmed = true) {
 <p class="mn-ft-k">Jam Buka</p><p>Setiap hari, <?= h(str_replace(':', '.', setting('hours_open'))) ?> – <?= h(str_replace(':', '.', setting('hours_close'))) ?> WIB</p>
 <?php if ($pays): ?><p class="mn-ft-k">Pembayaran</p><div class="mn-ft-pay"><?php foreach ($pays as $p): ?><span><?= h($p) ?></span><?php endforeach; ?></div><?php endif; ?>
 </div>
-<p class="mn-ft-links"><?php $pl = db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll(); foreach ($pl as $i => $pg): ?><?= $i ? '|' : '' ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?>|<a href="/artikel">Artikel</a><?php endif; ?></p>
-<p>Copyright © <?= h(setting('company') ?: setting('store_name')) ?></p>
+<p class="mn-ft-links"><?php $pl = db()->query("SELECT slug, title FROM tb_pages WHERE kind='page' AND status='published' ORDER BY sort, id")->fetchAll(); foreach ($pl as $i => $pg): ?><?= $i ? '<i>|</i>' : '' ?><a href="/halaman/<?= h($pg['slug']) ?>"><?= h($pg['title']) ?></a><?php endforeach; ?><?php if (articles(1)): ?><i>|</i><a href="/artikel">Artikel</a><?php endif; ?></p>
+<?php $F = home_cfg(); $F = isset($F['footer']) ? $F['footer'] : array(); if (!empty($F['note'])): ?><p class="mn-ft-note"><?php if (!empty($F['note_link'])): ?><a href="<?= h($F['note_link']) ?>" rel="noopener" target="_blank"><?= h($F['note']) ?></a><?php else: ?><?= h($F['note']) ?><?php endif; ?></p><?php endif; ?>
+<p class="mn-ft-copy">Copyright © <?= h(setting('company') ?: setting('store_name')) ?></p>
 </div></footer>
 <?php if ($wa): ?><a aria-label="Chat WhatsApp" href="<?= h(wa_link('Halo ' . setting('store_name') . ', saya mau tanya produk.')) ?>" id="tk-wa-float" rel="noopener" target="_blank"><?= icon('wa') ?></a><?php endif; ?>
 <script>window.TOKO_CONFIG=<?= json_encode(toko_config(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
