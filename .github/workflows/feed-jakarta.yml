@@ -1,7 +1,7 @@
 name: Feed Google Merchant Jakarta
 on:
   schedule:
-    - cron: "17 21 * * *"   # setiap hari 04.17 WIB
+    - cron: "17 16 * * *"   # setiap hari 23.17 WIB, sebelum Merchant Center mengambil feed 00.00
   workflow_dispatch:
 permissions:
   contents: write
