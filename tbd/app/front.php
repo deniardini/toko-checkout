@@ -14,6 +14,7 @@ function tb_handle() {
   if ($path === '/cron/sync') { cron_sync(); return; }
   if (setting('site_mode') === 'standby' && !$admin && setting('standby_url')) {
     $r = db()->prepare('SELECT old_path FROM tb_redirects WHERE new_path=? LIMIT 1'); $r->execute(array($path)); $old = $r->fetchColumn();
+    if (!$old && preg_match('~\.html$|^/p/|^/search|^/feeds/|^/(19|20)\d\d/~', $path)) $old = $_SERVER['REQUEST_URI'];
     header('Cache-Control: no-store'); header('X-Robots-Tag: noindex'); header('Location: ' . rtrim(setting('standby_url'), '/') . ($old ?: ($path === '/' ? '/' : '/')), true, 302); return;
   }
   if (setting('site_mode') !== 'public' && !$admin) { header('X-Robots-Tag: noindex, nofollow'); if ($path === '/robots.txt') { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow: /\n"; return; } coming_soon(); return; }
