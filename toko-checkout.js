@@ -72,6 +72,9 @@
       storeName: pick(t.storeName, (d.title.split('|')[0] || '').trim(), 'Toko'),
       wa: String(pick(t.waNumber, w.waNumber, '')).replace(/[^0-9]/g, ''),
       outlet: outlet,
+      // Toko lain dalam satu grup: [{ name, url, lat, lng }]. Bila titik antar jauh lebih dekat ke toko lain, pembeli diberi saran.
+      siblings: Array.isArray(t.siblingStores) ? t.siblingStores.filter(function (x) { return x && x.url && isFinite(x.lat) && isFinite(x.lng); }) : [],
+      minAddr: num(t.minAddressLength, null, 15),
       flatKm: num(t.flatKm, w.maxDistance, 3),
       flatRate: num(t.flatRate, w.flatRate, 10000),
       perKm: num(t.perKmRate, w.perKMRate, 3000),
@@ -437,7 +440,7 @@
     phone.addEventListener('input', function () { clearErr('tk-phone'); });
     a.appendChild(field('No. HP / WhatsApp', phone));
     if (state.type !== 'takeaway') {
-      var addr = el('textarea', { id: 'tk-addr', class: 'tk-input', rows: '3', autocomplete: 'street-address', placeholder: state.type === 'delivery' ? 'Nama jalan/perumahan, blok & nomor rumah, RT/RW, kelurahan' : 'Alamat lengkap + kecamatan, kota, kode pos' });
+      var addr = el('textarea', { id: 'tk-addr', class: 'tk-input', rows: '3', autocomplete: 'street-address', placeholder: state.type === 'delivery' ? 'cth: Jl. Melati No. 12, RT 03/05, Kel. Jatimulya' : 'Alamat lengkap + kecamatan, kota, kode pos' });
       addr.value = store('tk-addr-' + state.type) || '';
       addr.addEventListener('input', function () { clearErr('tk-addr'); });
       a.appendChild(field(state.type === 'delivery' ? 'Alamat Lengkap' : 'Alamat Pengiriman', addr));
@@ -553,6 +556,7 @@
     box.appendChild(el('div', { class: 'tk-muted', text: 'Atau ketuk langsung di peta, lalu geser titiknya bila perlu.' }));
     box.appendChild(el('div', { class: 'tk-locinfo', id: 'tk-locinfo' }));
     box.appendChild(el('div', { class: 'tk-muted tk-locaddr', id: 'tk-locaddr', style: 'display:none' }));
+    box.appendChild(el('div', { class: 'tk-note-box tk-sibling', id: 'tk-sibling', style: 'display:none;margin:8px 0' }));
     box.appendChild(el('div', { class: 'tk-map', id: 'tk-map' }));
     box.appendChild(el('button', { type: 'button', class: 'tk-btn tk-green tk-block', id: 'tk-next', text: 'Lanjut Isi Nama & Alamat ↓', onclick: function () { var n = $('tk-name'); if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }, 400); } } }));
     var timer = null;
@@ -661,6 +665,16 @@
       osmReverse(lat, lng).then(function (txt) { if (seq === revSeq) { state.locAddr = txt || ''; showLocAddr(); } }).catch(function () { });
     }, 600);
   }
+  function siblingHint() {
+    var box = $('tk-sibling'); if (!box) return;
+    box.style.display = 'none'; box.innerHTML = '';
+    if (!state.loc || !C.siblings.length || !C.outlet) return;
+    var own = distanceKm(C.outlet, state.loc), best = null;
+    C.siblings.forEach(function (s) { var k = distanceKm({ lat: +s.lat, lng: +s.lng }, state.loc); if (!best || k < best.km) best = { s: s, km: k }; });
+    if (!best || !(best.km + 3 < own && best.km < own * 0.6)) return;
+    box.innerHTML = 'Lokasi Abang-Mpok lebih dekat ke <b>' + esc(best.s.name) + '</b> (' + best.km.toFixed(1).replace('.', ',') + ' km, dari toko ini ' + own.toFixed(1).replace('.', ',') + ' km). Ongkir bisa lebih hemat kalau pesan dari sana. <a href="' + esc(best.s.url) + '" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">Buka ' + esc(best.s.name) + ' →</a>';
+    box.style.display = 'block';
+  }
   function setPoint(lat, lng, zoom, silent) {
     state.loc = { lat: lat, lng: lng };
     reverseAddr(lat, lng);
@@ -686,6 +700,7 @@
       if (btn) btn.disabled = false;
       if (nx) { var was = nx.style.display === 'block'; nx.style.display = 'block'; if (!was && !silent) setTimeout(function () { try { nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { } }, 250); }
     }
+    siblingHint();
     clearErr('tk-q');
     updateSummary();
   }
@@ -803,7 +818,7 @@
     if (state.type === 'delivery' && state.ongkir == null && C.outlet) { locInfo('Titik antar di luar jangkauan. Pilih pengiriman lain.', true); return; }
     if (name.trim().length < 2) { showErr('tk-name', 'Isi nama lengkap ya.'); return; }
     if (!/^08[0-9]{8,12}$/.test(phone)) { showErr('tk-phone', 'Isi No. HP / WhatsApp yang aktif (contoh: 0812xxxxxxx).'); return; }
-    if (state.type !== 'takeaway' && addr.trim().length < 8) { showErr('tk-addr', 'Isi alamat lengkap ya.'); return; }
+    if (state.type !== 'takeaway' && addr.trim().length < C.minAddr) { showErr('tk-addr', 'Alamatnya kurang lengkap. Tulis nama jalan/perumahan, nomor rumah, dan RT/RW (cth: Jl. Melati No. 12, RT 03/05).'); return; }
     if (Object.keys(C.payments).length && !state.payment) { showErr('tk-pay', 'Pilih metode pembayaran dulu.'); return; }
     if (state.type === 'delivery' && state.loc && C.googleMapsKey && !state.geoDone) {
       var sb = $('tk-submit'); if (sb) { sb.disabled = true; sb.textContent = 'Menyiapkan pesanan…'; }

@@ -60,6 +60,8 @@ Kalau `TOKO_CONFIG` tidak diisi, skrip memakai pengaturan lama dari tema (`waNum
 | `submitLabel` | tulisan tombol terakhir di checkout (default `'Pesan Sekarang'`) |
 | `titlePrefix` | awalan judul yang disembunyikan di keranjang, mis. `'MPOK NINI'` |
 | `colors` | `{ primary, accent, dark, soft, green }` |
+| `siblingStores` | `[{ name, url, lat, lng }]` toko lain satu grup; pembeli diberi saran bila titik antarnya jauh lebih dekat ke toko itu |
+| `minAddressLength` | minimal karakter alamat (default 15) |
 
 ### Google Form (catat pesanan ke Sheet)
 ```js
