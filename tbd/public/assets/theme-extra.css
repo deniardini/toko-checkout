@@ -116,3 +116,5 @@ body:has(.tb-staging) .header{top:25px!important}
 .tb-slide-ph img.lg{object-fit:contain;max-width:60%;max-height:200px}
 @media(max-width:700px){.tb-slide{grid-template-columns:1.15fr .85fr;min-height:210px;padding-left:20px}.tb-slide-tx{gap:6px;padding:18px 0 22px}.tb-slide .tx{display:none}.tb-slide .bt{padding:8px 14px;font-size:12.5px}.tb-slide .eb{font-size:9.5px;letter-spacing:.16em}.tb-slide-ph img{max-height:220px}}
 #promo-slider.tb-composed .carousel-control-prev,#promo-slider.tb-composed .carousel-control-next{width:8%}
+.tb-slide-tx{padding-bottom:44px!important}
+@media(max-width:700px){.tb-slide-tx{padding-bottom:34px!important}}
