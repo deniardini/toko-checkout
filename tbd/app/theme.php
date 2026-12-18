@@ -399,7 +399,7 @@ function page_product($p) {
   if (setting('halal_badge', '1') === '1') $info[] = array('shieldcheck', 'Halal Indonesia', 'Bersertifikat BPJPH'); $info[] = array('bowl', 'Produksi Sendiri', 'Fresh dari dapur kami'); ?>
 <div class="main section" id="main"><div class="widget Blog" id="Blog1"><div class="container"><?= $cr ?>
 <div class="container single-post-center"><div class="single-post" data-mn="1">
-<h1><?= h($p['name']) ?></h1><?php if ($rate): ?><a class="mnl" href="<?= h($H['intro']['rating_link']) ?>" id="mnl-rate" rel="noopener" target="_blank"><span class="s">★★★★★</span><b><?= h($rate) ?></b> di Google Maps <span class="l">Lihat ulasan ›</span></a><?php endif; ?>
+<h1><?php if (setting('brand_prefix')): ?><span class="mn-eb"><?= h(setting('brand_prefix')) ?></span><span class="mn-sep"> - </span><?php endif; ?><?= h($p['name']) ?></h1><?php if ($rate): ?><a class="mnl" href="<?= h($H['intro']['rating_link']) ?>" id="mnl-rate" rel="noopener" target="_blank"><span class="s">★★★★★</span><b><?= h($rate) ?></b> di Google Maps <span class="l">Lihat ulasan ›</span></a><?php endif; ?>
 <div class="post-body">
 <?php if ($p['tagline']): ?><h4 style="text-align:left;"><?= h($p['tagline']) ?></h4><?php endif; ?>
 <div><div style="align-items:center;display:flex;flex-direction:column;margin:auto;max-width:500px;">
