@@ -166,3 +166,17 @@ body{background:var(--mn-bg)}
 .tb-staging{position:fixed;top:0;left:0;right:0;height:25px;z-index:1002;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:has(.tb-staging) .header{top:25px!important}
 #promo-slider.tb-composed .carousel-control-prev,#promo-slider.tb-composed .carousel-control-next{width:6%}
+
+/* Ornamen & ondel-ondel di bagian pembuka (gambar diatur di Tampilan → Bagian pembuka) */
+#mnl-hero .mnl-wrap.has-orn::after{display:none}
+.tb-orn{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);width:58px;height:auto;background:var(--paper);padding:6px 10px;z-index:2}
+.tb-deco{position:absolute;bottom:0;height:min(230px,62%);width:auto;z-index:2;filter:drop-shadow(0 8px 10px rgba(46,20,12,.18));pointer-events:none}
+.tb-deco.l{left:-150px}.tb-deco.r{right:-150px}
+#mnl-hero{overflow:visible}
+#mnl-hero .mnl-wrap{overflow:visible}
+@media(max-width:1180px){.tb-deco.l{left:-118px}.tb-deco.r{right:-118px}.tb-deco{height:190px}}
+@media(max-width:960px){.tb-deco{height:120px;opacity:.95}.tb-deco.l{left:-6px}.tb-deco.r{right:-6px}#mnl-hero .mnl-cta{position:relative;z-index:3}}
+@media(max-width:700px){.tb-deco{height:84px}.tb-orn{width:44px}#mnl-hero .mnl-wrap{padding-bottom:64px}}
+/* Banner susun mengikuti rasio banner gambar supaya tinggi slide sama */
+.tb-slide{aspect-ratio:1200/599;min-height:0!important}
+@media(max-width:700px){.tb-slide{aspect-ratio:1200/640}}
