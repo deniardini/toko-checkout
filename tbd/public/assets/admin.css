@@ -79,3 +79,4 @@ body.adm-wide .a-form{padding:0;border:0;background:none}
 .sc-note{background:#FFF8EA;border:1px solid #f0e0bd;border-radius:10px;padding:9px 11px;font-size:13px;color:#5b4a3f;margin:2px 0 6px;line-height:1.5}
 .a-top .btn,.a-status,.a-out{white-space:nowrap}
 @media(max-width:600px){.a-status{font-size:9.5px;padding:3px 7px}.a-top .btn.s{padding:6px 9px;font-size:12px}.a-top{gap:8px!important;padding:0 10px!important}.a-top .a-brand img{height:28px}.sc-ar button{width:30px;height:30px}.tb-side{padding:10px}}
+.sc-bd textarea{min-height:92px;resize:vertical}
