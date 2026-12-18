@@ -217,7 +217,7 @@ function sync_note($what) {
   if ($what === 'halaman' && setting('sync_scope', 'all') !== 'all') return '';
   $src = preg_replace('~^https?://(www\.)?~', '', rtrim(setting('sync_src'), '/'));
   if (setting('site_mode') === 'public') return '<div class="sync-note on">Web cadangan sedang <b>AKTIF</b> — sinkron otomatis dari ' . h($src) . ' <b>dijeda</b>. Perubahan ' . $what . ' di sini aman dan tidak akan ditimpa.</div>';
-  return '<div class="sync-note">' . ucfirst($what) . ' di web ini <b>disamakan otomatis dengan ' . h($src) . ' setiap malam</b>. Ubah ' . $what . ' di Blogger, jangan di sini — perubahan di sini akan tertimpa. Saklar stok & urutan tampil juga ikut Blogger.</div>';
+  return '<div class="sync-note">' . ucfirst($what) . ' di web ini <b>disamakan otomatis dengan ' . h($src) . ' setiap malam</b>. Ubah ' . $what . ' di Blogger, jangan di sini — perubahan di sini akan tertimpa. Status stok (Ready/Habis) juga ikut Blogger. Urutan tampil & Best Seller tetap mengikuti dashboard ini.</div>';
 }
 function a_products() {
   $cats = array(); foreach (categories() as $c) $cats[] = array('id' => (int)$c['id'], 'name' => $c['name'], 'slug' => $c['slug']);
