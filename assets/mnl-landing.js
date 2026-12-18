@@ -127,11 +127,11 @@
     '#mnl-rate .s{color:#E0A100;letter-spacing:1px}',
     '#mnl-rate b{color:#3B1D17}',
     '#mnl-rate .l{color:#CC0000;font-weight:600}',
-    '#mnl-vid{margin:18px 0 6px;text-align:left}',
+    '#mnl-vid{margin:18px auto 8px;max-width:560px;text-align:center}',
     '#mnl-vid .mnl-eyebrow{margin-bottom:8px}',
     '.mnl-vid-btn{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:16px;overflow:hidden;background:#1a0b08;cursor:pointer}',
-    '#mnl-vid.sh .mnl-vid-btn,#mnl-vid.sh .mnl-vid-fr{aspect-ratio:9/16;max-width:340px}',
-    '.mnl-vid-btn img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}',
+    '#mnl-vid.sh .mnl-vid-btn,#mnl-vid.sh .mnl-vid-fr{aspect-ratio:9/16;max-width:340px;margin:0 auto}',
+    '.mnl-vid-btn img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;display:block;opacity:.92;margin:0!important;border-radius:0!important}',
     '.mnl-vid-btn .pl{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(204,0,0,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}',
     '.mnl-vid-btn .pl svg{width:28px;height:28px;fill:#fff;margin-left:3px}',
     '.mnl-vid-fr{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}',
@@ -241,6 +241,7 @@
       var title = (document.querySelector('.single-post h1') || {}).textContent || document.title;
       title = title.replace(/\s+/g, ' ').trim();
       var gal = prev.parentElement;
+      if (gal.nextElementSibling && gal.nextElementSibling.tagName === 'BLOCKQUOTE') gal = gal.nextElementSibling;
       var vb = el('<div id="mnl-vid" class="mnl' + (shorts ? ' sh' : '') + '"><div class="mnl-eyebrow">Lihat Produknya</div><button type="button" class="mnl-vid-btn" aria-label="Putar video ' + title.replace(/"/g, '') + '"><img src="https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg" alt="Video ' + title.replace(/"/g, '') + '" loading="lazy" decoding="async"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button></div>');
       gal.parentNode.insertBefore(vb, gal.nextSibling);
       vb.querySelector('button').addEventListener('click', function () {
