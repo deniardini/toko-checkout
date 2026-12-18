@@ -151,7 +151,7 @@ function handle_order() {
     ->execute(array($g('invoice'), $g('jenis'), $g('nama'), $g('wa'), (int)preg_replace('/\D/', '', $g('total')), json_encode($d, JSON_UNESCAPED_UNICODE), client_ip(), now()));
   $id = db()->lastInsertId();
   http_response_code(204); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-  if (cfg('form_url')) {
+  if (cfg('form_url') && strpos($g('invoice'), 'TES-') !== 0) {
     $ch = curl_init(cfg('form_url')); curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => $raw, CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 15));
     curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code >= 200 && $code < 400) db()->prepare('UPDATE cj_orders SET forwarded=1 WHERE id=?')->execute(array($id));
