@@ -129,3 +129,11 @@ body{-webkit-font-smoothing:antialiased;line-height:1.6}
 .sc.open{box-shadow:0 4px 16px -10px rgba(60,45,35,.25)}
 .a-side nav a.on{font-weight:600}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#B9A892!important;box-shadow:0 0 0 3px rgba(185,168,146,.18)}
+
+/* Mode malam */
+html{background:#F5F3EF}
+.a-night{display:inline-flex;align-items:center;gap:6px;border:1px solid #DCD5CB;background:#fff;color:#5E4536;border-radius:999px;padding:5px 12px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;margin-right:8px;white-space:nowrap}.a-night:hover{background:#F6F2EC}
+.a-night span{font-size:14px;line-height:1}.a-night .mn-sun,.a-night .mn-day,html.night .a-night .mn-moon,html.night .a-night b:not(.mn-day){display:none}html.night .a-night .mn-sun,html.night .a-night .mn-day{display:inline}
+html.night{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88)}
+html.night img,html.night iframe,html.night video,html.night .pr-img,html.night [style*="background-image"]{filter:invert(1) hue-rotate(180deg)}
+@media(max-width:600px){.a-night b{display:none!important}.a-night{padding:5px 9px;margin-right:4px}}
