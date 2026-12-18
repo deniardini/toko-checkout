@@ -73,6 +73,9 @@
       wa: String(pick(t.waNumber, w.waNumber, '')).replace(/[^0-9]/g, ''),
       outlet: outlet,
       // Toko lain dalam satu grup: [{ name, url, lat, lng }]. Bila titik antar jauh lebih dekat ke toko lain, pembeli diberi saran.
+      // Titik kirim tambahan (stok sama, mis. gudang/pusat): [{ name, lat, lng }]. Ongkir dihitung dari titik terdekat.
+      outletName: t.outletName || 'Toko',
+      origins: Array.isArray(t.extraOutlets) ? t.extraOutlets.filter(function (x) { return x && isFinite(x.lat) && isFinite(x.lng); }) : [],
       siblings: Array.isArray(t.siblingStores) ? t.siblingStores.filter(function (x) { return x && x.url && isFinite(x.lat) && isFinite(x.lng); }) : [],
       minAddr: num(t.minAddressLength, null, 15),
       flatKm: num(t.flatKm, w.maxDistance, 3),
@@ -596,7 +599,8 @@
       var center = C.outlet ? [C.outlet.lat, C.outlet.lng] : [-6.2, 106.85];
       map = L.map('tk-map', { scrollWheelZoom: false }).setView(center, 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-      if (C.outlet) L.circleMarker(center, { radius: 7, color: '#59231E', fillColor: '#FAA819', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip('Toko');
+      if (C.outlet) L.circleMarker(center, { radius: 7, color: '#59231E', fillColor: '#FAA819', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip(C.outletName);
+      C.origins.forEach(function (o) { L.circleMarker([+o.lat, +o.lng], { radius: 7, color: '#59231E', fillColor: '#FAA819', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip(o.name || 'Toko'); });
       map.on('click', function (e) { setPoint(e.latlng.lat, e.latlng.lng); });
       if (state.loc) setPoint(state.loc.lat, state.loc.lng, 16, true);
       else {
@@ -674,6 +678,11 @@
       osmReverse(lat, lng).then(function (txt) { if (seq === revSeq) { state.locAddr = txt || ''; showLocAddr(); } }).catch(function () { });
     }, 600);
   }
+  function nearestOrigin(loc) {
+    var best = { name: C.outletName, km: distanceKm(C.outlet, loc) };
+    C.origins.forEach(function (o) { var k = distanceKm({ lat: +o.lat, lng: +o.lng }, loc); if (k < best.km) best = { name: o.name || 'Toko', km: k }; });
+    return best;
+  }
   function siblingHint() {
     var box = $('tk-sibling'); if (!box) return;
     box.style.display = 'none'; box.innerHTML = '';
@@ -696,8 +705,9 @@
     }
     var nx = $('tk-next');
     if (!C.outlet) { state.km = null; state.ongkir = null; locInfo('Lokasi toko belum diatur, ongkir akan diinfokan via WA.', false); if (nx) nx.style.display = 'block'; updateSummary(); return; }
-    var km = distanceKm(C.outlet, state.loc), cost = ongkirFor(km);
-    state.km = km;
+    var org = nearestOrigin(state.loc), km = org.km, cost = ongkirFor(km);
+    state.km = km; state.origin = org.name;
+    var dari = C.origins.length ? ' dari ' + org.name : ' dari toko';
     var btn = $('tk-submit');
     if (cost < 0) {
       state.ongkir = null;
@@ -705,7 +715,7 @@
       if (btn) btn.disabled = true; if (nx) nx.style.display = 'none';
     } else {
       state.ongkir = cost;
-      locInfo('✔ Titik antar terpasang · ' + km.toFixed(1).replace('.', ',') + ' km dari toko · estimasi ongkir ' + rp(cost), false);
+      locInfo('✔ Titik antar terpasang · dikirim' + dari + ' (' + km.toFixed(1).replace('.', ',') + ' km) · estimasi ongkir ' + rp(cost), false);
       if (btn) btn.disabled = false;
       if (nx) { var was = nx.style.display === 'block'; nx.style.display = 'block'; if (!was && !silent) setTimeout(function () { try { nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { } }, 250); }
     }
@@ -863,6 +873,7 @@
     if (state.type === 'delivery') {
       L.push((C.ongkirEstimate !== false ? 'Estimasi Ongkir (' : 'Ongkir (') + String(state.km != null ? state.km.toFixed(1) : '?').replace('.', ',') + ' km): ' + (tt.ong != null ? rp(tt.ong) : 'dikonfirmasi CS'));
       if (tt.ongDisc) L.push('Potongan Ongkir: -' + rp(tt.ongDisc));
+      if (C.origins.length && state.origin) L.push('Dikirim dari: *' + state.origin + '*');
     }
     if (state.type === 'ekspedisi') L.push('Ongkir: dikonfirmasi CS');
     if (state.type === 'delivery' && C.ongkirEstimate !== false) {
