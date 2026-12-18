@@ -163,3 +163,4 @@ html.night img,html.night iframe,html.night video,html.night .pr-img,html.night 
 .od-diproses .od-pill{background:#E6EFF8;color:#2f5f8f}.od-selesai .od-pill{background:#E3F2E5;color:#2e6b34}.od-batal .od-pill{background:#eee;color:#777}
 .od-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.od-acts{display:flex;gap:6px}.od-wa{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
 @media(max-width:760px){.od{grid-template-columns:1fr auto}.od-r{grid-column:1/-1;justify-content:flex-start}}
+.od-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px;background:#FAF8F4;border-radius:8px;overflow:hidden}.od-tbl th{text-align:left;font-weight:600;color:#8C847D;padding:6px 10px;width:130px;vertical-align:top;white-space:nowrap}.od-tbl td{padding:6px 10px;color:#3D3632;word-break:break-word}.od-tbl tr+tr th,.od-tbl tr+tr td{border-top:1px solid #EFEAE2}

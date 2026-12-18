@@ -135,7 +135,7 @@ function a_order_table($rows) {
     $stuck = $st === 'baru' && strtotime($r['created']) < time() - 86400;
     echo '<div class="od od-' . $st . '" data-id="' . (int)$r['id'] . '"><div class="od-l"><b class="od-name">' . h($r['nama'] ?: '(tanpa nama)') . '</b><small>' . h(date('d/m/Y H:i', strtotime($r['created']))) . ' · ' . h($r['invoice']) . ' · ' . h($r['kind'] === 'inquiry' ? 'Pesanan khusus' : ($r['jenis'] ?: 'Pesanan')) . '</small>'
       . ($stuck ? '<span class="od-stuck">Lebih dari 1 hari belum ditindaklanjuti</span>' : '')
-      . '<details class="od-det"><summary>Lihat rincian</summary><div class="pre">' . h($det) . '</div></details></div>'
+      . '<details class="od-det"><summary>Lihat rincian</summary>' . ord_detail_html($r, $d, $det) . '</details></div>'
       . '<div class="od-m"><b>' . ($r['total'] ? rp($r['total']) : '—') . '</b><span class="od-pill">' . $L[$st] . '</span></div>'
       . '<div class="od-r">' . ($wa ? '<a class="btn s od-wa" href="https://wa.me/' . h($wa) . '?text=' . rawurlencode($msg) . '" target="_blank" rel="noopener">Chat WA</a>' : '')
       . '<span class="od-acts">';
@@ -143,6 +143,23 @@ function a_order_table($rows) {
     echo '</span></div></div>'; }
   if (!$rows) echo '<p class="muted">Belum ada pesanan.</p>';
   echo '</div>';
+}
+function ord_detail_html($r, $d, $det) {
+  $lab = array('jenis' => 'Pengiriman', 'tanggal' => 'Tanggal kirim', 'jam' => 'Jam kirim', 'alamat' => 'Alamat', 'lokasi' => 'Titik lokasi', 'pembayaran' => 'Pembayaran', 'detail' => 'Rincian pesanan', 'subtotal' => 'Subtotal', 'diskon' => 'Diskon', 'ongkir' => 'Ongkir', 'total' => 'Total', 'referral' => 'Kode referral',
+    'produk' => 'Produk', 'ukuran' => 'Ukuran', 'jumlah' => 'Jumlah', 'acara' => 'Acara', 'catatan' => 'Catatan');
+  $skip = array('invoice' => 1, 'nama' => 1, 'wa' => 1, 'csrf' => 1);
+  $o = '<table class="od-tbl"><tr><th>Nama</th><td>' . h($r['nama']) . '</td></tr><tr><th>WhatsApp</th><td>' . h($r['wa']) . '</td></tr>';
+  $rows = array(); foreach ($lab as $k => $v) if (isset($d[$k]) && trim($d[$k]) !== '') $rows[$k] = $v;
+  foreach ($d as $k => $v) if (!isset($lab[$k]) && !isset($skip[$k]) && trim((string)$v) !== '') $rows[$k] = ucfirst(str_replace(array('_', '-'), ' ', $k));
+  foreach ($rows as $k => $v) {
+    $val = (string)$d[$k];
+    if ($k === 'lokasi') { $u = preg_match('~^https?://~', $val) ? $val : (preg_match('~^-?\d+\.\d+\s*,\s*-?\d+\.\d+$~', trim($val)) ? 'https://www.google.com/maps?q=' . rawurlencode(trim($val)) : ''); $cell = $u ? '<a href="' . h($u) . '" target="_blank" rel="noopener">Buka di Google Maps ↗</a>' : h($val); }
+    elseif (in_array($k, array('subtotal', 'diskon', 'ongkir', 'total'), true) && preg_match('/^\d+$/', $val)) $cell = rp((int)$val);
+    else $cell = nl2br(h($val));
+    $o .= '<tr><th>' . h($v) . '</th><td>' . $cell . '</td></tr>';
+  }
+  if (!$rows && $det) $o .= '<tr><th>Rincian</th><td>' . nl2br(h($det)) . '</td></tr>';
+  return $o . '</table>';
 }
 function a_orders() {
   ord_migrate();
