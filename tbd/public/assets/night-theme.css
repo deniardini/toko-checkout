@@ -228,7 +228,7 @@ html.tb-night .mnl-trust b{color:var(--nt-mn-deep)}
 html.tb-night .mnl-trust small{color:#cbbab5}
 html.tb-night .mnl-shelf{background:radial-gradient(120% 140% at 0% 0%, var(--nb-mn-red) 0%, var(--nb-mn-brown) 55%, var(--nb-mn-deep) 100%);box-shadow:rgba(46,20,12,0.22) 0px 14px 34px}
 html.tb-night .mnl-shelf::before{border:1px solid rgba(197,165,102,0.35)}
-html.tb-night .mnl-shelf .q span{background:linear-gradient(#3b311e, #ddbc7b);box-shadow:rgba(0,0,0,0.18) 0px 2px 8px}
+html.tb-night .mnl-shelf .q span{color:var(--nt-mn-deep);background:linear-gradient(#3b311e, #ddbc7b);box-shadow:rgba(0,0,0,0.18) 0px 2px 8px}
 html.tb-night .mnl-shelf .q svg{stroke:var(--nt-mn-deep)}
 html.tb-night .mnl-shelf li{background:rgba(28,24,21,0.06);border:1px solid rgba(197,165,102,0.28)}
 html.tb-night .mnl-story-ph::before{background:radial-gradient(circle, #372e1c 0%, rgba(55,46,28,0) 70%)}

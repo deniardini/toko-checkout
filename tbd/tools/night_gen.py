@@ -187,8 +187,10 @@ def do_rules(rules, out):
             res = []
             onbrand = False
             for d in decls:
-                if d.type == 'declaration' and role_of(d.name) == 'bg':
+                if d.type == 'declaration' and d.name.lower() in ('background', 'background-color'):
                     v = tinycss2.serialize(d.value)
+                    if 'gradient' in v.lower() or 'url(' in v.lower():
+                        continue
                     if BRAND_VAR.search(v):
                         onbrand = True
                     for m in COLOR_RE.finditer(v):

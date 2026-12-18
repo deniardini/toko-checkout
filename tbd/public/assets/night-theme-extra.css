@@ -25,7 +25,7 @@ html.tb-night .tb-slide{color:var(--nt-mn-red) !important;background:var(--nb-pa
 html.tb-night .tb-slide::before{background:repeating-conic-gradient(from 0deg at 72% 50%,rgba(193,148,56,0.18) 0deg 1.2deg,transparent 1.2deg 6deg)}
 html.tb-night .tb-slide::after{background:var(--nb-mn-gold)}
 html.tb-night .tb-slide .eb{color:var(--nt-mn-gold3)}
-html.tb-night .tb-slide b{text-shadow:2px 2px 0 var(--nb-mn-gold2)}
+html.tb-night .tb-slide b{color:var(--nt-mn-red);text-shadow:2px 2px 0 var(--nb-mn-gold2)}
 html.tb-night .tb-slide .tx{color:#e0c9c0}
 html.tb-night .tb-slide .bt{background:var(--nb-mn-red);box-shadow:0 10px 22px -10px rgba(39,17,10,0.7)}
 html.tb-night .tb-slide-ph img{border:6px solid #312b25;box-shadow:0 0 0 2px var(--nb-mn-gold2),0 0 0 9px var(--nb-paper),0 0 0 11px var(--nb-mn-red),0 22px 40px -16px rgba(39,17,10,0.6)}
