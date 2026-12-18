@@ -88,6 +88,9 @@
       googleForm: t.googleForm || null,
       googleMapsKey: t.googleMapsKey || '',
       submitLabel: t.submitLabel || 'Pesan Sekarang',
+      ongkirEstimate: t.ongkirEstimate !== false,
+      payAfterConfirm: t.payAfterConfirm !== false,
+      ongkirNote: t.ongkirNote || 'Ongkir final mengikuti tarif aktual kurir/ojek online saat pengiriman, dikonfirmasi CS sebelum pembayaran.',
       testMode: !!t.testMode || testFlag(),
       floatingWA: t.floatingWA !== undefined ? t.floatingWA : (w.floatingWAConfig || null),
       related: t.relatedCount === 0 ? 0 : (t.relatedCount || 8),
@@ -434,10 +437,15 @@
     phone.addEventListener('input', function () { clearErr('tk-phone'); });
     a.appendChild(field('No. HP / WhatsApp', phone));
     if (state.type !== 'takeaway') {
-      var addr = el('textarea', { id: 'tk-addr', class: 'tk-input', rows: '3', autocomplete: 'street-address', placeholder: state.type === 'delivery' ? 'Nama jalan, nomor rumah, RT/RW, patokan' : 'Alamat lengkap + kecamatan, kota, kode pos' });
+      var addr = el('textarea', { id: 'tk-addr', class: 'tk-input', rows: '3', autocomplete: 'street-address', placeholder: state.type === 'delivery' ? 'Nama jalan/perumahan, blok & nomor rumah, RT/RW, kelurahan' : 'Alamat lengkap + kecamatan, kota, kode pos' });
       addr.value = store('tk-addr-' + state.type) || '';
       addr.addEventListener('input', function () { clearErr('tk-addr'); });
       a.appendChild(field(state.type === 'delivery' ? 'Alamat Lengkap' : 'Alamat Pengiriman', addr));
+      if (state.type === 'delivery') {
+        var pat = el('input', { type: 'text', id: 'tk-patokan', class: 'tk-input', autocomplete: 'off', placeholder: 'cth: depan masjid, rumah pagar hijau, sebelah warung (opsional)' });
+        pat.value = store('tk-patokan') || '';
+        a.appendChild(field('Patokan (opsional)', pat));
+      }
     }
     if (C.schedule.enabled && state.type !== 'ekspedisi') a.appendChild(scheduleBlock());
 
@@ -478,15 +486,19 @@
       var b = el('button', { type: 'button', class: 'tk-pay' + (state.payment === k ? ' on' : ''), text: p.title || k, onclick: function () {
         state.payment = k; clearErr('tk-pay');
         qsa('.tk-pay', row).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
-        info.innerHTML = payInstruction(p.instruction || '');
+        info.innerHTML = payNote() + payInstruction(p.instruction || '');
       } });
       row.appendChild(b);
     });
     wrap.appendChild(row);
     wrap.appendChild(info);
     wrap.appendChild(el('div', { class: 'tk-err', id: 'tk-pay-err' }));
-    if (state.payment && C.payments[state.payment]) info.innerHTML = payInstruction(C.payments[state.payment].instruction || '');
+    if (state.payment && C.payments[state.payment]) info.innerHTML = payNote() + payInstruction(C.payments[state.payment].instruction || '');
     return wrap;
+  }
+  // Alur bayar: pesan dulu, CS konfirmasi stok & total final, baru bayar.
+  function payNote() {
+    return C.payAfterConfirm ? '<div class="tk-note-box" style="margin:0 0 8px">Mohon bayar setelah CS kami mengonfirmasi stok dan total final lewat WhatsApp.</div>' : '';
   }
   function payInstruction(txt) {
     txt = String(txt).replace(/%0A/gi, '\n');
@@ -516,10 +528,12 @@
       if (kurang > 0) h += '<div class="tk-hint">Belanja ' + rp(kurang) + ' lagi untuk diskon ' + rp(C.totalDiscount.discount) + '</div>';
     }
     if (state.type === 'delivery') {
-      h += '<div><span>Ongkos Kirim' + (state.km != null ? ' (' + String(state.km.toFixed(1)).replace('.', ',') + ' km)' : '') + '</span><span>' + (t.ong == null ? '<em>pasang titik antar</em>' : rp(t.ong)) + '</span></div>';
+      h += '<div><span>Estimasi Ongkir' + (state.km != null ? ' (' + String(state.km.toFixed(1)).replace('.', ',') + ' km)' : '') + '</span><span>' + (t.ong == null ? '<em>pasang titik antar</em>' : rp(t.ong)) + '</span></div>';
       if (t.ongDisc) h += '<div class="tk-good"><span>Potongan Ongkir</span><span>-' + rp(t.ongDisc) + '</span></div>';
     } else if (state.type === 'ekspedisi') h += '<div><span>Ongkos Kirim</span><span><em>diinfokan via WA</em></span></div>';
-    h += '<div class="tk-grand"><span>Total Bayar</span><span>' + rp(t.total) + '</span></div>';
+    var est = state.type === 'delivery' && C.ongkirEstimate !== false;
+    h += '<div class="tk-grand"><span>' + (est ? 'Estimasi Total' : 'Total Bayar') + '</span><span>' + rp(t.total) + '</span></div>';
+    if (est) h += '<div class="tk-muted" style="display:block;font-size:12px;line-height:1.45;margin-top:6px">' + esc(C.ongkirNote) + '</div>';
     s.innerHTML = h;
   }
 
@@ -538,6 +552,7 @@
     box.appendChild(el('button', { type: 'button', class: 'tk-btn tk-dark tk-block tk-sm', onclick: myLocation }, ico('pin', 16) + '<span>Pakai Lokasi HP Saya</span>'));
     box.appendChild(el('div', { class: 'tk-muted', text: 'Atau ketuk langsung di peta, lalu geser titiknya bila perlu.' }));
     box.appendChild(el('div', { class: 'tk-locinfo', id: 'tk-locinfo' }));
+    box.appendChild(el('div', { class: 'tk-muted tk-locaddr', id: 'tk-locaddr', style: 'display:none' }));
     box.appendChild(el('div', { class: 'tk-map', id: 'tk-map' }));
     box.appendChild(el('button', { type: 'button', class: 'tk-btn tk-green tk-block', id: 'tk-next', text: 'Lanjut Isi Nama & Alamat ↓', onclick: function () { var n = $('tk-name'); if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }, 400); } } }));
     var timer = null;
@@ -590,8 +605,46 @@
     if (km <= C.flatKm) return C.flatRate;
     return C.flatRate + Math.ceil(km - C.flatKm) * C.perKm;
   }
+  var revTimer = null, revSeq = 0;
+  function showLocAddr() {
+    var e = $('tk-locaddr');
+    if (e) { e.textContent = state.locAddr ? 'Terbaca di peta: ' + state.locAddr : ''; e.style.display = state.locAddr ? 'block' : 'none'; }
+  }
+  function uniqJoin(parts) {
+    var seen = {}, out = [];
+    parts.forEach(function (p) { p = (p || '').trim(); if (p && !seen[p.toLowerCase()]) { seen[p.toLowerCase()] = 1; out.push(p); } });
+    return out.join(', ');
+  }
+  function osmReverse(lat, lng) {
+    return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=id&lat=' + lat + '&lon=' + lng).then(function (r) { return r.json(); }).then(function (j) {
+      var a = (j && j.address) || {};
+      var jalan = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].filter(Boolean).join(' ');
+      return uniqJoin([a.amenity || a.building || a.shop || '', jalan, a.neighbourhood || a.hamlet || a.quarter || '', a.village || '', a.suburb || '', a.city_district || a.district || '', a.city || a.town || a.municipality || a.county || '']);
+    });
+  }
+  function googleReverse(lat, lng) {
+    return googleReady().then(function () { return w.google.maps.importLibrary('geocoding'); }).then(function (lib) {
+      return new lib.Geocoder().geocode({ location: { lat: lat, lng: lng }, language: 'id', region: 'id' });
+    }).then(function (r) {
+      var res = (r && r.results) || [];
+      var best = res.find(function (x) { return (x.types || []).some(function (t) { return t === 'street_address' || t === 'premise' || t === 'route'; }); }) || res[0];
+      if (!best) return '';
+      return best.formatted_address.replace(/,?\s*(Jawa Barat|Daerah Khusus (Ibukota )?Jakarta|DKI Jakarta|Indonesia)\b/gi, '').replace(/,?\s*\d{5}\b/, '').replace(/,\s*,/g, ',').replace(/[,\s]+$/, '');
+    });
+  }
+  // Baca alamat dari titik peta supaya CS/kurir punya nama jalan & kelurahan, bukan cuma koordinat.
+  // Saat geser titik: OpenStreetMap (gratis). Google Geocoding (lebih detail) hanya 1x saat pesanan dikirim, supaya hemat kuota.
+  function reverseAddr(lat, lng) {
+    state.locAddr = ''; state.geoDone = false; showLocAddr();
+    clearTimeout(revTimer);
+    var seq = ++revSeq;
+    revTimer = setTimeout(function () {
+      osmReverse(lat, lng).then(function (txt) { if (seq === revSeq) { state.locAddr = txt || ''; showLocAddr(); } }).catch(function () { });
+    }, 600);
+  }
   function setPoint(lat, lng, zoom, silent) {
     state.loc = { lat: lat, lng: lng };
+    reverseAddr(lat, lng);
     if (map) {
       if (!marker) {
         marker = L.marker([lat, lng], { draggable: true }).addTo(map);
@@ -610,7 +663,7 @@
       if (btn) btn.disabled = true; if (nx) nx.style.display = 'none';
     } else {
       state.ongkir = cost;
-      locInfo('✔ Titik antar terpasang · ' + km.toFixed(1).replace('.', ',') + ' km dari toko · ongkir ' + rp(cost), false);
+      locInfo('✔ Titik antar terpasang · ' + km.toFixed(1).replace('.', ',') + ' km dari toko · estimasi ongkir ' + rp(cost), false);
       if (btn) btn.disabled = false;
       if (nx) { var was = nx.style.display === 'block'; nx.style.display = 'block'; if (!was && !silent) setTimeout(function () { try { nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { } }, 250); }
     }
@@ -715,7 +768,8 @@
 
   /* ------------------------------------------------------------ submit */
   function normPhone(s) { s = (s || '').replace(/[^0-9+]/g, ''); if (s.indexOf('+62') === 0) s = '0' + s.slice(3); else if (s.indexOf('62') === 0) s = '0' + s.slice(2); return s; }
-  function invoiceNo() { var n = new Date(); return 'INV-' + String(n.getFullYear()).slice(2) + pad(n.getMonth() + 1) + pad(n.getDate()) + '-' + pad(n.getHours()) + pad(n.getMinutes()) + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(); }
+  // Format Indonesia: INV-DDMMYY-JJMM-XXX (tanggal-bulan-tahun, jam-menit)
+  function invoiceNo() { var n = new Date(); return 'INV-' + pad(n.getDate()) + pad(n.getMonth() + 1) + String(n.getFullYear()).slice(2) + '-' + pad(n.getHours()) + pad(n.getMinutes()) + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(); }
   function fmtDate(v) {
     if (!v) return '';
     var p = v.split('-'); var dt = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -732,8 +786,21 @@
     if (!/^08[0-9]{8,12}$/.test(phone)) { showErr('tk-phone', 'Isi No. HP / WhatsApp yang aktif (contoh: 0812xxxxxxx).'); return; }
     if (state.type !== 'takeaway' && addr.trim().length < 8) { showErr('tk-addr', 'Isi alamat lengkap ya.'); return; }
     if (Object.keys(C.payments).length && !state.payment) { showErr('tk-pay', 'Pilih metode pembayaran dulu.'); return; }
+    if (state.type === 'delivery' && state.loc && C.googleMapsKey && !state.geoDone) {
+      var sb = $('tk-submit'); if (sb) { sb.disabled = true; sb.textContent = 'Menyiapkan pesanan…'; }
+      var ll = state.loc;
+      Promise.race([googleReverse(ll.lat, ll.lng).catch(function () { return ''; }), new Promise(function (r) { setTimeout(function () { r(''); }, 3000); })]).then(function (g) {
+        if (g && state.loc === ll) state.locAddr = g;
+        state.geoDone = true;
+        if (sb) { sb.disabled = false; sb.textContent = C.submitLabel; }
+        submit();
+      });
+      return;
+    }
     var date = ($('tk-date') || {}).value || '', time = ($('tk-time') || {}).value || '';
+    var patokan = state.type === 'delivery' ? (($('tk-patokan') || {}).value || '').trim() : '';
     store('tk-name', name.trim()); store('tk-phone', phone); if (addr) store('tk-addr-' + state.type, addr);
+    if (state.type === 'delivery') store('tk-patokan', patokan || null);
 
     var tt = totals(), inv = invoiceNo(), pay = state.payment ? (C.payments[state.payment].title || state.payment) : '-';
     var L = [];
@@ -750,24 +817,36 @@
     L.push('Total Belanja: ' + rp(tt.sub));
     if (tt.disc) L.push('Diskon: -' + rp(tt.disc));
     if (state.type === 'delivery') {
-      L.push('Ongkir (' + String(state.km != null ? state.km.toFixed(1) : '?').replace('.', ',') + ' km): ' + (tt.ong != null ? rp(tt.ong) : 'dikonfirmasi CS'));
+      L.push((C.ongkirEstimate !== false ? 'Estimasi Ongkir (' : 'Ongkir (') + String(state.km != null ? state.km.toFixed(1) : '?').replace('.', ',') + ' km): ' + (tt.ong != null ? rp(tt.ong) : 'dikonfirmasi CS'));
       if (tt.ongDisc) L.push('Potongan Ongkir: -' + rp(tt.ongDisc));
     }
     if (state.type === 'ekspedisi') L.push('Ongkir: dikonfirmasi CS');
-    L.push('*Total Bayar: ' + rp(tt.total) + '*');
+    if (state.type === 'delivery' && C.ongkirEstimate !== false) {
+      L.push('*Estimasi Total: ' + rp(tt.total) + '*');
+      L.push('_' + C.ongkirNote + '_');
+    } else L.push('*Total Bayar: ' + rp(tt.total) + '*');
     L.push('Pembayaran: ' + pay);
+    if (C.payAfterConfirm) L.push('Status: *BELUM DIBAYAR* (menunggu konfirmasi CS)');
     L.push('');
     L.push('Nama: ' + name.trim());
     L.push('No. WA: ' + phone);
     if (addr) L.push('Alamat: ' + addr.trim());
-    var mapLink = state.type === 'delivery' && state.loc ? 'https://www.google.com/maps?q=' + state.loc.lat.toFixed(6) + ',' + state.loc.lng.toFixed(6) : '';
-    if (mapLink) L.push('Titik antar: ' + mapLink);
+    if (patokan) L.push('Patokan: ' + patokan);
     if (date) L.push((state.type === 'takeaway' ? 'Diambil: ' : 'Dikirim: ') + fmtDate(date) + (time ? ' pukul ' + time : ''));
     if (state.ref) L.push('Referral: ' + state.ref);
+    var coord = state.type === 'delivery' && state.loc ? state.loc.lat.toFixed(6) + ',' + state.loc.lng.toFixed(6) : '';
+    var mapLink = coord ? 'https://www.google.com/maps?q=' + coord : '';
+    if (coord) {
+      L.push('');
+      L.push('*Titik Antar*');
+      if (state.locAddr) L.push('Perkiraan alamat titik: ' + state.locAddr);
+      L.push('Koordinat: ' + coord);
+      L.push('Maps: ' + mapLink);
+    }
     var msg = L.join('\n');
 
     var detail = cart.map(function (it) { return cleanTitle(it.title) + (it.options ? ' (' + it.options + ')' : '') + ' x' + it.qty + ' = ' + rp(it.qty * it.unit) + (it.note ? ' [' + it.note + ']' : ''); }).join('\n');
-    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label, nama: name.trim(), wa: phone, alamat: addr.trim(), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
+    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label, nama: name.trim(), wa: phone, alamat: addr.trim() + (patokan ? ' (Patokan: ' + patokan + ')' : '') + (state.locAddr ? ' [Peta: ' + state.locAddr + ']' : ''), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
 
     var sold = cart.slice();
     cart = []; saveCart();
@@ -775,7 +854,7 @@
     var a = area();
     if (a) {
       a.innerHTML = '';
-      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">' + ico('check', 44) + '</div><p><b>Pesanan siap dikirim!</b><br>WhatsApp akan terbuka. Tekan <b>Kirim</b> di WhatsApp supaya pesanan masuk ke CS kami.</p>'));
+      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">' + ico('check', 44) + '</div><p><b>Pesanan siap dikirim!</b><br>WhatsApp akan terbuka. Tekan <b>Kirim</b> di WhatsApp supaya pesanan masuk ke CS kami.</p>' + (C.payAfterConfirm ? '<ol class="tk-steps" style="text-align:left;margin:10px auto 0;max-width:340px;padding-left:20px;font-size:13px;line-height:1.6"><li>Kirim pesanan lewat WhatsApp</li><li>CS cek stok &amp; konfirmasi total final</li><li>Bayar sesuai total dari CS, kirim bukti bayar</li><li>Pesanan diproses &amp; dikirim</li></ol>' : '')));
       a.appendChild(el('a', { class: 'tk-btn tk-green tk-block', href: url, target: '_blank', rel: 'noopener', text: 'Buka WhatsApp' }));
       a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: 'Tutup', onclick: hideCart }));
     }

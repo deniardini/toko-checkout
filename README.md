@@ -37,10 +37,17 @@ window.TOKO_CONFIG = {
 };
 //]]>
 </script>
-<script src="https://cdn.jsdelivr.net/gh/deniardini/toko-checkout@v1.0.3/toko-checkout.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/deniardini/toko-checkout@v1.0.8/toko-checkout.min.js"></script>
 ```
 
 Kalau `TOKO_CONFIG` tidak diisi, skrip memakai pengaturan lama dari tema (`waNumber`, `outletLocation`, `flatRate`, `perKMRate`, `maxDeliveryDistance`, `paymentMethods`, dst.), jadi tema lama bisa langsung jalan.
+
+
+### Catatan v1.0.8
+- No. order format Indonesia: `INV-DDMMYY-JJMM-XXX`.
+- Antar Express: kolom **Patokan (opsional)**, alamat terbaca dari titik peta (OpenStreetMap saat geser titik; Google Geocoding 1x saat pesanan dikirim bila `googleMapsKey` aktif & Geocoding API diizinkan), koordinat ditulis terpisah.
+- Ongkir ditampilkan sebagai **estimasi** (`ongkirEstimate: false` untuk mematikan, `ongkirNote` untuk ganti teks).
+- Alur bayar setelah konfirmasi CS + status `BELUM DIBAYAR` di pesan WA (`payAfterConfirm: false` untuk mematikan).
 
 ### Pengaturan lain (opsional)
 | Kunci | Isi |
