@@ -1,0 +1,25 @@
+name: Feed Google Merchant Bekasi
+on:
+  schedule:
+    - cron: "27 16 * * *"   # setiap hari 23.27 WIB, sebelum Merchant Center mengambil feed 00.00
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/build_feed_bekasi.py
+      - name: Commit jika berubah
+        run: |
+          if ! git diff --quiet feeds/; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898183+github-actions[bot]@users.noreply.github.com"
+            git add feeds/
+            git commit -m "Update feed Google Merchant Bekasi"
+            git push
+          fi
