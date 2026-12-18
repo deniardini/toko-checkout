@@ -152,6 +152,8 @@
   $$('.od-del').forEach(function (b) { b.onclick = function () { var od = b.closest('.od'), nm = $('.od-name', od).textContent; if (!confirm('Hapus pesanan "' + nm + '"? Data pesanan ini hilang permanen dan tidak bisa dikembalikan.')) return; post('/kelola/pesanan/hapus', { id: od.dataset.id }).then(function (j) { if (j.ok) { od.style.transition = 'opacity .25s'; od.style.opacity = '0'; setTimeout(function () { od.remove(); }, 260); } }); }; });
 
   /* ---------- Salinan database ---------- */
+  var dvs = $('#drvsave'); if (dvs) dvs.onclick = function () { post('/kelola/cadangan/drive', { hook: $('#drvhook').value.trim() }).then(function (j) { $('#drvmsg').textContent = j.ok ? 'Tersimpan ✓' : (j.msg || 'Gagal'); if (j.ok) $('#drvsend').disabled = !$('#drvhook').value.trim(); }); };
+  var dvn = $('#drvsend'); if (dvn) dvn.onclick = function () { dvn.disabled = true; $('#drvmsg').textContent = 'Mengirim ke Google Drive…'; post('/kelola/cadangan/drive', { send: 1 }).then(function (j) { dvn.disabled = false; $('#drvmsg').textContent = j.msg || (j.ok ? 'Terkirim ✓' : 'Gagal'); }); };
   var dbn = $('#dbnow'); if (dbn) dbn.onclick = function () { dbn.disabled = true; $('#dbmsg').textContent = 'Membuat salinan…'; post('/kelola/cadangan/db', {}).then(function (j) { dbn.disabled = false; $('#dbmsg').textContent = j.ok ? 'Selesai ✓' : (j.msg || 'Gagal'); if (j.ok) setTimeout(function () { location.reload(); }, 600); }); };
 
   /* ---------- Akun & keamanan ---------- */

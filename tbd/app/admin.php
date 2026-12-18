@@ -23,6 +23,10 @@ function admin_route($p) {
     case '/pesanan/hapus': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('DELETE FROM tb_orders WHERE id=?')->execute(array((int)$in['id'])); json_out(array('ok' => true)); return;
     case '/produk/salin': a_product_copy(); return;
     case '/cadangan/db': $in = json_decode(file_get_contents('php://input'), true) ?: array(); list($ok, $r) = backup_make(); json_out($ok ? array('ok' => true, 'f' => $r) : array('ok' => false, 'msg' => $r)); return;
+    case '/cadangan/drive': $in = json_decode(file_get_contents('php://input'), true) ?: array();
+      if (isset($in['hook'])) { $h = trim((string)$in['hook']); if ($h !== '' && !preg_match('~^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$~', $h)) { json_out(array('ok' => false, 'msg' => 'Alamat penerima harus berupa link Web App Google Apps Script (…/exec).')); return; } set_setting('drive_hook', $h); if (!empty($in['secret'])) set_setting('drive_secret', preg_replace('/[^A-Za-z0-9]/', '', (string)$in['secret'])); }
+      if (!empty($in['send'])) { $l = backup_list(); if (!$l || $l[0]['t'] < time() - 3600) { list($bok, $bn) = backup_make(); if (!$bok) { json_out(array('ok' => false, 'msg' => $bn)); return; } } list($ok, $m) = backup_to_drive(); json_out(array('ok' => $ok, 'msg' => $m)); return; }
+      json_out(array('ok' => true)); return;
     case '/cadangan/unduh': $f = basename((string)(isset($_GET['f']) ? $_GET['f'] : '')); $path = backup_dir() . '/' . $f; if (!preg_match('/^db-\d{8}-\d{6}\.sql\.gz$/', $f) || !is_file($path)) { http_response_code(404); echo 'Tidak ada'; return; } header('Content-Type: application/gzip'); header('Content-Disposition: attachment; filename="' . slugify(setting('store_name')) . '-' . $f . '"'); header('Content-Length: ' . filesize($path)); readfile($path); return;
     case '/': a_home(); return;
     case '/pesanan': a_orders(); return;
@@ -468,7 +472,9 @@ function a_backup() {
   echo '<div class="a-form" id="dbbk"><h2 style="margin-top:0">Salinan data (database)</h2><p class="muted">Semua data toko — pesanan, produk, kategori, halaman, pengaturan — disalin otomatis <b>setiap malam</b> dan disimpan <b>14 hari terakhir</b> di server (folder aman, tidak bisa dibuka dari web). Unduh sesekali dan simpan di Google Drive untuk jaga-jaga.</p>';
   echo '<div class="bk-files">'; foreach (array_slice($bl, 0, 14) as $b) echo '<div><span>' . h(date('d/m/Y H:i', $b['t'])) . '</span><small>' . $kb($b['size']) . '</small><a class="btn s ghost" href="/kelola/cadangan/unduh?f=' . h(rawurlencode($b['f'])) . '">⬇ Unduh</a></div>';
   if (!$bl) echo '<p class="muted">Belum ada salinan. Tekan tombol di bawah untuk membuat yang pertama.</p>';
-  echo '</div><div class="a-save"><button class="btn ghost" type="button" id="dbnow">Buat salinan sekarang</button><span id="dbmsg"></span></div></div>';
+  echo '</div><div class="a-save"><button class="btn ghost" type="button" id="dbnow">Buat salinan sekarang</button><span id="dbmsg"></span></div>';
+  echo '<h3 class="ac-h3">Kirim otomatis ke Google Drive</h3><p class="muted">' . (setting('drive_hook') ? 'Aktif — setiap malam salinan terbaru juga dikirim ke folder <b>Cadangan Web Toko</b> di Google Drive. Terakhir: <b>' . h(setting('drive_last') ?: 'belum pernah') . '</b>' : 'Belum diatur. Hubungkan ke Google Drive supaya salinan juga tersimpan di luar server.') . '</p>';
+  echo '<label>Alamat penerima (Google Apps Script Web App)<input id="drvhook" value="' . h(setting('drive_hook')) . '" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="a-save"><button class="btn ghost" type="button" id="drvsave">Simpan</button><button class="btn" type="button" id="drvsend"' . (setting('drive_hook') ? '' : ' disabled') . '>Kirim ke Drive sekarang</button><span id="drvmsg"></span></div></div>';
   a_foot();
 }
 

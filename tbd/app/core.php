@@ -160,4 +160,16 @@ function backup_make($keep = 14) {
   $all = backup_list(); foreach (array_slice($all, $keep) as $old) @unlink(backup_dir() . '/' . $old['f']);
   set_setting('backup_last', now()); return array(true, $name);
 }
+function backup_to_drive($name = '') {
+  $hook = setting('drive_hook'); if (!$hook || !setting('drive_secret')) return array(false, 'Tujuan Google Drive belum diatur.');
+  if ($name === '') { $l = backup_list(); if (!$l) return array(false, 'Belum ada salinan.'); $name = $l[0]['f']; }
+  $path = backup_dir() . '/' . basename($name); if (!is_file($path)) return array(false, 'File salinan tidak ditemukan.');
+  $site = preg_replace('~^https?://(www\.)?~', '', rtrim(setting('site_url') ?: base_url(), '/'));
+  $body = json_encode(array('secret' => setting('drive_secret'), 'site' => $site ?: setting('store_name'), 'name' => slugify(setting('store_name')) . '-' . basename($name), 'data' => base64_encode(file_get_contents($path))));
+  $c = curl_init($hook); curl_setopt_array($c, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => array('Content-Type: application/json'), CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 60));
+  $r = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); $err = curl_error($c); curl_close($c);
+  $j = json_decode((string)$r, true); $ok = is_array($j) && !empty($j['ok']);
+  set_setting('drive_last', now() . ' · ' . ($ok ? 'berhasil · ' . basename($name) : 'gagal (' . ($err ?: 'kode ' . $code) . ')'));
+  return array($ok, $ok ? 'Terkirim ke Google Drive.' : 'Gagal mengirim ke Google Drive' . ($err ? ': ' . $err : ' (kode ' . $code . ')') . '.');
+}
 
