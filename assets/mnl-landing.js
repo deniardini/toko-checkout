@@ -3,7 +3,7 @@
   var HOME = (p === '/' || p === '/index.html') && !/[?&](q|updated-max|katalog)=/.test(location.search);
   var ITEM = /^\/\d{4}\/\d{2}\/[^\/]+\.html$/.test(p) && !!document.querySelector('.single-post .post-body');
   if (!HOME && !ITEM) return;
-  if (document.getElementById('mnl-css')) return;
+  if (window.__mnlRan) return; window.__mnlRan = 1;
   var WA = 'https://wa.me/6281808801001?text=' + encodeURIComponent('Halo Mpok Nini, saya mau tanya oleh-oleh khas Betawi.');
   var IMG = 'https://down-id.img.susercontent.com/file/';
   var P = {
@@ -38,6 +38,7 @@
     '.mnl-btn2{background:#fff;color:#8E0B0B!important;border:1px solid #E7D3B0}',
     '.mnl-btn2 svg,.mnl-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     /* hero */
+    '#mnl-hero{margin-top:48px}#mnl-hero+#promo-slider{margin-top:6px!important}@media(min-width:1024px){#mnl-hero{margin-top:80px}}',
     '#mnl-hero{text-align:center;padding:26px 0 18px;background:linear-gradient(180deg,#FFF8EC 0%,rgba(255,248,236,0) 100%)}',
     '#mnl-hero .mnl-h{font-size:clamp(26px,5.4vw,40px)}',
     '#mnl-hero .mnl-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}',
@@ -152,7 +153,7 @@
     '@media(max-width:420px){.mnl-shelf{padding:22px 16px 16px}.mnl-shelf ul{grid-template-columns:1fr 1fr;gap:8px}.mnl-shelf li:last-child{grid-column:1/-1}.mnl-shelf li em{font-size:26px}.mnl-revs{grid-template-columns:1fr}.mnl-btn,.mnl-btn2{padding:11px 16px;font-size:13.5px}#mnl-hero{padding-top:18px}}'
   ].join('');
   if (ITEM) document.body.classList.add('mnl-item');
-  var st = document.createElement('style'); st.id = 'mnl-css'; st.textContent = css; document.head.appendChild(st);
+  if (!document.getElementById('mnl-css')) { var st = document.createElement('style'); st.id = 'mnl-css'; st.textContent = css; document.head.appendChild(st); }
 
   function opt(k) { var o = P[k]; return '<a class="mnl-opt" data-k="' + k + '" href="' + o.u + '"><span><b>' + o.n + '</b><small>' + o.d + '</small></span><span class="mnl-pr">' + rp(o.h) + '</span></a>'; }
   function card(ic, title, desc, img, a, b) {
@@ -163,13 +164,6 @@
   var slider = document.getElementById('promo-slider');
   if (HOME && slider && !document.getElementById('mnl-hero')) {
     slider.parentNode.insertBefore(el('<section id="mnl-hero" class="mnl"><div class="mnl-wrap"><div class="mnl-eyebrow">Oleh-oleh Khas Jakarta &middot; Sejak 2011</div><h2 class="mnl-h">Oleh-oleh Jakarta yang Bikin Bangga Dibawa Pulang</h2><p class="mnl-sub">Kue dan jajanan khas Betawi dari dapur Mpok Nini. Diantar hari yang sama se-Jabodetabek, bisa juga dikirim ke luar kota.</p><div class="mnl-cta"><a class="mnl-btn" href="#mnl-pick">' + ICO.gift + 'Pilih Paket Oleh-oleh</a><a class="mnl-btn2" href="' + WA + '" target="_blank" rel="noopener">' + ICO.chat + 'Tanya via WhatsApp</a></div></div></section>'), slider);
-    // Jarak di bawah header tetap: pindahkan margin atas slider ke blok pembuka.
-    var hero = document.getElementById('mnl-hero'), fix = function () {
-      slider.style.removeProperty('margin-top');
-      var m = parseFloat(getComputedStyle(slider).marginTop) || 0;
-      if (m > 20) { hero.style.marginTop = (m - 12) + 'px'; slider.style.setProperty('margin-top', '6px', 'important'); }
-    };
-    fix(); window.addEventListener('resize', fix);
   }
 
   /* 2. Oleh-oleh buat siapa */
