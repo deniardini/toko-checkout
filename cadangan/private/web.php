@@ -1,6 +1,8 @@
 <?php
 /* Web Cadangan MPOK NINI — penyaji halaman, feed, foto, pesanan, dan dashboard admin. */
 require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/overlay.php';
+require_once __DIR__ . '/cms.php';
 
 function origin() { $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'); return ($https ? 'https://' : 'http://') . $_SERVER['HTTP_HOST']; }
 function sess_start() {
@@ -30,9 +32,12 @@ function cj_handle() {
   if ($mode !== 'aktif') header('X-Robots-Tag: noindex, nofollow');
   if (strpos($path, '/media/') === 0) { serve_media($path); return; }
   if (preg_match('~^/feeds/(posts|pages)/(default|summary)(?:/-/(.+?))?(?:/(\d+))?/?$~', $path, $m)) { serve_feed($m[1], $m[2], isset($m[3]) ? $m[3] : '', isset($m[4]) ? $m[4] : ''); return; }
-  if ($path === '/search' && isset($_GET['katalog'])) { $e = snap_get('/search?katalog=1'); if ($e) { out_page($e, $mode, $admin); return; } }
+  if ($path === '/search' && isset($_GET['katalog'])) { $e = snap_get('/search?katalog=1'); if ($e) { out_page($e, $mode, $admin, $path); return; } }
   if ($path === '/search' && isset($_GET['q'])) { serve_search((string)$_GET['q'], $mode, $admin); return; }
-  if ($qs !== '' && (strpos($path, '/search') === 0 || strpos($path, '/sitemap') === 0)) { $e = snap_get($path . '?' . $qs); if ($e) { out_page($e, $mode, $admin); return; } }
+  if ($qs !== '' && (strpos($path, '/search') === 0 || strpos($path, '/sitemap') === 0)) { $e = snap_get($path . '?' . $qs); if ($e) { out_page($e, $mode, $admin, $path); return; } }
+  $ov = ov_page($path, $admin);
+  if ($ov && !empty($ov['gone'])) { $e = snap_get('__404'); http_response_code(404); if ($e) { $e['code'] = 404; out_page($e, $mode, $admin, $path); } else echo 'Halaman tidak ditemukan.'; return; }
+  if ($ov) { out_page($ov, $mode, $admin, $path); return; }
   $e = snap_get($path);
   if (!$e && $path !== '/' && substr($path, -1) === '/') $e = snap_get(rtrim($path, '/'));
   if (!$e) {
@@ -40,14 +45,15 @@ function cj_handle() {
     $e = snap_get('__404'); http_response_code(404);
     if (!$e) { echo 'Halaman tidak ditemukan.'; return; }
   }
-  out_page($e, $mode, $admin);
+  out_page($e, $mode, $admin, $path);
 }
 
-function out_page($e, $mode, $admin) {
+function out_page($e, $mode, $admin, $path = '') {
   if (!empty($e['code']) && $e['code'] != 200) http_response_code($e['code']);
   $ct = $e['ct'] ?: 'text/html; charset=UTF-8'; header('Content-Type: ' . $ct);
   $b = $e['body'];
-  if (stripos($ct, 'html') !== false) $b = transform_html($b, $mode, $admin);
+  if (stripos($ct, 'html') !== false) { if ($path !== '') $b = ov_cards($b, $path); $b = transform_html($b, $mode, $admin); }
+  elseif (stripos($ct, 'xml') !== false && strpos($path, '/sitemap') === 0) $b = str_replace(rtrim(cfg('source'), '/'), $mode === 'aktif' ? origin() : rtrim(cfg('source'), '/'), ov_sitemap($b));
   elseif (stripos($ct, 'xml') !== false || stripos($ct, 'text/plain') !== false) $b = str_replace(rtrim(cfg('source'), '/'), $mode === 'aktif' ? origin() : rtrim(cfg('source'), '/'), $b);
   header('Cache-Control: ' . ($mode === 'aktif' && !$admin ? 'public, max-age=300' : 'no-store, private'));
   echo $b;
@@ -100,7 +106,7 @@ function serve_media($path) {
   http_response_code(404);
 }
 
-function feed_load($kind) { static $c = array(); if (!isset($c[$kind])) { $f = data_dir('current') . '/feed-' . $kind . '.json'; $c[$kind] = is_file($f) ? json_decode(file_get_contents($f), true) : null; } return $c[$kind]; }
+function feed_load($kind) { static $c = array(); if (!isset($c[$kind])) $c[$kind] = ov_feed($kind); return $c[$kind]; }
 function serve_feed($kind, $proj, $labels, $id) {
   $f = feed_load($kind); if (!$f) { http_response_code(404); return; }
   $o = origin(); $src = rtrim(cfg('source'), '/');
@@ -166,6 +172,7 @@ function admin_route($p) {
   if ($p === '/setup') { admin_setup(); return; }
   if ($p === '/logout') { sess_start(); $_SESSION = array(); session_destroy(); header('Location: /_cadangan/'); return; }
   if (!is_admin()) { admin_login(); return; }
+  if ($_SERVER['REQUEST_METHOD'] === 'POST' && (strpos($p, '/produk') === 0 || $p === '/unggah')) { cms_route($p); return; }
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_ok()) { http_response_code(400); echo 'Sesi kedaluwarsa, muat ulang halaman.'; return; }
     $a = isset($_POST['a']) ? $_POST['a'] : '';
@@ -175,6 +182,7 @@ function admin_route($p) {
     header('Location: /_cadangan/', true, 303); return;
   }
   if ($p === '/pesanan') { admin_orders(); return; }
+  if (strpos($p, '/produk') === 0 || $p === '/unggah') { cms_route($p); return; }
   admin_dash();
 }
 function page_head($t) {
@@ -192,7 +200,7 @@ function page_head($t) {
     . 'input[type=password],input[type=text]{padding:10px 12px;border:1px solid #d8c9b2;border-radius:8px;font-size:15px;width:100%;max-width:320px;box-sizing:border-box}'
     . '.note{background:#F7F1E6;border-left:4px solid #B08D57;padding:12px 14px;border-radius:6px;margin:12px 0}.log{background:#1f1a18;color:#e9e0d2;padding:14px;border-radius:8px;white-space:pre-wrap;font-size:13px}ol li{margin-bottom:6px}a{color:#59231E}'
     . '</style></head><body><header class="top"><div class="wrap"><div class="brand">MPOK NINI · WEB CADANGAN<small>oleholehjakarta.com — salinan siaga di hosting sendiri</small></div>'
-    . (is_admin() ? '<div><a href="/_cadangan/">Dashboard</a> · <a href="/_cadangan/pesanan">Pesanan</a> · <a href="/?pratinjau=1" target="_blank">Pratinjau web</a> · <a href="/_cadangan/logout">Keluar</a></div>' : '') . '</div></header><div class="wrap">';
+    . (is_admin() ? '<div><a href="/_cadangan/">Dashboard</a> · <a href="/_cadangan/produk">Produk</a> · <a href="/_cadangan/pesanan">Pesanan</a> · <a href="/?pratinjau=1" target="_blank">Pratinjau web</a> · <a href="/_cadangan/logout">Keluar</a></div>' : '') . '</div></header><div class="wrap">';
 }
 function page_foot() { echo '</div></body></html>'; }
 
