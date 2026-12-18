@@ -4,6 +4,7 @@ require_once __DIR__ . '/core.php';
 
 function admin_route($p) {
   try { db()->query('SELECT in_menu FROM tb_categories LIMIT 1'); } catch (Exception $e) { db()->exec('ALTER TABLE tb_categories ADD in_menu TINYINT DEFAULT 0'); }
+  try { db()->query('SELECT handled_by FROM tb_orders LIMIT 1'); } catch (Exception $e) { db()->exec('ALTER TABLE tb_orders ADD handled_by VARCHAR(80) NULL, ADD handled_at DATETIME NULL, ADD log TEXT NULL'); }
   try { db()->query('SELECT sold_out FROM tb_products LIMIT 1'); } catch (Exception $e) { db()->exec('ALTER TABLE tb_products ADD sold_out TINYINT DEFAULT 0'); }
   header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store, private');
   $p = $p === '' ? '/' : $p;
@@ -152,8 +153,9 @@ function a_order_table($rows) {
     $msg = 'Halo Kak ' . $first . ', kami dari ' . $store . ' terkait pesanan ' . $r['invoice'] . '. ';
     $stuck = $st === 'baru' && strtotime($r['created']) < time() - 86400;
     echo '<div class="od od-' . $st . '" data-id="' . (int)$r['id'] . '"><div class="od-l"><b class="od-name">' . h($r['nama'] ?: '(tanpa nama)') . '</b><small>' . h(date('d/m/Y H:i', strtotime($r['created']))) . ' · ' . h($r['invoice']) . ' · ' . h($r['kind'] === 'inquiry' ? 'Pesanan khusus' : ($r['jenis'] ?: 'Pesanan')) . '</small>'
+      . (!empty($r['handled_by']) ? '<span class="od-by">Ditangani: <b>' . h($r['handled_by']) . '</b> · dibalas ' . h(ord_mins($r['created'], $r['handled_at'])) . ' setelah masuk</span>' : '')
       . ($stuck ? '<span class="od-stuck">Lebih dari 1 hari belum ditindaklanjuti</span>' : '')
-      . '<details class="od-det"><summary>Lihat rincian</summary>' . ord_detail_html($r, $d, $det) . '</details></div>'
+      . '<details class="od-det"><summary>Lihat rincian</summary>' . ord_log_html($r) . ord_detail_html($r, $d, $det) . '</details></div>'
       . '<div class="od-m"><b>' . ($r['total'] ? rp($r['total']) : '—') . '</b><span class="od-pill">' . $L[$st] . '</span></div>'
       . '<div class="od-r">' . ($wa ? '<a class="btn s od-wa" href="https://wa.me/' . h($wa) . '?text=' . rawurlencode($msg) . '" target="_blank" rel="noopener">Chat WA</a>' : '')
       . '<span class="od-acts">';
@@ -161,6 +163,12 @@ function a_order_table($rows) {
     echo '</span>' . (adm_role() !== 'cs' ? '<button type="button" class="od-del" title="Hapus pesanan" data-del="1">×</button>' : '') . '</div></div>'; }
   if (!$rows) echo '<p class="muted">Belum ada pesanan.</p>';
   echo '</div>';
+}
+function ord_log_html($r) {
+  $L = array('baru' => 'Baru', 'diproses' => 'Diproses', 'selesai' => 'Selesai', 'batal' => 'Batal'); $log = json_decode((string)(isset($r['log']) ? $r['log'] : ''), true) ?: array();
+  $o = '<div class="od-hist"><span>Masuk ' . h(date('d/m H:i', strtotime($r['created']))) . '</span>';
+  foreach ($log as $e) $o .= '<i>→</i><span>' . h(isset($L[$e['s']]) ? $L[$e['s']] : $e['s']) . ' oleh <b>' . h($e['by']) . '</b> ' . h(date('d/m H:i', strtotime($e['at']))) . '</span>';
+  return $o . '</div>';
 }
 function ord_detail_html($r, $d, $det) {
   $lab = array('jenis' => 'Pengiriman', 'tanggal' => 'Tanggal kirim', 'jam' => 'Jam kirim', 'alamat' => 'Alamat', 'lokasi' => 'Titik lokasi', 'pembayaran' => 'Pembayaran', 'detail' => 'Rincian pesanan', 'subtotal' => 'Subtotal', 'diskon' => 'Diskon', 'ongkir' => 'Ongkir', 'total' => 'Total', 'referral' => 'Kode referral',
@@ -192,6 +200,27 @@ function a_orders_csv() {
     fputcsv($o, $row, ';'); }
   fclose($o);
 }
+function ord_perf_html() {
+  $m = isset($_GET['m']) && preg_match('/^\d{4}-\d{2}$/', $_GET['m']) ? $_GET['m'] : date('Y-m'); $from = $m . '-01'; $to = date('Y-m-01', strtotime($from . ' +1 month'));
+  $q = db()->prepare('SELECT status, total, created, handled_by, handled_at FROM tb_orders WHERE created >= ? AND created < ?'); $q->execute(array($from, $to));
+  $P = array(); $un = 0;
+  foreach ($q->fetchAll() as $r) { $st = ord_status($r['status']); if (!$r['handled_by']) { if ($st === 'baru') $un++; continue; }
+    $k = $r['handled_by']; if (!isset($P[$k])) $P[$k] = array('n' => 0, 'selesai' => 0, 'batal' => 0, 'omzet' => 0, 'rt' => array());
+    $P[$k]['n']++; if ($st === 'selesai') { $P[$k]['selesai']++; $P[$k]['omzet'] += (int)$r['total']; } if ($st === 'batal') $P[$k]['batal']++;
+    if ($r['handled_at']) $P[$k]['rt'][] = max(0, (strtotime($r['handled_at']) - strtotime($r['created'])) / 60); }
+  $mn = array('', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember');
+  $prev = date('Y-m', strtotime($from . ' -1 month')); $next = date('Y-m', strtotime($from . ' +1 month'));
+  $o = '<details class="od-perf"' . (isset($_GET['m']) ? ' open' : '') . '><summary><b>Kinerja CS</b> · ' . $mn[(int)substr($m, 5)] . ' ' . substr($m, 0, 4) . '</summary>';
+  $o .= '<div class="od-perf-nav"><a href="/kelola/pesanan?m=' . $prev . '">← Bulan sebelumnya</a>' . ($m < date('Y-m') ? '<a href="/kelola/pesanan?m=' . $next . '">Bulan berikutnya →</a>' : '') . '</div>';
+  if (!$P) $o .= '<p class="muted">Belum ada pesanan yang ditangani bulan ini. Pesanan tercatat atas nama CS yang pertama menekan <b>Chat WA</b> atau <b>Diproses</b>.</p>';
+  else { uasort($P, function ($a, $b) { return $b['n'] - $a['n']; });
+    $o .= '<table class="od-perf-t"><tr><th>CS</th><th>Ditangani</th><th>Selesai</th><th>Batal</th><th>Omzet selesai</th><th>Waktu balas (tengah)</th></tr>';
+    foreach ($P as $k => $v) { sort($v['rt']); $md = $v['rt'] ? $v['rt'][(int)floor((count($v['rt']) - 1) / 2)] : null;
+      $o .= '<tr><td><b>' . h($k) . '</b></td><td>' . $v['n'] . '</td><td>' . $v['selesai'] . ' <small>(' . ($v['n'] ? round($v['selesai'] / $v['n'] * 100) : 0) . '%)</small></td><td>' . $v['batal'] . '</td><td>' . rp($v['omzet']) . '</td><td>' . ($md === null ? '—' : h(ord_mins('2000-01-01 00:00:00', date('Y-m-d H:i:s', strtotime('2000-01-01 00:00:00') + (int)round($md * 60))))) . '</td></tr>'; }
+    $o .= '</table>'; }
+  if ($un) $o .= '<p class="od-stuck" style="display:inline-block;margin-top:8px">' . $un . ' pesanan bulan ini belum ditangani siapa pun</p>';
+  return $o . '<p class="muted" style="margin:8px 0 0">Waktu balas = jarak dari pesanan masuk sampai CS pertama menekan Chat WA/Diproses (nilai tengah, supaya pesanan malam hari tidak merusak rata-rata).</p></details>';
+}
 function a_orders() {
   ord_migrate();
   $f = isset($_GET['s']) && in_array($_GET['s'], array('baru', 'diproses', 'selesai', 'batal'), true) ? $_GET['s'] : '';
@@ -200,6 +229,7 @@ function a_orders() {
   a_head('Pesanan', '/pesanan');
   echo '<h1>Pesanan</h1><p class="muted" style="margin-top:-8px">Pesanan tercatat otomatis saat pembeli menekan "Pesan". Follow-up tetap di WhatsApp; di sini cukup satu klik: <b>Diproses</b> saat CS sudah membalas, <b>Selesai</b> saat sudah dibayar/diterima, <b>Batal</b> bila tidak jadi.</p>';
   echo '<div class="od-sum"><div><small>Bulan ini selesai</small><b>' . (int)$m['n'] . ' pesanan</b><span>' . rp((int)$m['t']) . '</span></div><div class="od-sum-b"><small>Baru (perlu dibalas)</small><b>' . $cnt['baru'] . '</b></div><div><small>Diproses</small><b>' . $cnt['diproses'] . '</b></div><div><small>Selesai (semua)</small><b>' . $cnt['selesai'] . '</b></div><div><small>Batal</small><b>' . $cnt['batal'] . '</b></div></div>';
+  if (adm_role() !== 'cs') echo ord_perf_html();
   echo '<nav class="od-tabs"><a href="/kelola/pesanan"' . ($f === '' ? ' class="on"' : '') . '>Semua</a>';
   foreach (array('baru' => 'Baru', 'diproses' => 'Diproses', 'selesai' => 'Selesai', 'batal' => 'Batal') as $k => $v) echo '<a href="/kelola/pesanan?s=' . $k . '"' . ($f === $k ? ' class="on"' : '') . '>' . $v . ' <span>' . $cnt[$k] . '</span></a>';
   echo '</nav>';
@@ -209,7 +239,16 @@ function a_orders() {
   if ($qs) echo '<p class="muted">' . count($rows) . ' pesanan cocok dengan "' . h($qs) . '" · <a href="/kelola/pesanan' . ($f ? '?s=' . $f : '') . '">hapus pencarian</a></p>';
   a_order_table($rows); a_foot();
 }
-function a_order_status() { $ok = in_array($_POST['status'], array('baru', 'diproses', 'selesai', 'batal'), true); if ($ok) db()->prepare('UPDATE tb_orders SET status=? WHERE id=?')->execute(array($_POST['status'], (int)$_POST['id'])); json_out(array('ok' => $ok)); }
+function a_order_status() {
+  $st = (string)$_POST['status']; $id = (int)$_POST['id']; $ok = in_array($st, array('baru', 'diproses', 'selesai', 'batal'), true);
+  if (!$ok) { json_out(array('ok' => false)); return; }
+  $q = db()->prepare('SELECT status, handled_by, log FROM tb_orders WHERE id=?'); $q->execute(array($id)); $o = $q->fetch(); if (!$o) { json_out(array('ok' => false)); return; }
+  $who = adm_name(); $log = json_decode((string)$o['log'], true) ?: array(); if (ord_status($o['status']) !== $st) $log[] = array('s' => $st, 'by' => $who, 'at' => now());
+  if (!$o['handled_by'] && $st !== 'baru') db()->prepare('UPDATE tb_orders SET status=?, log=?, handled_by=?, handled_at=? WHERE id=?')->execute(array($st, jenc($log), $who, now(), $id));
+  else db()->prepare('UPDATE tb_orders SET status=?, log=? WHERE id=?')->execute(array($st, jenc($log), $id));
+  json_out(array('ok' => true, 'by' => $o['handled_by'] ?: ($st !== 'baru' ? $who : '')));
+}
+function ord_mins($a, $b) { $m = max(0, (int)round((strtotime($b) - strtotime($a)) / 60)); return $m < 60 ? $m . ' menit' : ($m < 1440 ? floor($m / 60) . ' jam ' . ($m % 60 ? $m % 60 . ' menit' : '') : floor($m / 1440) . ' hari'); }
 
 /* ---------------- Produk ---------------- */
 function sync_note($what) {
