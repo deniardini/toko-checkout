@@ -7,6 +7,7 @@
  * Kompatibel PHP 7.2+.
  */
 if (!defined('CJ_DIR')) define('CJ_DIR', __DIR__);
+date_default_timezone_set('Asia/Jakarta');
 $GLOBALS['CJ_CFG'] = require CJ_DIR . '/config.php';
 
 function cfg($k, $d = null) { return isset($GLOBALS['CJ_CFG'][$k]) ? $GLOBALS['CJ_CFG'][$k] : $d; }
@@ -158,7 +159,7 @@ function snap_get($key) {
   $e = $ix['pages'][$key]; $e['body'] = @file_get_contents(data_dir('current') . '/pages/' . $e['f']); return $e['body'] === false ? null : $e;
 }
 function page_key_ok($path) {
-  return (bool)preg_match('~^/($|p/[^/]+\.html$|\d{4}/\d{2}/[^/]+\.html$|search/label/[^/]+$)~', $path);
+  return (bool)preg_match('~^/($|p/[^/]+\.html$|\d{4}/\d{2}/[^/]+\.html$|search/label/[^/]+$|search$)~', $path);
 }
 
 /* ---------------- Sinkronisasi ---------------- */
@@ -200,6 +201,7 @@ function run_sync($log = null) {
       if (preg_match_all($linkre, $html, $m)) foreach ($m[2] as $u) {
         $u = html_entity_decode($u); $p = parse_url($u); if (!isset($p['path'])) continue; $path = $p['path'];
         if (!page_key_ok($path)) continue;
+        if ($path === '/search') { if (isset($p['query']) && preg_match('/(?:^|&)katalog=1/', $p['query'])) $path = '/search?katalog=1'; else continue; }
         $key = $path; if (isset($p['query']) && preg_match('~^/search/label/~', $path) && preg_match('/(?:^|&)max-results=(\d+)/', $p['query'], $q)) $key .= '?max-results=' . $q[1];
         if (!isset($seen[$key])) $queue[$key] = 1;
       }

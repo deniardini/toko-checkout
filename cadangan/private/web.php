@@ -24,12 +24,13 @@ function cj_handle() {
   $qs = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
   if (strpos($path, '/_cadangan') === 0) { admin_route(substr($path, strlen('/_cadangan'))); return; }
   $mode = setting('mode', 'siaga'); $admin = is_admin();
-  if ($mode !== 'aktif' && !$admin) { header('Location: ' . rtrim(cfg('source'), '/') . $uri, true, 301); return; }
+  if ($mode !== 'aktif' && !$admin) { header('Cache-Control: no-store'); header('Location: ' . rtrim(cfg('source'), '/') . $uri, true, 301); return; }
   $host = strtolower($_SERVER['HTTP_HOST']);
   if ($mode === 'aktif' && $host === preg_replace('/^www\./', '', parse_url(cfg('source'), PHP_URL_HOST))) { header('Location: https://' . parse_url(cfg('source'), PHP_URL_HOST) . $uri, true, 301); return; }
   if ($mode !== 'aktif') header('X-Robots-Tag: noindex, nofollow');
   if (strpos($path, '/media/') === 0) { serve_media($path); return; }
   if (preg_match('~^/feeds/(posts|pages)/(default|summary)(?:/-/(.+?))?(?:/(\d+))?/?$~', $path, $m)) { serve_feed($m[1], $m[2], isset($m[3]) ? $m[3] : '', isset($m[4]) ? $m[4] : ''); return; }
+  if ($path === '/search' && isset($_GET['katalog'])) { $e = snap_get('/search?katalog=1'); if ($e) { out_page($e, $mode, $admin); return; } }
   if ($path === '/search' && isset($_GET['q'])) { serve_search((string)$_GET['q'], $mode, $admin); return; }
   $key = $path;
   if (preg_match('~^/search/label/~', $path) && isset($_GET['max-results'])) { $e = snap_get($path . '?max-results=' . (int)$_GET['max-results']); if ($e) { out_page($e, $mode, $admin); return; } }
@@ -69,6 +70,8 @@ function transform_html($b, $mode, $admin) {
     foreach ($ids as $id) $js .= 'window["ga-disable-' . $id . '"]=true;';
     $inj = '<meta name="robots" content="noindex,nofollow"><script>' . $js . '</script>';
     $b = preg_replace('~<head\b[^>]*>~i', '$0' . $inj, $b, 1);
+    // Beranda lama bisa tersimpan di cache browser sebagai pengalihan; pakai alamat pratinjau.
+    $b = preg_replace('~(<a\b[^>]*?\bhref\s*=\s*["\'])' . preg_quote($o, '~') . '/(["\'])~i', '$1' . $o . '/?pratinjau=1$2', $b);
     $ix = snap_index();
     $bar = '<div id="cj-bar" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#59231E;color:#fff;font:12px/1.4 Arial,sans-serif;padding:8px 12px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92">'
       . '<b>WEB CADANGAN</b> · pratinjau admin · salinan ' . h($ix ? date('d/m H:i', strtotime($ix['generated'])) : '-') . ' · <a href="/_cadangan/" style="color:#FAA819">Dashboard</a></div>';
@@ -191,7 +194,7 @@ function page_head($t) {
     . 'input[type=password],input[type=text]{padding:10px 12px;border:1px solid #d8c9b2;border-radius:8px;font-size:15px;width:100%;max-width:320px;box-sizing:border-box}'
     . '.note{background:#F7F1E6;border-left:4px solid #B08D57;padding:12px 14px;border-radius:6px;margin:12px 0}.log{background:#1f1a18;color:#e9e0d2;padding:14px;border-radius:8px;white-space:pre-wrap;font-size:13px}ol li{margin-bottom:6px}a{color:#59231E}'
     . '</style></head><body><header class="top"><div class="wrap"><div class="brand">MPOK NINI · WEB CADANGAN<small>oleholehjakarta.com — salinan siaga di hosting sendiri</small></div>'
-    . (is_admin() ? '<div><a href="/_cadangan/">Dashboard</a> · <a href="/_cadangan/pesanan">Pesanan</a> · <a href="/" target="_blank">Pratinjau web</a> · <a href="/_cadangan/logout">Keluar</a></div>' : '') . '</div></header><div class="wrap">';
+    . (is_admin() ? '<div><a href="/_cadangan/">Dashboard</a> · <a href="/_cadangan/pesanan">Pesanan</a> · <a href="/?pratinjau=1" target="_blank">Pratinjau web</a> · <a href="/_cadangan/logout">Keluar</a></div>' : '') . '</div></header><div class="wrap">';
 }
 function page_foot() { echo '</div></body></html>'; }
 
@@ -244,7 +247,7 @@ function admin_dash() {
     . '<div class="card"><b>' . (int)$oc . '</b><span>Pesanan tercatat di sini</span></div></div>';
   echo '<h2>Sinkron</h2><p>Salinan diperbarui otomatis tiap malam. Kalau web utama sedang bermasalah, sinkron otomatis menolak menimpa salinan yang bagus.</p>'
     . '<form method="post" style="display:inline"><input type="hidden" name="csrf" value="' . h($c) . '"><input type="hidden" name="a" value="sync"><button class="btn">Sinkron sekarang</button></form> '
-    . '<a class="btn ghost" href="/" target="_blank">Lihat pratinjau web</a>';
+    . '<a class="btn ghost" href="/?pratinjau=1" target="_blank">Lihat pratinjau web</a>';
   echo '<table style="margin-top:14px"><tr><th>Mulai</th><th>Status</th><th>Halaman</th><th>Posting</th><th>Foto baru</th><th>Catatan</th></tr>';
   foreach ($logs as $l) echo '<tr><td>' . h($l['started']) . '</td><td>' . h($l['status']) . '</td><td>' . h($l['pages']) . '</td><td>' . h($l['entries']) . '</td><td>' . h($l['media_new']) . '</td><td>' . h($l['note']) . '</td></tr>';
   echo '</table>';
