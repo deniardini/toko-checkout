@@ -1,6 +1,8 @@
 (function () {
   var p = location.pathname;
-  if (!(p === '/' || p === '/index.html') || /[?&](q|updated-max)=/.test(location.search)) return;
+  var HOME = (p === '/' || p === '/index.html') && !/[?&](q|updated-max|katalog)=/.test(location.search);
+  var ITEM = /^\/\d{4}\/\d{2}\/[^\/]+\.html$/.test(p) && !!document.querySelector('.single-post .post-body');
+  if (!HOME && !ITEM) return;
   if (document.getElementById('mnl-css')) return;
   var WA = 'https://wa.me/6281808801001?text=' + encodeURIComponent('Halo Mpok Nini, saya mau tanya oleh-oleh khas Betawi.');
   var IMG = 'https://down-id.img.susercontent.com/file/';
@@ -119,6 +121,22 @@
     '.mnl-rv figcaption{font-size:12px;color:#8A6A60}',
     '.mnl-rv figcaption b{color:#8E0B0B;font-weight:600}',
     '.mnl-rev-src{display:inline-block;margin-top:14px;font-size:13px;color:#CC0000!important;font-weight:600}',
+    /* halaman produk */
+    'body.mnl-item .sponsor-container,body.mnl-item .testi-fade-container,body.mnl-item .tentang-kami-container,body.mnl-item .video-box{display:none!important}',
+    '#mnl-rate{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 10px;font-size:13px;color:#5A3A33!important;text-decoration:none!important}',
+    '#mnl-rate .s{color:#E0A100;letter-spacing:1px}',
+    '#mnl-rate b{color:#3B1D17}',
+    '#mnl-rate .l{color:#CC0000;font-weight:600}',
+    '#mnl-vid{margin:18px 0 6px;text-align:left}',
+    '#mnl-vid .mnl-eyebrow{margin-bottom:8px}',
+    '.mnl-vid-btn{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:16px;overflow:hidden;background:#1a0b08;cursor:pointer}',
+    '#mnl-vid.sh .mnl-vid-btn,#mnl-vid.sh .mnl-vid-fr{aspect-ratio:9/16;max-width:340px}',
+    '.mnl-vid-btn img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}',
+    '.mnl-vid-btn .pl{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(204,0,0,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}',
+    '.mnl-vid-btn .pl svg{width:28px;height:28px;fill:#fff;margin-left:3px}',
+    '.mnl-vid-fr{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}',
+    '.mnl-vid-fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}',
+    '#mnl-rp-all{text-align:center;margin:16px 0 4px}',
     /* steps */
     '#mnl-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px auto 22px;max-width:1000px;padding:0 16px}',
     '.mnl-step{background:#fff;border:1px solid #F0E2C6;border-radius:16px;padding:18px 16px;text-align:center;position:relative}',
@@ -130,9 +148,10 @@
     '.mnl-steps-wa a{color:#CC0000!important;font-weight:600}',
     '.visi-misi-section .visi-card{display:none!important}',
     '.visi-misi-section .visi-misi-grid{grid-template-columns:1fr!important;max-width:968px;margin-left:auto;margin-right:auto}',
-    '@media(max-width:820px){.mnl-do-grid{grid-template-columns:1fr}.mnl-do-grid>div{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;align-items:center}.mnl-do-grid i{margin:0;grid-row:span 2}.visi-misi-section .misi-card.mnl-do{padding:22px 18px 18px!important}.mnl-do-ft{flex-direction:column;align-items:stretch;text-align:center}.mnl-do-ft>div{justify-content:center}.mnl-shelf ul{grid-template-columns:repeat(3,1fr)}.mnl-trust>div{flex-direction:column;justify-content:flex-start;text-align:center;gap:7px;padding:16px 6px 13px}.mnl-trust i{flex:0 0 auto}.mnl-trust b{font-size:12.5px;word-break:normal;overflow-wrap:normal;hyphens:none}.mnl-trust small{font-size:10.5px}.mnl-story-in{grid-template-columns:1fr;gap:0;text-align:center;padding:24px 20px 0}.mnl-story-ph{order:2;max-width:240px;margin:14px auto 0}.mnl-story-tx{padding-bottom:0}.mnl-story-tx .mnl-facts{justify-content:center}.mnl-revs{grid-template-columns:1fr 1fr}.mnl-cards{grid-template-columns:1fr;gap:14px}.mnl-card-img{aspect-ratio:16/7}.mnl-card-b{padding:14px}#mnl-steps{grid-template-columns:1fr;gap:10px}.mnl-step{display:grid;grid-template-columns:44px 1fr;text-align:left;gap:4px 12px;align-items:center;padding:14px}.mnl-step svg{margin:0;grid-row:span 2}.mnl-step i{display:none}.mnl-step b{margin:0}}',
+    '@media(max-width:820px){#related-posts .product-grid>*:nth-child(n+3){display:none!important}.mnl-do-grid{grid-template-columns:1fr}.mnl-do-grid>div{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;align-items:center}.mnl-do-grid i{margin:0;grid-row:span 2}.visi-misi-section .misi-card.mnl-do{padding:22px 18px 18px!important}.mnl-do-ft{flex-direction:column;align-items:stretch;text-align:center}.mnl-do-ft>div{justify-content:center}.mnl-shelf ul{grid-template-columns:repeat(3,1fr)}.mnl-trust>div{flex-direction:column;justify-content:flex-start;text-align:center;gap:7px;padding:16px 6px 13px}.mnl-trust i{flex:0 0 auto}.mnl-trust b{font-size:12.5px;word-break:normal;overflow-wrap:normal;hyphens:none}.mnl-trust small{font-size:10.5px}.mnl-story-in{grid-template-columns:1fr;gap:0;text-align:center;padding:24px 20px 0}.mnl-story-ph{order:2;max-width:240px;margin:14px auto 0}.mnl-story-tx{padding-bottom:0}.mnl-story-tx .mnl-facts{justify-content:center}.mnl-revs{grid-template-columns:1fr 1fr}.mnl-cards{grid-template-columns:1fr;gap:14px}.mnl-card-img{aspect-ratio:16/7}.mnl-card-b{padding:14px}#mnl-steps{grid-template-columns:1fr;gap:10px}.mnl-step{display:grid;grid-template-columns:44px 1fr;text-align:left;gap:4px 12px;align-items:center;padding:14px}.mnl-step svg{margin:0;grid-row:span 2}.mnl-step i{display:none}.mnl-step b{margin:0}}',
     '@media(max-width:420px){.mnl-shelf{padding:22px 16px 16px}.mnl-shelf ul{grid-template-columns:1fr 1fr;gap:8px}.mnl-shelf li:last-child{grid-column:1/-1}.mnl-shelf li em{font-size:26px}.mnl-revs{grid-template-columns:1fr}.mnl-btn,.mnl-btn2{padding:11px 16px;font-size:13.5px}#mnl-hero{padding-top:18px}}'
   ].join('');
+  if (ITEM) document.body.classList.add('mnl-item');
   var st = document.createElement('style'); st.id = 'mnl-css'; st.textContent = css; document.head.appendChild(st);
 
   function opt(k) { var o = P[k]; return '<a class="mnl-opt" data-k="' + k + '" href="' + o.u + '"><span><b>' + o.n + '</b><small>' + o.d + '</small></span><span class="mnl-pr">' + rp(o.h) + '</span></a>'; }
@@ -142,7 +161,7 @@
 
   /* 1. Pembuka */
   var slider = document.getElementById('promo-slider');
-  if (slider && !document.getElementById('mnl-hero')) {
+  if (HOME && slider && !document.getElementById('mnl-hero')) {
     slider.parentNode.insertBefore(el('<section id="mnl-hero" class="mnl"><div class="mnl-wrap"><div class="mnl-eyebrow">Oleh-oleh Khas Jakarta &middot; Sejak 2011</div><h2 class="mnl-h">Oleh-oleh Jakarta yang Bikin Bangga Dibawa Pulang</h2><p class="mnl-sub">Kue dan jajanan khas Betawi dari dapur Mpok Nini. Diantar hari yang sama se-Jabodetabek, bisa juga dikirim ke luar kota.</p><div class="mnl-cta"><a class="mnl-btn" href="#mnl-pick">' + ICO.gift + 'Pilih Paket Oleh-oleh</a><a class="mnl-btn2" href="' + WA + '" target="_blank" rel="noopener">' + ICO.chat + 'Tanya via WhatsApp</a></div></div></section>'), slider);
     // Jarak di bawah header tetap: pindahkan margin atas slider ke blok pembuka.
     var hero = document.getElementById('mnl-hero'), fix = function () {
@@ -155,7 +174,7 @@
 
   /* 2. Oleh-oleh buat siapa */
   var kat = document.querySelector('.kategori-slider-wrapper');
-  if (kat && !document.getElementById('mnl-pick')) {
+  if (HOME && kat && !document.getElementById('mnl-pick')) {
     kat.parentNode.insertBefore(el('<section id="mnl-pick" class="mnl"><div class="mnl-wrap"><div class="mnl-eyebrow">Biar Nggak Bingung</div><h3 class="mnl-h">Oleh-oleh Buat Siapa?</h3><p class="mnl-sub">Pilih sesuai yang mau dikasih. Semua paket sudah rapi dalam kemasan, tinggal bawa.</p><div class="mnl-cards">' +
       card('home', 'Keluarga di Kampung', 'Paket lengkap aneka jajanan khas Betawi, cukup buat dinikmati satu rumah.', 'id-11134207-81ztj-mvbjkbijcg7e11@resize_w800_nl.webp', 'andalan', 'jawara') +
       card('brief', 'Kantor &amp; Relasi', 'Hampers dalam tas yang bisa dipakai ulang. Berkesan buat atasan, klien, dan rekan kerja.', 'id-11134207-81ztf-mvbj2tn9mvwm8d@resize_w800_nl.webp', 'blacu', 'goni') +
@@ -165,7 +184,7 @@
 
   /* 4. Cerita singkat */
   var vm = document.querySelector('.visi-misi-section');
-  if (vm && !document.getElementById('mnl-story')) {
+  if (HOME && vm && !document.getElementById('mnl-story')) {
     vm.parentNode.insertBefore(el('<section id="mnl-story" class="mnl"><div class="mnl-wrap"><div class="mnl-story-in"><figure class="mnl-story-ph"><img src="https://cdn.jsdelivr.net/gh/deniardini/toko-checkout@9daadaa32a647e478db446175c2180d6a32bdcf6/assets/mpok-nini-ibu-rohani.webp" alt="Mpok Nini (Ibu Rohani), perajin kue tradisional Betawi" width="560" height="742" loading="lazy" decoding="async"><figcaption>Ibu Rohani &middot; &ldquo;Mpok Nini&rdquo;</figcaption></figure><div class="mnl-story-tx"><div class="mnl-eyebrow">Cerita Kami</div><h3 class="mnl-h">Bawa Pulang Rasa Autentik Betawi</h3><p class="mnl-sub">MPOK NINI merupakan nama sapaan akrab Ibu Rohani, seorang perajin kue tradisional Betawi yang mewariskan resep dan cita rasa autentik dari generasi ke generasi.</p><p class="mnl-sub">Didirikan oleh putra pertamanya, nama &ldquo;MPOK NINI&rdquo; diabadikan sebagai bentuk cinta dan penghormatan kepada sang ibu, sekaligus wujud komitmen kami untuk menjaga dan melestarikan warisan &ldquo;BETAWI PUNYA RASA&rdquo;.</p><div class="mnl-trust"><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1"/><path d="m10 9 1.5 1.5L14.5 7.5"/></svg></i><span><b>Sejak 2011</b><small>15 tahun dipercaya</small></span></div><div><i><svg viewBox="0 0 24 24"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></i><span><b>Halal Indonesia</b><small>Bersertifikat BPJPH</small></span></div><div><i><svg viewBox="0 0 24 24"><path d="M4 11h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z"/><path d="M2 11h20"/><path d="M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></i><span><b>Produksi Tiap Hari</b><small>Fresh dari dapur kami</small></span></div></div><a class="mnl-btn2" href="#" id="mnl-story-more">Baca cerita lengkap</a></div></div><div id="mnl-rev"><div class="mnl-eyebrow">Kata Mereka</div><h3 class="mnl-h">Dibawa Pulang, Dibilang Enak</h3><div class="mnl-revs"><figure class="mnl-rv"><div class="st" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Solusi banget yg cari oleh oleh khas Jakarta. Lengkap, affordable, packaging rapih &amp; bagus. Staff ramah. Best!!!</blockquote><figcaption><b>Rosely N.</b> &middot; Ulasan Google</figcaption></figure><figure class="mnl-rv"><div class="st" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>&hellip;akar kelapanya enak banget gak keras sama sekali dan malah renyah&hellip; Btw saking sukanya, gua penelitian skripsi pake produk Akar Kelapa Mpok Nini</blockquote><figcaption><b>Dewi H.</b> &middot; Ulasan Google</figcaption></figure><figure class="mnl-rv"><div class="st" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>&hellip;gampang cari oleh oleh buat pulkam dan acara kantor. soal rasa gak perlu diragukan lagi the best pokoknya, apalagi packaging nya yg eye catching bgt, gak malu&sup2;in&hellip;</blockquote><figcaption><b>Sopian A.</b> &middot; Ulasan Google</figcaption></figure><figure class="mnl-rv"><div class="st" aria-label="5 dari 5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>&hellip;Kalo mau pesan untuk acara juga bisa banget mau paket yang sesuai atau custome bisa disesuaikan&hellip; Pemesanan dalam jumlah banyak juga bisa banget</blockquote><figcaption><b>Yannis P.</b> &middot; Ulasan Google</figcaption></figure></div><a class="mnl-rev-src" href="https://share.google/il19afbNHrGFcKIjb" target="_blank" rel="noopener">Baca semua ulasan di Google Maps &rsaquo;</a></div></div></section>'), vm);
     var more = document.getElementById('mnl-story-more');
     if (more) more.addEventListener('click', function (e) { e.preventDefault(); var t = document.querySelector('.tentang-kami-container'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -203,8 +222,49 @@
       '<div class="mnl-do-ft"><p>Pesan praktis, oleh-oleh khas Jakarta langsung di tangan!</p><div><a class="mnl-btn" href="#mnl-pick">Pesan Sekarang</a><a class="mnl-btn2" href="' + WA + '" target="_blank" rel="noopener">' + ICO.chat + 'Tanya via WhatsApp</a></div></div>';
   }
 
+  /* 8. Halaman produk: fokus beli */
+  if (ITEM) {
+    var body = document.querySelector('.single-post .post-body');
+    /* Video produk: baris "Video/<link YouTube>" di postingan */
+    var vid = null, vEl = null;
+    [].slice.call(body.querySelectorAll('p,div,span')).some(function (e) {
+      if (e.children.length > 1) return false;
+      var m = (e.textContent || '').trim().match(/^Video\/(\S+)$/i);
+      if (m) { vEl = e; vid = m[1]; return true; }
+      return false;
+    });
+    if (vEl) vEl.style.display = 'none';
+    var yid = vid && (vid.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/) || [])[1];
+    var prev = document.getElementById('previewArea');
+    if (yid && prev && !document.getElementById('mnl-vid')) {
+      var shorts = /shorts\//.test(vid);
+      var title = (document.querySelector('.single-post h1') || {}).textContent || document.title;
+      title = title.replace(/\s+/g, ' ').trim();
+      var gal = prev.parentElement;
+      var vb = el('<div id="mnl-vid" class="mnl' + (shorts ? ' sh' : '') + '"><div class="mnl-eyebrow">Lihat Produknya</div><button type="button" class="mnl-vid-btn" aria-label="Putar video ' + title.replace(/"/g, '') + '"><img src="https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg" alt="Video ' + title.replace(/"/g, '') + '" loading="lazy" decoding="async"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button></div>');
+      gal.parentNode.insertBefore(vb, gal.nextSibling);
+      vb.querySelector('button').addEventListener('click', function () {
+        this.outerHTML = '<div class="mnl-vid-fr"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '?autoplay=1&playsinline=1&rel=0" title="' + title.replace(/"/g, '') + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+      });
+      try {
+        var pub = (document.querySelector('meta[property="article:published_time"]') || {}).content || (document.querySelector('time[datetime]') || {}).getAttribute && document.querySelector('time[datetime]').getAttribute('datetime');
+        var ld = { '@context': 'https://schema.org', '@type': 'VideoObject', name: title, description: 'Video produk ' + title + ' dari MPOK NINI, oleh-oleh khas Jakarta.', thumbnailUrl: ['https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg'], embedUrl: 'https://www.youtube.com/embed/' + yid, contentUrl: 'https://www.youtube.com/watch?v=' + yid };
+        if (pub) ld.uploadDate = pub;
+        var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
+      } catch (x) { }
+    }
+    /* Rating Google di bawah judul */
+    var h1 = document.querySelector('.single-post h1');
+    if (h1 && !document.getElementById('mnl-rate')) {
+      h1.parentNode.insertBefore(el('<a id="mnl-rate" class="mnl" href="https://share.google/il19afbNHrGFcKIjb" target="_blank" rel="noopener"><span class="s">&#9733;&#9733;&#9733;&#9733;&#9733;</span><b>4,9</b> di Google Maps <span class="l">Lihat ulasan &rsaquo;</span></a>'), h1.nextSibling);
+    }
+    /* Produk terkait: tombol ke semua produk */
+    var rp = document.getElementById('related-posts');
+    if (rp && !document.getElementById('mnl-rp-all')) rp.appendChild(el('<div id="mnl-rp-all" class="mnl"><a class="mnl-btn2" href="/search?katalog=1">Lihat Semua Produk &rarr;</a></div>'));
+  }
+
   /* Harga paket selalu ikut data produk terbaru */
-  try {
+  if (HOME) try {
     fetch('/feeds/posts/default?alt=json&max-results=150').then(function (r) { return r.json(); }).then(function (j) {
       var map = {};
       (j.feed.entry || []).forEach(function (e) {
