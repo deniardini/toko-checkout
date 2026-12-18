@@ -125,7 +125,7 @@
         card.addEventListener('dragleave', function () { card.classList.remove('over'); });
         card.addEventListener('drop', function (e) { e.preventDefault(); card.classList.remove('over'); var from = +e.dataTransfer.getData('text/plain'); if (isNaN(from) || cats[from] === c) return; var m = cats.splice(from, 1)[0]; cats.splice(cats.indexOf(c), 0, m); drawCats(); saveOrder(); });
         if (!isOpen) return;
-        var f = document.createElement('form'); f.className = 'catf';
+        var f = document.createElement('form'); f.className = 'a-form catf';
         f.innerHTML = '<div class="g3"><label>Nama<input name="name" value="' + esc(c.name) + '"></label><label>Alamat<input name="slug" value="' + esc(c.slug || '') + '" placeholder="otomatis"></label></div><label class="chk"><input type="checkbox" name="in_menu"' + (+c.in_menu ? ' checked' : '') + '> Tampilkan di menu atas</label><label>Pengantar (tampil di atas daftar produk)</label><div class="rte" data-name="intro">' + (c.intro || '') + '</div><label>Deskripsi di Google<input name="seo_desc" maxlength="160" value="' + esc(c.seo_desc || '') + '"></label><label>Gambar kategori</label><div class="imgslot"></div><div class="a-save sc-save"><button class="btn s">Simpan</button>' + (c.id ? '<button type="button" class="btn s ghost danger">Hapus</button>' : '') + '<span class="cmsg"></span></div>';
         bd.appendChild(f); rte($('.rte', f));
         $('.imgslot', f).appendChild(imageField(c.image, function (v) { c.image = v; }, 1200));
