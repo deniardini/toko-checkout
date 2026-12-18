@@ -101,6 +101,60 @@
     var dp = $('#delpage'); if (dp) dp.onclick = function () { if (confirm('Hapus halaman ini?')) post('/kelola/halaman/ubah', { delete: dp.dataset.id }).then(function () { location.href = '/kelola/halaman'; }); };
   }
 
+  /* ---------- Produk per kategori ---------- */
+  var pg = $('#pgroups');
+  if (pg) {
+    var PC = JSON.parse(pg.dataset.cats || '[]'), PP = JSON.parse(pg.dataset.prods || '[]'), OPEN = {};
+    try { OPEN = JSON.parse(localStorage.getItem('tb_pg_open') || '{}'); } catch (x) {}
+    function keepOpen() { try { localStorage.setItem('tb_pg_open', JSON.stringify(OPEN)); } catch (x) {} }
+    var rpf = function (n) { return 'Rp' + (+n || 0).toLocaleString('id-ID'); };
+    var groups = PC.map(function (c) { return { id: c.id, name: c.name }; });
+    if (PP.some(function (p) { return !PC.some(function (c) { return c.id === p.cat; }); })) groups.push({ id: 0, name: 'Tanpa kategori' });
+    var q = '';
+    function inG(g) { return PP.filter(function (p) { return (g.id ? p.cat === g.id : !PC.some(function (c) { return c.id === p.cat; })); }); }
+    function saveOrd(g) { post('/kelola/produk/urut', { order: inG(g).map(function (p) { return p.id; }) }); }
+    function drawPG() {
+      pg.innerHTML = '';
+      groups.forEach(function (g) {
+        var list = inG(g), shown = q ? list.filter(function (p) { return p.name.toLowerCase().indexOf(q) > -1; }) : list;
+        if (q && !shown.length) return;
+        var open = q ? true : !!OPEN[g.id], ready = list.filter(function (p) { return p.ready; }).length, pub = list.filter(function (p) { return p.pub; }).length;
+        var card = document.createElement('div'); card.className = 'sc pg' + (open ? ' open' : '');
+        card.innerHTML = '<div class="sc-hd"><span class="pg-chev">' + (open ? '▾' : '▸') + '</span><span class="sc-t"><b>' + esc(g.name) + ' <span class="pg-cnt">' + list.length + '</span></b><small>' + pub + ' tayang · ' + ready + ' ready' + (list.length - ready ? ' · ' + (list.length - ready) + ' habis' : '') + '</small></span>' + (g.id ? '<a class="btn s ghost" href="/kelola/produk/ubah?cat=' + g.id + '">+ Produk</a>' : '') + '</div><div class="sc-bd"></div>';
+        pg.appendChild(card);
+        $('.sc-hd', card).onclick = function (e) { if (e.target.closest('a')) return; OPEN[g.id] = !open; keepOpen(); drawPG(); };
+        if (!open) return;
+        var bd = $('.sc-bd', card);
+        if (!list.length) bd.innerHTML = '<p class="muted">Belum ada produk di kategori ini.</p>';
+        shown.forEach(function (p) {
+          var r = document.createElement('div'); r.className = 'pr' + (p.pub ? '' : ' draft');
+          var opts = PC.map(function (c) { return '<option value="' + c.id + '"' + (c.id === p.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+          r.innerHTML = '<span class="sc-h" draggable="true" title="Seret untuk pindah urutan">⠿</span>' + (p.photo ? '<img class="pr-img" src="' + esc(p.photo) + '" alt="">' : '<span class="pr-img"></span>') +
+            '<div class="pr-t"><b>' + esc(p.name) + '</b>' + (p.feat ? ' <span class="pill">Pilihan</span>' : '') + (p.form ? ' <span class="pill">Formulir</span>' : '') + '<small>' + (p.pmax > p.pmin ? rpf(p.pmin) + ' – ' + rpf(p.pmax) : rpf(p.pmin)) + ' · ' + p.nvar + ' ukuran</small></div>' +
+            '<select class="pr-cat" title="Pindah kategori">' + opts + '</select>' +
+            '<label class="pr-sw" title="Ready / Habis"><span class="sw"><input type="checkbox" data-k="ready"' + (p.ready ? ' checked' : '') + '><i></i></span><small>' + (p.ready ? 'Ready' : 'Habis') + '</small></label>' +
+            '<label class="pr-sw" title="Tayang / Draf"><span class="sw"><input type="checkbox" data-k="pub"' + (p.pub ? ' checked' : '') + '><i></i></span><small>' + (p.pub ? 'Tayang' : 'Draf') + '</small></label>' +
+            '<span class="sc-ar"><button type="button" data-a="u" title="Naik">↑</button><button type="button" data-a="d" title="Turun">↓</button></span>' +
+            '<a class="btn s" href="/kelola/produk/ubah?id=' + p.id + '">Ubah</a><a class="btn s ghost" href="/produk/' + esc(p.slug) + '" target="_blank" title="Lihat di web">↗</a>';
+          bd.appendChild(r);
+          $$('input[data-k]', r).forEach(function (cb) { cb.onchange = function () { var on = cb.checked; if (cb.dataset.k === 'ready') { p.ready = on ? 1 : 0; post('/kelola/produk/stok', { id: p.id, ready: on }); } else { p.pub = on ? 1 : 0; post('/kelola/produk/tayang', { id: p.id, on: on }); } drawPG(); }; });
+          $('.pr-cat', r).onchange = function () { var to = +this.value; p.cat = to; OPEN[to] = true; keepOpen(); post('/kelola/produk/pindah', { id: p.id, cat: to }).then(function () { saveOrd(groups.filter(function (x) { return x.id === to; })[0] || g); }); drawPG(); };
+          $('.sc-ar', r).onclick = function (e) { var a = e.target.dataset.a; if (!a) return; var L = inG(g), i = L.indexOf(p), j = a === 'u' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; var other = L[j], ia = PP.indexOf(p), ib = PP.indexOf(other); PP[ia] = other; PP[ib] = p; drawPG(); saveOrd(g); };
+          var h = $('.sc-h', r);
+          h.addEventListener('dragstart', function (e) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(p.id)); r.classList.add('drag'); });
+          h.addEventListener('dragend', function () { r.classList.remove('drag'); });
+          r.addEventListener('dragover', function (e) { e.preventDefault(); r.classList.add('over'); });
+          r.addEventListener('dragleave', function () { r.classList.remove('over'); });
+          r.addEventListener('drop', function (e) { e.preventDefault(); r.classList.remove('over'); var id = +e.dataTransfer.getData('text/plain'), m = PP.filter(function (x) { return x.id === id; })[0]; if (!m || m === p) return; var moved = m.cat !== p.cat; PP.splice(PP.indexOf(m), 1); PP.splice(PP.indexOf(p), 0, m); if (moved) { m.cat = p.cat; post('/kelola/produk/pindah', { id: m.id, cat: p.cat }); } drawPG(); saveOrd(g); });
+        });
+      });
+      if (!pg.children.length) pg.innerHTML = '<p class="muted">Tidak ada produk yang cocok.</p>';
+    }
+    $('#pgq').oninput = function () { q = this.value.trim().toLowerCase(); drawPG(); };
+    $('#pgall').onclick = function () { var all = groups.every(function (g) { return OPEN[g.id]; }); groups.forEach(function (g) { OPEN[g.id] = !all; }); keepOpen(); this.textContent = all ? 'Buka semua' : 'Tutup semua'; drawPG(); };
+    drawPG();
+  }
+
   /* ---------- Kategori ---------- */
   var cb = $('#cats');
   if (cb) {

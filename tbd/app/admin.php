@@ -20,6 +20,9 @@ function admin_route($p) {
     case '/produk/simpan': a_product_save(); return;
     case '/produk/hapus': a_product_delete(); return;
     case '/produk/stok': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_products SET sold_out=?, updated=? WHERE id=?')->execute(array(empty($in['ready']) ? 1 : 0, now(), (int)$in['id'])); json_out(array('ok' => true)); return;
+    case '/produk/urut': $in = json_decode(file_get_contents('php://input'), true) ?: array(); $u = db()->prepare('UPDATE tb_products SET sort=? WHERE id=?'); foreach (array_values((array)$in['order']) as $i => $pid) $u->execute(array($i + 1, (int)$pid)); json_out(array('ok' => true)); return;
+    case '/produk/tayang': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_products SET status=?, updated=? WHERE id=?')->execute(array(!empty($in['on']) ? 'published' : 'draft', now(), (int)$in['id'])); json_out(array('ok' => true)); return;
+    case '/produk/pindah': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_products SET category_id=?, updated=? WHERE id=?')->execute(array((int)$in['cat'], now(), (int)$in['id'])); json_out(array('ok' => true)); return;
     case '/kategori': a_categories(); return;
     case '/halaman': a_pages(); return;
     case '/halaman/ubah': a_page_edit(); return;
@@ -132,15 +135,17 @@ function a_order_status() { $ok = in_array($_POST['status'], array('baru', 'diko
 
 /* ---------------- Produk ---------------- */
 function a_products() {
+  $cats = array(); foreach (categories() as $c) $cats[] = array('id' => (int)$c['id'], 'name' => $c['name'], 'slug' => $c['slug']);
+  $rows = array(); foreach (products('1=1', array(), 'sort, id') as $p) $rows[] = array('id' => (int)$p['id'], 'name' => $p['name'], 'slug' => $p['slug'], 'cat' => (int)$p['category_id'], 'photo' => $p['photo'], 'pmin' => (int)$p['price_min'], 'pmax' => (int)$p['price_max'], 'nvar' => count($p['variants']), 'feat' => (int)$p['featured'], 'form' => $p['mode'] === 'form' ? 1 : 0, 'ready' => empty($p['sold_out']) ? 1 : 0, 'pub' => $p['status'] === 'published' ? 1 : 0);
   a_head('Produk', '/produk');
-  echo '<div class="a-bar"><h1>Produk</h1><a class="btn" href="/kelola/produk/ubah">+ Produk baru</a></div><div class="a-table"><table><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr>';
-  foreach (products('1=1', array(), 'category_id, sort, id') as $p) { $c = category_by('id', $p['category_id']);
-    echo '<tr><td>' . ($p['photo'] ? '<img src="' . h($p['photo']) . '" class="thumb">' : '') . '</td><td><b>' . h($p['name']) . '</b>' . ($p['featured'] ? ' <span class="pill">Pilihan</span>' : '') . ($p['mode'] === 'form' ? ' <span class="pill">Formulir</span>' : '') . '<br><small>' . count($p['variants']) . ' ukuran</small></td><td>' . h($c ? $c['name'] : '—') . '</td><td>' . ($p['price_max'] > $p['price_min'] ? rp($p['price_min']) . ' – ' . rp($p['price_max']) : rp($p['price_min'])) . '</td><td><label class="sw stk" title="Ready / Habis"><input type="checkbox" data-stock="' . (int)$p['id'] . '"' . (empty($p['sold_out']) ? ' checked' : '') . '><i></i></label> <small class="stk-l">' . (empty($p['sold_out']) ? 'Ready' : 'Habis') . '</small></td><td>' . ($p['status'] === 'published' ? 'Tayang' : 'Draf') . '</td><td class="r"><a class="btn s" href="/kelola/produk/ubah?id=' . (int)$p['id'] . '">Ubah</a> <a class="btn s ghost" href="/produk/' . h($p['slug']) . '" target="_blank">Lihat</a></td></tr>'; }
-  echo '</table></div>'; a_foot();
+  echo '<div class="a-bar"><h1>Produk</h1><a class="btn" href="/kelola/produk/ubah">+ Produk baru</a></div>';
+  echo '<div class="pg-tools"><input type="search" id="pgq" placeholder="Cari produk…"><button type="button" class="btn s ghost" id="pgall">Buka semua</button></div>';
+  echo '<p class="muted" style="margin:-4px 0 12px">Produk dikelompokkan per kategori. Klik nama kategori untuk membuka. Seret ⠿ atau ↑↓ untuk urutan tampil di web. Saklar <b>Stok</b> = Ready/Habis, saklar <b>Tayang</b> = tampil/draf.</p>';
+  echo '<div id="pgroups" data-cats="' . h(jenc($cats)) . '" data-prods="' . h(jenc($rows)) . '"></div>'; a_foot();
 }
 function a_product_edit() {
   $p = isset($_GET['id']) ? product_by_id($_GET['id']) : null;
-  if (!$p) $p = array('id' => 0, 'slug' => '', 'name' => '', 'category_id' => categories() ? categories()[0]['id'] : 0, 'tagline' => '', 'description' => '', 'photos' => array(), 'variants' => array(array('name' => '', 'price' => 0)), 'min_qty' => 1, 'mode' => 'cart', 'badge' => '', 'featured' => 0, 'status' => 'published', 'sort' => 0, 'shelf_life' => '', 'seo_title' => '', 'seo_desc' => '');
+  if (!$p) $p = array('id' => 0, 'slug' => '', 'name' => '', 'category_id' => !empty($_GET['cat']) ? (int)$_GET['cat'] : (categories() ? categories()[0]['id'] : 0), 'tagline' => '', 'description' => '', 'photos' => array(), 'variants' => array(array('name' => '', 'price' => 0)), 'min_qty' => 1, 'mode' => 'cart', 'badge' => '', 'featured' => 0, 'status' => 'published', 'sort' => 0, 'shelf_life' => '', 'seo_title' => '', 'seo_desc' => '');
   a_head($p['id'] ? 'Ubah produk' : 'Produk baru', '/produk');
   echo '<div class="a-bar"><h1>' . ($p['id'] ? 'Ubah: ' . h($p['name']) : 'Produk baru') . '</h1>' . ($p['id'] ? '<a class="btn ghost" href="/produk/' . h($p['slug']) . '" target="_blank">Lihat di web ↗</a>' : '') . '</div>';
   echo '<form id="pform" class="a-form" data-kind="product"><input type="hidden" name="id" value="' . (int)$p['id'] . '">';
