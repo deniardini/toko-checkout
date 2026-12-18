@@ -104,6 +104,7 @@
       related: t.relatedCount === 0 ? 0 : (t.relatedCount || 8),
       hours: t.hours || null,
       refInMessage: t.refInMessage !== false,
+      gift: t.giftOption ? Object.assign({ label: 'Kirim sebagai hadiah', hint: 'Penerima berbeda dari pemesan. Alamat di atas diisi alamat penerima.', card: true }, typeof t.giftOption === 'object' ? t.giftOption : {}) : null,
       refDays: num(t.refDays, null, 30),
       titlePrefixRe: t.titlePrefix ? new RegExp('^\\s*' + t.titlePrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-\\u2013|]\\s*', 'i') : null
     };
@@ -458,6 +459,7 @@
         pat.value = store('tk-patokan') || '';
         a.appendChild(field('Patokan (opsional)', pat));
       }
+      if (C.gift) a.appendChild(giftBlock());
     }
     if (state.type === 'takeaway' && C.origins.length) a.appendChild(pickupBlock());
     if (C.schedule.enabled && state.type !== 'ekspedisi') a.appendChild(scheduleBlock());
@@ -472,6 +474,25 @@
     act.appendChild(el('button', { type: 'button', class: 'tk-btn tk-primary', id: 'tk-submit', text: C.submitLabel, onclick: submit }));
     a.appendChild(act);
     if (state.type === 'delivery') setTimeout(initMap, 30);
+  }
+
+  // Kirim sebagai hadiah: penerima berbeda + pesan kartu ucapan.
+  function giftBlock() {
+    var g = C.gift, wrap = el('div', { class: 'tk-field tk-gift' });
+    var cb = el('input', { type: 'checkbox', id: 'tk-gift' });
+    var lab = el('label', { class: 'tk-gift-t', for: 'tk-gift' });
+    lab.appendChild(cb); lab.appendChild(el('span', { text: g.label }));
+    wrap.appendChild(lab);
+    var box = el('div', { class: 'tk-gift-box', id: 'tk-gift-box', style: 'display:none' });
+    box.appendChild(el('div', { class: 'tk-muted', text: g.hint }));
+    var rn = el('input', { type: 'text', id: 'tk-gift-name', class: 'tk-input', placeholder: 'Nama penerima' });
+    rn.addEventListener('input', function () { clearErr('tk-gift-name'); });
+    box.appendChild(field('Nama Penerima', rn));
+    box.appendChild(field('No. HP Penerima (opsional)', el('input', { type: 'tel', id: 'tk-gift-phone', class: 'tk-input', inputmode: 'tel', placeholder: 'Untuk koordinasi kurir' })));
+    if (g.card) box.appendChild(field('Pesan Kartu Ucapan (opsional)', el('textarea', { id: 'tk-gift-msg', class: 'tk-input', rows: '2', maxlength: '200', placeholder: 'cth: Selamat Idul Fitri, mohon maaf lahir dan batin. Dari keluarga Andi.' })));
+    wrap.appendChild(box);
+    cb.addEventListener('change', function () { box.style.display = cb.checked ? '' : 'none'; });
+    return wrap;
   }
 
   // Ambil di Toko dengan beberapa lokasi: pembeli memilih toko pengambilan.
@@ -873,6 +894,8 @@
     if (name.trim().length < 2) { showErr('tk-name', 'Isi nama lengkap ya.'); return; }
     if (!/^08[0-9]{8,12}$/.test(phone)) { showErr('tk-phone', 'Isi No. HP / WhatsApp yang aktif (contoh: 0812xxxxxxx).'); return; }
     if (state.type !== 'takeaway' && addr.trim().length < C.minAddr) { showErr('tk-addr', 'Alamatnya kurang lengkap. Tulis nama jalan/perumahan, nomor rumah, dan RT/RW (cth: Jl. Melati No. 12, RT 03/05).'); return; }
+    var gift = (C.gift && state.type !== 'takeaway' && ($('tk-gift') || {}).checked) ? { name: (($('tk-gift-name') || {}).value || '').trim(), phone: normPhone(($('tk-gift-phone') || {}).value), msg: (($('tk-gift-msg') || {}).value || '').trim() } : null;
+    if (gift && gift.name.length < 2) { showErr('tk-gift-name', 'Isi nama penerima hadiah ya.'); return; }
     if (state.type === 'takeaway' && C.origins.length && state.pickup == null) { showErr('tk-pickup', 'Pilih toko tempat mengambil pesanan.'); return; }
     if (state.payment && payKeys().indexOf(state.payment) < 0) state.payment = null;
     if (payKeys().length && !state.payment) { showErr('tk-pay', 'Pilih metode pembayaran dulu.'); return; }
@@ -929,7 +952,13 @@
     L.push('');
     L.push('Nama: ' + name.trim());
     L.push('No. WA: ' + phone);
-    if (addr) L.push('Alamat: ' + addr.trim());
+    if (gift) {
+      L.push('');
+      L.push('*KIRIM SEBAGAI HADIAH*');
+      L.push('Penerima: ' + gift.name + (gift.phone ? ' (' + gift.phone + ')' : ''));
+      if (gift.msg) L.push('Pesan kartu ucapan: "' + gift.msg + '"');
+    }
+    if (addr) L.push((gift ? 'Alamat Penerima: ' : 'Alamat: ') + addr.trim());
     if (patokan) L.push('Patokan: ' + patokan);
     if (date) L.push((state.type === 'takeaway' ? 'Diambil: ' : 'Dikirim: ') + fmtDate(date) + (time ? ' pukul ' + time : ''));
     if (state.ref && C.refInMessage !== false) L.push('Referral: ' + state.ref);
@@ -947,7 +976,7 @@
     var msg = L.join('\n');
 
     var detail = cart.map(function (it) { return cleanTitle(it.title) + (it.options ? ' (' + it.options + ')' : '') + ' x' + it.qty + ' = ' + rp(it.qty * it.unit) + (it.note ? ' [' + it.note + ']' : ''); }).join('\n');
-    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label, nama: name.trim(), wa: phone, alamat: addr.trim() + (patokan ? ' (Patokan: ' + patokan + ')' : '') + (state.locAddr ? ' [Peta: ' + state.locAddr + ']' : ''), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
+    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label + (gift ? ' (Hadiah)' : ''), nama: name.trim(), wa: phone, alamat: addr.trim() + (patokan ? ' (Patokan: ' + patokan + ')' : '') + (state.locAddr ? ' [Peta: ' + state.locAddr + ']' : ''), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
 
     var sold = cart.slice();
     cart = []; saveCart();
@@ -1073,6 +1102,7 @@
       '.tk-input{width:100%;box-sizing:border-box;border:1px solid #e2cdb0;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:' + D + '}',
       '.tk-input:focus{outline:0;border-color:' + A + ';box-shadow:0 0 0 3px rgba(250,168,25,.25)}', '.tk-input.tk-bad{border-color:' + P + '}',
       '.tk-note{margin-top:6px;font-size:13px;padding:8px 10px}',
+      '.tk-gift{border:1px dashed #E2C98F;border-radius:12px;padding:10px 12px;background:#FFFBF2}', '.tk-gift-t{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}', '.tk-gift-t input{width:18px;height:18px;margin:0}', '.tk-gift-box{margin-top:8px}', '.tk-gift-box .tk-muted{margin-bottom:8px}',
       '.tk-sum{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;font-size:15px}', '.tk-sum strong{color:' + P + ';font-size:17px}',
       '.tk-muted{font-size:12px;color:#8a6a63;margin-top:4px}', '.tk-err{display:none;color:' + P + ';font-size:12.5px;font-weight:600;margin-top:4px}',
       '.tk-step{margin:4px 0 12px;font-size:16px}', '.tk-note-box{background:' + B + ';border-left:3px solid ' + A + ';padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:10px}',
