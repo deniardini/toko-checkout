@@ -169,7 +169,7 @@ function backup_to_drive($name = '') {
   $c = curl_init($hook); curl_setopt_array($c, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => array('Content-Type: application/json'), CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 60));
   $r = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); $err = curl_error($c); curl_close($c);
   $j = json_decode((string)$r, true); $ok = is_array($j) && !empty($j['ok']);
-  set_setting('drive_last', now() . ' · ' . ($ok ? 'berhasil · ' . basename($name) : 'gagal (' . ($err ?: 'kode ' . $code) . ')'));
+  set_setting('drive_last', now() . ' · ' . ($ok ? 'berhasil · ' . basename($name) : 'gagal (' . ($err ?: 'kode ' . $code) . ')')); if ($ok) set_setting('drive_ok_at', now());
   return array($ok, $ok ? 'Terkirim ke Google Drive.' : 'Gagal mengirim ke Google Drive' . ($err ? ': ' . $err : ' (kode ' . $code . ')') . '.');
 }
 
