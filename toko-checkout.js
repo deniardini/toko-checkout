@@ -629,7 +629,7 @@
       var res = (r && r.results) || [];
       var best = res.find(function (x) { return (x.types || []).some(function (t) { return t === 'street_address' || t === 'premise' || t === 'route'; }); }) || res[0];
       if (!best) return '';
-      return best.formatted_address.replace(/,?\s*(Jawa Barat|Daerah Khusus (Ibukota )?Jakarta|DKI Jakarta|Indonesia)\b/gi, '').replace(/,?\s*\d{5}\b/, '').replace(/,\s*,/g, ',').replace(/[,\s]+$/, '');
+      return best.formatted_address.replace(/^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\s*,?\s*/i, '').replace(/,?\s*(Jawa Barat|Daerah Khusus (Ibukota )?Jakarta|DKI Jakarta|Indonesia)\b/gi, '').replace(/,?\s*\d{5}\b/, '').replace(/,\s*,/g, ',').replace(/[,\s]+$/, '');
     });
   }
   // Baca alamat dari titik peta supaya CS/kurir punya nama jalan & kelurahan, bukan cuma koordinat.
