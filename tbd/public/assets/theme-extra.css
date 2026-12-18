@@ -242,3 +242,21 @@ body:has(.tb-staging) .header{top:25px!important}
 #mnl-hero .mnl-leb-chip{display:table!important;margin:0 auto 16px!important}#mnl-hero .mnl-eyebrow{display:flex!important;justify-content:center;margin-top:0}#mnl-hero .mnl-5a-line{display:table!important;margin:16px auto 0!important}
 #mnl-hero .mnl-leb-chip span{margin-right:8px}#mnl-hero .mnl-5a-line b{margin-right:8px}
 #mnl-hero .mnl-wrap:not(.has-orn)::after{display:none!important}#mnl-hero .mnl-wrap:not(.has-orn){padding-top:34px}
+
+/* ===== Pembuka tanpa lengkung + tombol utama kuning (seperti merahnya MPOK NINI) ===== */
+#mnl-hero .mnl-wrap{border:0!important;border-radius:0!important;padding:28px 20px 8px!important}
+#mnl-hero{padding:24px 0 20px!important}
+#mnl-hero + .tb-sec-a + #promo-slider,#sec-banners + #promo-slider{margin-top:4px!important}
+:root{--btn:#FFC21A;--btn-h:#F2B000;--btn-t:#2E140C}
+.mnl-btn,#mnl-hero .mnl-btn,.tb-more .mnl-btn,.mnl-end-in .mnl-btn,.mnl-do-ft .mnl-btn,#mnl-gift .mnl-btn,
+.post .cart-button:not(.detail-button),.mn-btns .cart-button:first-child,.mn-bar button,.product-card a,.tb-slide .bt,.inq .btn{
+  background:var(--btn)!important;color:var(--btn-t)!important;border-color:var(--btn)!important;font-weight:700!important;
+  box-shadow:0 8px 18px -10px rgba(194,140,0,.9)!important}
+.mnl-btn:hover,#mnl-hero .mnl-btn:hover,.tb-more .mnl-btn:hover,.mnl-end-in .mnl-btn:hover,.mnl-do-ft .mnl-btn:hover,#mnl-gift .mnl-btn:hover,
+.post .cart-button:not(.detail-button):hover,.mn-btns .cart-button:first-child:hover,.mn-bar button:hover,.product-card a:hover,.inq .btn:hover{background:var(--btn-h)!important}
+.mnl-btn svg,.post .cart-button svg{color:var(--btn-t)!important;fill:currentColor}
+.cart-button.tk-habis{background:#ddd!important;color:#777!important;box-shadow:none!important}
+#cart-icon{background:var(--btn)!important;color:var(--btn-t)!important}#cart-icon svg{fill:var(--btn-t)!important;color:var(--btn-t)!important}
+#cart-count{background:var(--mn-red)!important;color:#fff!important}
+.discount-badge{background:var(--btn)!important;color:var(--btn-t)!important}
+.mn-dnav a.on,.mn-dnav a:hover{box-shadow:inset 0 -3px 0 var(--btn)!important}
