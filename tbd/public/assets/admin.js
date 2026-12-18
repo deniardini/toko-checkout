@@ -101,6 +101,53 @@
     var dp = $('#delpage'); if (dp) dp.onclick = function () { if (confirm('Hapus halaman ini?')) post('/kelola/halaman/ubah', { delete: dp.dataset.id }).then(function () { location.href = '/kelola/halaman'; }); };
   }
 
+  /* ---------- Halaman & Artikel (lipat) ---------- */
+  var hg = $('#hgroups');
+  if (hg) {
+    var HR = JSON.parse(hg.dataset.rows || '[]'), HO = {}, hq = '';
+    try { HO = JSON.parse(localStorage.getItem('tb_hg_open') || '{}'); } catch (x) {}
+    var HG = [{ k: 'page', n: 'Halaman', add: '/kelola/halaman/ubah', sort: true }, { k: 'article', n: 'Artikel', add: '/kelola/halaman/ubah?kind=article', sort: false }];
+    var hrows = function (g) { var L = HR.filter(function (r) { return r.k === g.k; }); if (!g.sort) L.sort(function (a, b) { return (b.d || '').localeCompare(a.d || '') || b.id - a.id; }); return L; };
+    function drawHG() {
+      hg.innerHTML = '';
+      HG.forEach(function (g) {
+        var L = hrows(g), shown = hq ? L.filter(function (r) { return r.t.toLowerCase().indexOf(hq) > -1; }) : L;
+        if (hq && !shown.length) return;
+        var open = hq ? true : !!HO[g.k], pub = L.filter(function (r) { return r.pub; }).length;
+        var card = document.createElement('div'); card.className = 'sc pg' + (open ? ' open' : '');
+        card.innerHTML = '<div class="sc-hd"><span class="pg-chev">' + (open ? '▾' : '▸') + '</span><span class="sc-t"><b>' + g.n + ' <span class="pg-cnt">' + L.length + '</span></b><small>' + pub + ' tayang' + (L.length - pub ? ' · ' + (L.length - pub) + ' draf' : '') + '</small></span><a class="btn s ghost" href="' + g.add + '">+ ' + g.n + '</a></div><div class="sc-bd"></div>';
+        hg.appendChild(card);
+        $('.sc-hd', card).onclick = function (e) { if (e.target.closest('a')) return; HO[g.k] = !open; try { localStorage.setItem('tb_hg_open', JSON.stringify(HO)); } catch (x) {} drawHG(); };
+        if (!open) return;
+        var bd = $('.sc-bd', card);
+        if (!L.length) bd.innerHTML = '<p class="muted">Belum ada ' + g.n.toLowerCase() + '.</p>';
+        shown.forEach(function (r) {
+          var url = '/' + (g.k === 'article' ? 'artikel' : 'halaman') + '/' + r.slug;
+          var row = document.createElement('div'); row.className = 'pr' + (r.pub ? '' : ' draft');
+          row.innerHTML = (g.sort ? '<span class="sc-h" draggable="true" title="Seret untuk pindah urutan">⠿</span>' : '') + (g.k === 'article' ? (r.img ? '<img class="pr-img" src="' + esc(r.img) + '" alt="">' : '<span class="pr-img"></span>') : '') +
+            '<div class="pr-t"><b>' + esc(r.t) + '</b><small>' + esc(url) + (g.k === 'article' && r.d ? ' · ' + esc(r.d) : '') + '</small></div>' +
+            '<label class="pr-sw" title="Tayang / Draf"><span class="sw"><input type="checkbox"' + (r.pub ? ' checked' : '') + '><i></i></span><small>' + (r.pub ? 'Tayang' : 'Draf') + '</small></label>' +
+            (g.sort ? '<span class="sc-ar"><button type="button" data-a="u" title="Naik">↑</button><button type="button" data-a="d" title="Turun">↓</button></span>' : '') +
+            '<a class="btn s" href="/kelola/halaman/ubah?id=' + r.id + '">Ubah</a><a class="btn s ghost" href="' + esc(url) + '" target="_blank" title="Lihat di web">↗</a>';
+          bd.appendChild(row);
+          $('.pr-sw input', row).onchange = function () { r.pub = this.checked ? 1 : 0; post('/kelola/halaman/tayang', { id: r.id, on: this.checked }); drawHG(); };
+          if (!g.sort) return;
+          var save = function () { post('/kelola/halaman/urut', { order: hrows(g).map(function (x) { return x.id; }) }); };
+          $('.sc-ar', row).onclick = function (e) { var a = e.target.dataset.a; if (!a) return; var LL = hrows(g), i = LL.indexOf(r), j = a === 'u' ? i - 1 : i + 1; if (j < 0 || j >= LL.length) return; var o = LL[j], ia = HR.indexOf(r), ib = HR.indexOf(o); HR[ia] = o; HR[ib] = r; drawHG(); save(); };
+          var h = $('.sc-h', row);
+          h.addEventListener('dragstart', function (e) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(r.id)); row.classList.add('drag'); });
+          h.addEventListener('dragend', function () { row.classList.remove('drag'); });
+          row.addEventListener('dragover', function (e) { e.preventDefault(); row.classList.add('over'); });
+          row.addEventListener('dragleave', function () { row.classList.remove('over'); });
+          row.addEventListener('drop', function (e) { e.preventDefault(); row.classList.remove('over'); var id = +e.dataTransfer.getData('text/plain'), m = HR.filter(function (x) { return x.id === id; })[0]; if (!m || m === r || m.k !== r.k) return; HR.splice(HR.indexOf(m), 1); HR.splice(HR.indexOf(r), 0, m); drawHG(); save(); });
+        });
+      });
+      if (!hg.children.length) hg.innerHTML = '<p class="muted">Tidak ada yang cocok.</p>';
+    }
+    $('#hgq').oninput = function () { hq = this.value.trim().toLowerCase(); drawHG(); };
+    drawHG();
+  }
+
   /* ---------- Menu header ---------- */
   var me = $('#menued');
   if (me) {

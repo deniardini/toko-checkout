@@ -23,6 +23,8 @@ function admin_route($p) {
     case '/produk/urut': $in = json_decode(file_get_contents('php://input'), true) ?: array(); $u = db()->prepare('UPDATE tb_products SET sort=? WHERE id=?'); foreach (array_values((array)$in['order']) as $i => $pid) $u->execute(array($i + 1, (int)$pid)); json_out(array('ok' => true)); return;
     case '/produk/tayang': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_products SET status=?, updated=? WHERE id=?')->execute(array(!empty($in['on']) ? 'published' : 'draft', now(), (int)$in['id'])); json_out(array('ok' => true)); return;
     case '/produk/pindah': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_products SET category_id=?, updated=? WHERE id=?')->execute(array((int)$in['cat'], now(), (int)$in['id'])); json_out(array('ok' => true)); return;
+    case '/halaman/urut': $in = json_decode(file_get_contents('php://input'), true) ?: array(); $u = db()->prepare('UPDATE tb_pages SET sort=? WHERE id=?'); foreach (array_values((array)$in['order']) as $i => $pid) $u->execute(array($i + 1, (int)$pid)); json_out(array('ok' => true)); return;
+    case '/halaman/tayang': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_pages SET status=?, updated=? WHERE id=?')->execute(array(!empty($in['on']) ? 'published' : 'draft', now(), (int)$in['id'])); json_out(array('ok' => true)); return;
     case '/kategori': a_categories(); return;
     case '/halaman': a_pages(); return;
     case '/halaman/ubah': a_page_edit(); return;
@@ -205,10 +207,12 @@ function a_categories() {
 
 /* ---------------- Halaman ---------------- */
 function a_pages() {
+  $rows = array(); foreach (db()->query('SELECT id, kind, slug, title, status, in_menu, sort, published, image FROM tb_pages ORDER BY sort, published DESC, id')->fetchAll() as $pg) $rows[] = array('id' => (int)$pg['id'], 'k' => $pg['kind'], 'slug' => $pg['slug'], 't' => $pg['title'], 'pub' => $pg['status'] === 'published' ? 1 : 0, 'menu' => (int)$pg['in_menu'], 'd' => $pg['published'] ? substr($pg['published'], 0, 10) : '', 'img' => $pg['image']);
   a_head('Halaman', '/halaman');
-  echo '<div class="a-bar"><h1>Halaman & Artikel</h1><span><a class="btn" href="/kelola/halaman/ubah">+ Halaman</a> <a class="btn ghost" href="/kelola/halaman/ubah?kind=article">+ Artikel</a></span></div><div class="a-table"><table><tr><th>Judul</th><th>Alamat</th><th>Menu atas</th><th>Status</th><th></th></tr>';
-  foreach (db()->query('SELECT * FROM tb_pages ORDER BY kind DESC, sort, published DESC, id')->fetchAll() as $pg) echo '<tr><td><b>' . h($pg['title']) . '</b>' . ($pg['kind'] === 'article' ? ' <span class="pill">Artikel</span>' : '') . '</td><td>/' . ($pg['kind'] === 'article' ? 'artikel' : 'halaman') . '/' . h($pg['slug']) . '</td><td>' . ($pg['in_menu'] ? 'Ya' : '—') . '</td><td>' . ($pg['status'] === 'published' ? 'Tayang' : 'Draf') . '</td><td class="r"><a class="btn s" href="/kelola/halaman/ubah?id=' . (int)$pg['id'] . '">Ubah</a></td></tr>';
-  echo '</table></div>'; a_foot();
+  echo '<div class="a-bar"><h1>Halaman & Artikel</h1><span><a class="btn" href="/kelola/halaman/ubah">+ Halaman</a> <a class="btn ghost" href="/kelola/halaman/ubah?kind=article">+ Artikel</a></span></div>';
+  echo '<div class="pg-tools"><input type="search" id="hgq" placeholder="Cari judul…"></div>';
+  echo '<p class="muted" style="margin:-4px 0 12px">Klik kelompok untuk membuka. <b>Halaman</b> = halaman tetap (FAQ, Kontak, Kebijakan…), urutannya bisa diseret ⠿ atau ↑↓. <b>Artikel</b> = tulisan blog, urut dari yang terbaru. Saklar = Tayang / Draf.</p>';
+  echo '<div id="hgroups" data-rows="' . h(jenc($rows)) . '"></div>'; a_foot();
 }
 function a_page_edit() {
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
