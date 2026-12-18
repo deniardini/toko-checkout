@@ -212,11 +212,19 @@ function a_orders() {
 function a_order_status() { $ok = in_array($_POST['status'], array('baru', 'diproses', 'selesai', 'batal'), true); if ($ok) db()->prepare('UPDATE tb_orders SET status=? WHERE id=?')->execute(array($_POST['status'], (int)$_POST['id'])); json_out(array('ok' => $ok)); }
 
 /* ---------------- Produk ---------------- */
+function sync_note($what) {
+  if (setting('sync_auto') !== '1' || !setting('sync_src')) return '';
+  if ($what === 'halaman' && setting('sync_scope', 'all') !== 'all') return '';
+  $src = preg_replace('~^https?://(www\.)?~', '', rtrim(setting('sync_src'), '/'));
+  if (setting('site_mode') === 'public') return '<div class="sync-note on">Web cadangan sedang <b>AKTIF</b> — sinkron otomatis dari ' . h($src) . ' <b>dijeda</b>. Perubahan ' . $what . ' di sini aman dan tidak akan ditimpa.</div>';
+  return '<div class="sync-note">' . ucfirst($what) . ' di web ini <b>disamakan otomatis dengan ' . h($src) . ' setiap malam</b>. Ubah ' . $what . ' di Blogger, jangan di sini — perubahan di sini akan tertimpa. Saklar stok & urutan tampil juga ikut Blogger.</div>';
+}
 function a_products() {
   $cats = array(); foreach (categories() as $c) $cats[] = array('id' => (int)$c['id'], 'name' => $c['name'], 'slug' => $c['slug']);
   $rows = array(); foreach (products('1=1', array(), 'sort, id') as $p) $rows[] = array('id' => (int)$p['id'], 'name' => $p['name'], 'slug' => $p['slug'], 'cat' => (int)$p['category_id'], 'photo' => $p['photo'], 'pmin' => (int)$p['price_min'], 'pmax' => (int)$p['price_max'], 'nvar' => count($p['variants']), 'feat' => (int)$p['featured'], 'form' => $p['mode'] === 'form' ? 1 : 0, 'ready' => empty($p['sold_out']) ? 1 : 0, 'pub' => $p['status'] === 'published' ? 1 : 0);
   a_head('Produk', '/produk');
   echo '<div class="a-bar"><h1>' . (adm_role() === 'cs' ? 'Stok produk' : 'Produk') . '</h1>' . (adm_role() === 'cs' ? '' : '<a class="btn" href="/kelola/produk/ubah">+ Produk baru</a>') . '</div>';
+  echo sync_note('produk');
   echo '<div class="pg-tools"><input type="search" id="pgq" placeholder="Cari produk…"><button type="button" class="btn s ghost" id="pgall">Buka semua</button></div>';
   echo '<p class="muted" style="margin:-4px 0 12px">Produk dikelompokkan per kategori. Klik nama kategori untuk membuka. Seret ⠿ atau ↑↓ untuk urutan tampil di web. Saklar <b>Stok</b> = Ready/Habis, saklar <b>Tayang</b> = tampil/draf.</p>';
   echo '<div id="pgroups" data-role="' . h(adm_role()) . '" data-cats="' . h(jenc($cats)) . '" data-prods="' . h(jenc($rows)) . '"></div>'; a_foot();
@@ -234,6 +242,7 @@ function a_product_edit() {
   if (!$p) $p = array('id' => 0, 'slug' => '', 'name' => '', 'category_id' => !empty($_GET['cat']) ? (int)$_GET['cat'] : (categories() ? categories()[0]['id'] : 0), 'tagline' => '', 'description' => '', 'photos' => array(), 'variants' => array(array('name' => '', 'price' => 0)), 'min_qty' => 1, 'mode' => 'cart', 'badge' => '', 'featured' => 0, 'status' => 'published', 'sort' => 0, 'shelf_life' => '', 'seo_title' => '', 'seo_desc' => '');
   a_head($p['id'] ? 'Ubah produk' : 'Produk baru', '/produk');
   echo '<div class="a-bar"><h1>' . ($p['id'] ? 'Ubah: ' . h($p['name']) : 'Produk baru') . '</h1>' . ($p['id'] ? '<a class="btn ghost" href="/produk/' . h($p['slug']) . '" target="_blank">Lihat di web ↗</a>' : '') . '</div>';
+  echo sync_note('produk');
   echo '<form id="pform" class="a-form" data-kind="product"><input type="hidden" name="id" value="' . (int)$p['id'] . '">';
   echo '<div class="g2"><label>Nama produk<input name="name" value="' . h($p['name']) . '" required></label><label>Kategori<select name="category_id">';
   foreach (categories() as $c) echo '<option value="' . (int)$c['id'] . '"' . ((int)$c['id'] === (int)$p['category_id'] ? ' selected' : '') . '>' . h($c['name']) . '</option>';
@@ -292,6 +301,7 @@ function a_pages() {
   $rows = array(); foreach (db()->query('SELECT id, kind, slug, title, status, in_menu, sort, published, image FROM tb_pages ORDER BY sort, published DESC, id')->fetchAll() as $pg) $rows[] = array('id' => (int)$pg['id'], 'k' => $pg['kind'], 'slug' => $pg['slug'], 't' => $pg['title'], 'pub' => $pg['status'] === 'published' ? 1 : 0, 'menu' => (int)$pg['in_menu'], 'd' => $pg['published'] ? substr($pg['published'], 0, 10) : '', 'img' => $pg['image']);
   a_head('Halaman', '/halaman');
   echo '<div class="a-bar"><h1>Halaman & Artikel</h1><span><a class="btn" href="/kelola/halaman/ubah">+ Halaman</a> <a class="btn ghost" href="/kelola/halaman/ubah?kind=article">+ Artikel</a></span></div>';
+  echo sync_note('halaman & artikel');
   echo '<div class="pg-tools"><input type="search" id="hgq" placeholder="Cari judul…"></div>';
   echo '<p class="muted" style="margin:-4px 0 12px">Klik kelompok untuk membuka. <b>Halaman</b> = halaman tetap (FAQ, Kontak, Kebijakan…), urutannya bisa diseret ⠿ atau ↑↓. <b>Artikel</b> = tulisan blog, urut dari yang terbaru. Saklar = Tayang / Draf.</p>';
   echo '<div id="hgroups" data-rows="' . h(jenc($rows)) . '"></div>'; a_foot();
@@ -391,7 +401,8 @@ function a_backup() {
     $in = json_decode(file_get_contents('php://input'), true) ?: array(); $act = isset($in['act']) ? $in['act'] : '';
     if ($act === 'mode' && in_array($in['mode'], array('private', 'public', 'standby'), true)) { set_setting('site_mode', $in['mode']); json_out(array('ok' => true)); return; }
     if ($act === 'save') { foreach (array('standby_url', 'sync_src', 'sync_prefix', 'sync_auto', 'sync_scope') as $k) if (isset($in[$k])) set_setting($k, trim((string)$in[$k])); if (!setting('cron_key')) set_setting('cron_key', bin2hex(random_bytes(12))); json_out(array('ok' => true)); return; }
-    if ($act === 'sync') { if (!setting('sync_src')) { json_out(array('ok' => false, 'msg' => 'Isi dulu alamat web sumber.')); return; } require_once __DIR__ . '/import.php'; @set_time_limit(0);
+    if ($act === 'sync') { if (!setting('sync_src')) { json_out(array('ok' => false, 'msg' => 'Isi dulu alamat web sumber.')); return; }
+      if (setting('site_mode') === 'public' && empty($in['force'])) { json_out(array('ok' => false, 'ask' => 1, 'msg' => 'Web cadangan sedang AKTIF. Memperbarui dari Blogger akan menimpa harga, foto & deskripsi produk yang diubah selama mode darurat. Tetap lanjutkan?')); return; } require_once __DIR__ . '/import.php'; @set_time_limit(0);
       $log = tb_import_shop(setting('sync_src'), array('strip_prefix' => setting('sync_prefix'), 'keep_featured' => true, 'only' => setting('sync_scope', 'all'))); set_setting('sync_last', now() . ' · manual · ' . count($log) . ' item'); json_out(array('ok' => true, 'n' => count($log), 'log' => array_slice($log, 0, 60))); return; }
     json_out(array('ok' => false)); return;
   }
@@ -411,7 +422,7 @@ function a_backup() {
   echo '<label>Sumber data untuk diperbarui (web Blogger)<input name="sync_src" value="' . h(setting('sync_src')) . '" placeholder="https://www.oleholehjakarta.com"><small class="hint">Produk, harga, foto, artikel & halaman disalin dari web ini.</small></label>';
   echo '<label>Awalan nama produk yang dibuang (opsional)<input name="sync_prefix" value="' . h(setting('sync_prefix')) . '" placeholder="MPOK NINI - "></label>';
   echo '<label>Yang diperbarui<select name="sync_scope"><option value="all"' . (setting('sync_scope', 'all') === 'all' ? ' selected' : '') . '>Semua (produk, harga, foto, artikel, halaman)</option><option value="products"' . (setting('sync_scope') === 'products' ? ' selected' : '') . '>Produk & harga saja</option></select></label>';
-  echo '<label class="chk"><input type="checkbox" name="sync_auto" value="1"' . (setting('sync_auto') === '1' ? ' checked' : '') . '> Perbarui otomatis setiap malam (pukul 02.30 WIB)</label>';
+  echo '<label class="chk"><input type="checkbox" name="sync_auto" value="1"' . (setting('sync_auto') === '1' ? ' checked' : '') . '> Perbarui otomatis setiap malam (pukul 02.30 WIB)</label><p class="muted" style="margin-top:-4px">Saat status <b>Aktifkan (mode darurat)</b>, pembaruan otomatis <b>dijeda sendiri</b> supaya perubahan yang dibuat selama darurat tidak tertimpa. Berjalan lagi saat status kembali ke Siaga.</p>';
   echo '<p class="muted">Terakhir diperbarui: <b>' . h(setting('sync_last') ?: 'belum pernah') . '</b>. Catatan: pembaruan menimpa nama, harga, foto & deskripsi produk dengan isi web sumber. Tampilan beranda, warna & pengaturan tidak ikut berubah.</p>';
   echo '<div class="a-save"><button class="btn" type="submit">Simpan pengaturan</button><button class="btn ghost" type="button" id="bksync">Perbarui sekarang dari web sumber</button><span id="msg"></span></div><pre id="bklog" class="muted" style="white-space:pre-wrap"></pre></form>';
   $bl = backup_list(); $kb = function ($n) { return $n > 1048576 ? number_format($n / 1048576, 1, ',', '.') . ' MB' : max(1, round($n / 1024)) . ' KB'; };

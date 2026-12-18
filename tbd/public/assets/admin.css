@@ -171,3 +171,4 @@ html.night img,html.night iframe,html.night video,html.night .pr-img,html.night 
 .ac-card{margin-bottom:16px}.ac-card h2{margin-top:0}.ac-h3{font-size:14px;margin:18px 0 0;color:#5E4536}
 .a-who{margin:0 16px 10px;padding:10px 12px;border-radius:10px;background:#F6F2EC;font-size:12.5px;color:#6E5444}
 body.role-cs .pr .sc-h,body.role-cs .pr .sc-ar,body.role-cs .pr-cat,body.role-cs .pr-sw:has(input[data-k=pub]),body.role-cs .pg .sc-hd .btn{display:none!important}
+.sync-note{background:#FFF8EA;border:1px solid #EAD9B8;border-left:4px solid #D9A441;border-radius:10px;padding:10px 12px;font-size:13px;color:#5b4a3f;margin:0 0 12px;line-height:1.5}.sync-note.on{background:#EEF6F0;border-color:#cfe5d5;border-left-color:#6E9A7B}

@@ -129,6 +129,7 @@ function cron_sync() {
   if (!setting('cron_key') || !hash_equals(setting('cron_key'), (string)(isset($_GET['k']) ? $_GET['k'] : ''))) { http_response_code(403); echo 'no'; return; }
   $bl = setting('backup_last'); if (!$bl || strtotime($bl) < time() - 20 * 3600) { list($bok, $bn) = backup_make(); echo ($bok ? 'cadangan ok ' : 'cadangan gagal ') . $bn . "\n"; }
   if (setting('sync_auto') !== '1' || !setting('sync_src')) { echo 'skip'; return; }
+  if (setting('site_mode') === 'public') { echo 'skip: web sedang aktif, sinkron otomatis dijeda'; return; }
   require_once __DIR__ . '/import.php';
   $log = tb_import_shop(setting('sync_src'), array('strip_prefix' => setting('sync_prefix'), 'keep_featured' => true, 'only' => setting('sync_scope', 'all')));
   set_setting('sync_last', now() . ' · otomatis · ' . count($log) . ' item'); echo 'ok ' . count($log);
