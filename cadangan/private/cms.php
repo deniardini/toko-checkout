@@ -51,6 +51,7 @@ function cms_list() {
       . '<td><span class="pill" style="background:' . $bd[0] . ';color:' . $bd[1] . '">' . $bd[2] . '</span></td><td>';
     if ($it['state'] !== 'dihapus') echo '<a class="btn" style="padding:6px 10px" href="/_cadangan/produk/edit?k=' . h($it['key']) . '">Ubah</a> ';
     if ($isProd && $it['state'] !== 'dihapus') echo '<a class="btn ghost" style="padding:6px 10px" href="/_cadangan/produk/edit?dup=' . h($it['key']) . '">Duplikat</a> ';
+    if ($it['state'] === 'diubah') echo '<form method="post" action="/_cadangan/produk/hapus" style="display:inline" onsubmit="return confirm(\'Sembunyikan produk ini dari web cadangan?\')"><input type="hidden" name="csrf" value="' . h($c) . '"><input type="hidden" name="k" value="' . h($it['key']) . '"><button class="btn ghost" style="padding:6px 10px">Hapus</button></form> ';
     echo '<form method="post" action="/_cadangan/produk/' . ($it['state'] === 'blogger' ? 'hapus' : 'pulihkan') . '" style="display:inline" onsubmit="return confirm(this.dataset.q)" data-q="' . h($it['state'] === 'blogger' ? 'Sembunyikan produk ini dari web cadangan?' : ($it['row'] && !$it['row']['blogger_id'] ? 'Hapus produk baru ini?' : 'Buang ubahan dan kembali ke versi Blogger?')) . '">'
       . '<input type="hidden" name="csrf" value="' . h($c) . '"><input type="hidden" name="k" value="' . h($it['key']) . '"><button class="btn ghost" style="padding:6px 10px">' . ($it['state'] === 'blogger' ? 'Hapus' : ($it['row'] && !$it['row']['blogger_id'] ? 'Hapus' : 'Kembalikan')) . '</button></form>';
     echo '</td></tr>';
@@ -145,7 +146,7 @@ function build(){
  var tg=document.getElementById('tg');if(tg&&tag)tag.textContent=tg.value;
  var title=document.getElementById('t').value.trim();
  if(main&&photos[0]){main.setAttribute('src',big(photos[0]));main.setAttribute('alt',title);}
- if(thumbs.length){var par=thumbs[0].parentNode,proto=thumbs[0];thumbs.forEach(function(t){t.remove();});thumbs=photos.map(function(s){var c=proto.cloneNode(true);c.setAttribute('src',small(s));par.appendChild(c);return c;});}
+ if(thumbs.length){var par=thumbs[0].parentNode,proto=thumbs[0];thumbs.forEach(function(t){t.remove();});thumbs=photos.map(function(s){var c=proto.cloneNode(true);c.setAttribute('src',small(s));c.setAttribute('alt',title.replace(/^MPOK NINI\s*-\s*/,''));par.appendChild(c);return c;});}
  if(dStart){descNodes.forEach(function(n){n.remove();});var tmp=doc.createElement('div');tmp.innerHTML=area.innerHTML;var ref=dStart.nextSibling;descNodes=[];while(tmp.firstChild){descNodes.push(tmp.firstChild);dStart.parentNode.insertBefore(tmp.firstChild,ref);}}
  return B.innerHTML;
 }
