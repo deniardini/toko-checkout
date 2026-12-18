@@ -472,10 +472,19 @@
     var s = C.schedule, box = el('div', { class: 'tk-row2' });
     var now = new Date(); var min = new Date(now.getTime() + (s.minDateOffset || 0) * 86400000);
     var dmin = min.getFullYear() + '-' + pad(min.getMonth() + 1) + '-' + pad(min.getDate());
-    var date = el('input', { type: 'date', id: 'tk-date', class: 'tk-input', min: dmin, value: dmin });
     var later = new Date(now.getTime() + (s.minTimeOffset || 0) * 60000);
     var tdef = (s.minDateOffset || 0) === 0 ? pad(later.getHours()) + ':' + pad(later.getMinutes()) : (s.defaultTime || '10:00');
+    var dval = dmin, hh = C.hours;
+    // Di luar jam operasional: geser ke jam buka (pagi ini) atau besok.
+    if (hh && hh.open && hh.close && (s.minDateOffset || 0) === 0) {
+      if (tdef > hh.close) { var tm = new Date(now.getTime() + 86400000); dval = tm.getFullYear() + '-' + pad(tm.getMonth() + 1) + '-' + pad(tm.getDate()); tdef = s.defaultTime && s.defaultTime >= hh.open ? s.defaultTime : hh.open; }
+      else if (tdef < hh.open) tdef = hh.open;
+    }
+    var date = el('input', { type: 'date', id: 'tk-date', class: 'tk-input', min: dmin, value: dval });
     var time = el('input', { type: 'time', id: 'tk-time', class: 'tk-input', value: tdef });
+    if (hh && hh.open && hh.close) { time.setAttribute('min', hh.open); time.setAttribute('max', hh.close); }
+    time.addEventListener('input', function () { clearErr('tk-time'); });
+    date.addEventListener('input', function () { clearErr('tk-time'); });
     box.appendChild(field(state.type === 'takeaway' ? 'Tanggal Ambil' : (s.dateLabel || 'Tanggal Kirim'), date));
     box.appendChild(field(state.type === 'takeaway' ? 'Jam Ambil' : (s.timeLabel || 'Jam Kirim'), time));
     var wrap = el('div'); wrap.appendChild(box);
@@ -852,6 +861,11 @@
       return;
     }
     var date = ($('tk-date') || {}).value || '', time = ($('tk-time') || {}).value || '';
+    if (date && time) {
+      var hh = C.hours, now = new Date(), when = new Date(date + 'T' + time + ':00');
+      if (when.getTime() < now.getTime() - 5 * 60000) { showErr('tk-time', 'Waktu sudah lewat. Pilih jam yang akan datang ya.'); return; }
+      if (hh && hh.open && hh.close && (time < hh.open || time > hh.close)) { showErr('tk-time', 'Pilih jam antara ' + hh.open.replace(':', '.') + '–' + hh.close.replace(':', '.') + ' WIB (jam operasional toko).'); return; }
+    }
     var patokan = state.type === 'delivery' ? (($('tk-patokan') || {}).value || '').trim() : '';
     store('tk-name', name.trim()); store('tk-phone', phone); if (addr) store('tk-addr-' + state.type, addr);
     if (state.type === 'delivery') store('tk-patokan', patokan || null);
@@ -912,7 +926,7 @@
     var a = area();
     if (a) {
       a.innerHTML = '';
-      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">' + ico('check', 44) + '</div><p><b>Pesanan siap dikirim!</b><br>WhatsApp akan terbuka. Tekan <b>Kirim</b> di WhatsApp supaya pesanan masuk ke CS kami.</p>' + (C.payAfterConfirm ? '<ol class="tk-steps" style="text-align:left;margin:10px auto 0;max-width:340px;padding-left:20px;font-size:13px;line-height:1.6"><li>Kirim pesanan lewat WhatsApp</li><li>CS cek stok &amp; konfirmasi total final</li><li>Bayar sesuai total dari CS, kirim bukti bayar</li><li>Pesanan diproses &amp; dikirim</li></ol>' : '')));
+      a.appendChild(el('div', { class: 'tk-empty' }, '<div class="tk-empty-ic">' + ico('check', 44) + '</div><p><b>Pesanan siap dikirim!</b><br>WhatsApp akan terbuka. Tekan <b>Kirim</b> di WhatsApp supaya pesanan masuk ke CS kami.</p>' + (C.payAfterConfirm ? '<div class="tk-steps" style="text-align:left;margin:10px auto 0;max-width:340px;font-size:13px;line-height:1.7"><div><b>1.</b> Tekan Kirim di WhatsApp</div><div><b>2.</b> CS cek stok &amp; kirim total final</div><div><b>3.</b> Bayar sesuai total dari CS, kirim bukti bayar</div><div><b>4.</b> Pesanan diproses &amp; dikirim</div></div>' : '')));
       a.appendChild(el('a', { class: 'tk-btn tk-green tk-block', href: url, target: '_blank', rel: 'noopener', text: 'Buka WhatsApp' }));
       a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: 'Tutup', onclick: hideCart }));
     }
