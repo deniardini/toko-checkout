@@ -105,18 +105,35 @@
   var cb = $('#cats');
   if (cb) {
     var cats = JSON.parse(cb.dataset.cats || '[]');
+    var openC = null;
+    function saveOrder() { post('/kelola/kategori', { order: cats.filter(function (c) { return c.id; }).map(function (c) { return c.id; }) }); }
     function drawCats() {
       cb.innerHTML = '';
-      cats.forEach(function (c) {
-        var f = document.createElement('form'); f.className = 'a-form catf';
-        f.innerHTML = '<div class="g3"><label>Nama<input name="name" value="' + esc(c.name) + '"></label><label>Alamat<input name="slug" value="' + esc(c.slug || '') + '" placeholder="otomatis"></label><label>Urutan<input type="number" name="sort" value="' + esc(c.sort || 0) + '"></label></div><label class="chk"><input type="checkbox" name="in_menu"' + (+c.in_menu ? ' checked' : '') + '> Tampilkan di menu atas</label><label>Pengantar (tampil di atas daftar produk)</label><div class="rte" data-name="intro">' + (c.intro || '') + '</div><label>Deskripsi di Google<input name="seo_desc" maxlength="160" value="' + esc(c.seo_desc || '') + '"></label><label>Gambar kategori</label><div class="imgslot"></div><div class="a-save"><button class="btn s">Simpan</button>' + (c.id ? '<button type="button" class="btn s ghost danger">Hapus</button>' : '') + '<span class="cmsg"></span></div>';
-        cb.appendChild(f); rte($('.rte', f));
+      cats.forEach(function (c, idx) {
+        var on = +c.in_menu === 1, isOpen = openC === c;
+        var card = document.createElement('div'); card.className = 'sc' + (on ? '' : ' off') + (isOpen ? ' open' : '');
+        card.innerHTML = '<div class="sc-hd"><span class="sc-h" draggable="true" title="Seret untuk pindah urutan">⠿</span><span class="sc-n">' + (idx + 1) + '</span><span class="sc-t"><b>' + esc(c.name || 'Kategori baru') + '</b><small>' + (c.id ? esc((c.n || 0) + ' produk · /kategori/' + (c.slug || '') + (on ? '' : ' · tidak tampil di menu')) : 'Belum disimpan') + '</small></span><span class="sc-ar"><button type="button" data-a="u" title="Naik">↑</button><button type="button" data-a="d" title="Turun">↓</button></span>' + (c.id ? '<label class="sw" title="Tampil / sembunyi di menu atas"><input type="checkbox"' + (on ? ' checked' : '') + '><i></i></label>' : '') + '</div><div class="sc-bd"></div>';
+        cb.appendChild(card);
+        var hd = $('.sc-hd', card), bd = $('.sc-bd', card);
+        var sw = $('.sw input', hd); if (sw) sw.onchange = function () { c.in_menu = this.checked ? 1 : 0; post('/kelola/kategori', { menu: c.id, on: this.checked }); drawCats(); };
+        $('.sc-ar', hd).onclick = function (e) { var a = e.target.dataset.a; if (!a) return; e.stopPropagation(); var i = cats.indexOf(c), j = a === 'u' ? i - 1 : i + 1; if (j < 0 || j >= cats.length) return; cats.splice(j, 0, cats.splice(i, 1)[0]); drawCats(); saveOrder(); };
+        hd.onclick = function (e) { if (e.target.closest('.sw') || e.target.closest('.sc-ar') || e.target.closest('.sc-h')) return; openC = isOpen ? null : c; drawCats(); };
+        var hdl = $('.sc-h', hd);
+        hdl.addEventListener('dragstart', function (e) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx)); card.classList.add('drag'); });
+        hdl.addEventListener('dragend', function () { card.classList.remove('drag'); });
+        card.addEventListener('dragover', function (e) { e.preventDefault(); card.classList.add('over'); });
+        card.addEventListener('dragleave', function () { card.classList.remove('over'); });
+        card.addEventListener('drop', function (e) { e.preventDefault(); card.classList.remove('over'); var from = +e.dataTransfer.getData('text/plain'); if (isNaN(from) || cats[from] === c) return; var m = cats.splice(from, 1)[0]; cats.splice(cats.indexOf(c), 0, m); drawCats(); saveOrder(); });
+        if (!isOpen) return;
+        var f = document.createElement('form'); f.className = 'catf';
+        f.innerHTML = '<div class="g3"><label>Nama<input name="name" value="' + esc(c.name) + '"></label><label>Alamat<input name="slug" value="' + esc(c.slug || '') + '" placeholder="otomatis"></label></div><label class="chk"><input type="checkbox" name="in_menu"' + (+c.in_menu ? ' checked' : '') + '> Tampilkan di menu atas</label><label>Pengantar (tampil di atas daftar produk)</label><div class="rte" data-name="intro">' + (c.intro || '') + '</div><label>Deskripsi di Google<input name="seo_desc" maxlength="160" value="' + esc(c.seo_desc || '') + '"></label><label>Gambar kategori</label><div class="imgslot"></div><div class="a-save sc-save"><button class="btn s">Simpan</button>' + (c.id ? '<button type="button" class="btn s ghost danger">Hapus</button>' : '') + '<span class="cmsg"></span></div>';
+        bd.appendChild(f); rte($('.rte', f));
         $('.imgslot', f).appendChild(imageField(c.image, function (v) { c.image = v; }, 1200));
-        f.onsubmit = function (e) { e.preventDefault(); var d = { id: c.id || 0, image: c.image || '', intro: $('.rte', f)._val() }; $$('input[name]', f).forEach(function (x) { d[x.name] = x.type === 'checkbox' ? x.checked : x.value; }); post('/kelola/kategori', d).then(function (j) { $('.cmsg', f).textContent = j.ok ? 'Tersimpan ✓' : j.msg; if (j.ok && !c.id) location.reload(); }); };
+        f.onsubmit = function (e) { e.preventDefault(); var d = { id: c.id || 0, image: c.image || '', intro: $('.rte', f)._val(), sort: cats.indexOf(c) + 1 }; $$('input[name]', f).forEach(function (x) { d[x.name] = x.type === 'checkbox' ? x.checked : x.value; }); post('/kelola/kategori', d).then(function (j) { $('.cmsg', f).textContent = j.ok ? 'Tersimpan ✓' : j.msg; if (j.ok) { if (!c.id) return location.reload(); c.name = d.name; c.slug = d.slug || c.slug; c.in_menu = d.in_menu ? 1 : 0; c.intro = d.intro; c.seo_desc = d.seo_desc; $('.sc-t b', card).textContent = d.name; } }); };
         var dl = $('.danger', f); if (dl) dl.onclick = function () { if (confirm('Hapus kategori ini?')) post('/kelola/kategori', { delete: c.id }).then(function (j) { if (j.ok) location.reload(); else alert(j.msg); }); };
       });
     }
-    $('#addcat').onclick = function () { cats.push({ name: '', intro: '' }); drawCats(); window.scrollTo(0, document.body.scrollHeight); };
+    $('#addcat').onclick = function () { var n = { name: '', intro: '', in_menu: 1 }; cats.push(n); openC = n; drawCats(); window.scrollTo(0, document.body.scrollHeight); };
     drawCats();
   }
 

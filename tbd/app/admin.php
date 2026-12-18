@@ -181,6 +181,8 @@ function a_product_delete() { db()->prepare('DELETE FROM tb_products WHERE id=?'
 function a_categories() {
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $in = json_decode(file_get_contents('php://input'), true) ?: array();
+    if (isset($in['order']) && is_array($in['order'])) { $u = db()->prepare('UPDATE tb_categories SET sort=? WHERE id=?'); foreach (array_values($in['order']) as $i => $cid) $u->execute(array($i + 1, (int)$cid)); json_out(array('ok' => true)); return; }
+    if (isset($in['menu'])) { db()->prepare('UPDATE tb_categories SET in_menu=? WHERE id=?')->execute(array(!empty($in['on']) ? 1 : 0, (int)$in['menu'])); json_out(array('ok' => true)); return; }
     if (!empty($in['delete'])) { $c = db()->prepare('SELECT COUNT(*) FROM tb_products WHERE category_id=?'); $c->execute(array((int)$in['delete'])); if ($c->fetchColumn()) { json_out(array('ok' => false, 'msg' => 'Kategori masih berisi produk. Pindahkan produknya dulu.')); return; } db()->prepare('DELETE FROM tb_categories WHERE id=?')->execute(array((int)$in['delete'])); json_out(array('ok' => true)); return; }
     $name = trim((string)$in['name']); if ($name === '') { json_out(array('ok' => false, 'msg' => 'Nama wajib diisi.')); return; }
     $id = (int)$in['id']; $slug = slugify($in['slug'] ?: $name);
@@ -189,7 +191,9 @@ function a_categories() {
     else db()->prepare('INSERT INTO tb_categories (slug, name, intro, image, sort, in_menu, seo_desc) VALUES (?,?,?,?,?,?,?)')->execute($f);
     json_out(array('ok' => true)); return;
   }
-  a_head('Kategori', '/kategori'); echo '<div class="a-bar"><h1>Kategori</h1><button class="btn" id="addcat">+ Kategori baru</button></div><div id="cats" data-cats="' . h(jenc(categories())) . '"></div>'; a_foot();
+  $cats = categories(); $cnt = array(); foreach (db()->query('SELECT category_id, COUNT(*) n FROM tb_products GROUP BY category_id') as $r) $cnt[(int)$r['category_id']] = (int)$r['n'];
+  foreach ($cats as &$c) $c['n'] = isset($cnt[(int)$c['id']]) ? $cnt[(int)$c['id']] : 0; unset($c);
+  a_head('Kategori', '/kategori'); echo '<div class="a-bar"><h1>Kategori</h1><button class="btn" id="addcat">+ Kategori baru</button></div><p class="muted" style="margin:-6px 0 14px">Klik nama kategori untuk membuka isinya. Seret ⠿ atau pakai ↑↓ untuk mengatur urutan di menu. Tombol geser = tampil / sembunyi di menu atas.</p><div id="cats" data-cats="' . h(jenc($cats)) . '"></div>'; a_foot();
 }
 
 /* ---------------- Halaman ---------------- */
