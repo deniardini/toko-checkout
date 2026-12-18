@@ -61,6 +61,8 @@ Kalau `TOKO_CONFIG` tidak diisi, skrip memakai pengaturan lama dari tema (`waNum
 | `titlePrefix` | awalan judul yang disembunyikan di keranjang, mis. `'MPOK NINI'` |
 | `colors` | `{ primary, accent, dark, soft, green }` |
 | `siblingStores` | `[{ name, url, lat, lng }]` toko lain satu grup; pembeli diberi saran bila titik antarnya jauh lebih dekat ke toko itu |
+| `hidePayDetail` | default `true`: QRIS/rekening tidak tampil di web, dikirim CS bersama total final (`false` untuk menampilkan) |
+| `payments.<kunci>.onSite` / `.types` | mis. `kasir: { title: 'BAYAR DI TOKO', onSite: true, types: ['takeaway'] }` |
 | `minAddressLength` | minimal karakter alamat (default 15) |
 
 ### Google Form (catat pesanan ke Sheet)

@@ -93,6 +93,7 @@
       submitLabel: t.submitLabel || 'Pesan Sekarang',
       ongkirEstimate: t.ongkirEstimate !== false,
       payAfterConfirm: t.payAfterConfirm !== false,
+      hidePayDetail: t.hidePayDetail !== false,
       ongkirNote: t.ongkirNote || 'Ongkir final mengikuti tarif aktual kurir/ojek online saat pengiriman, dikonfirmasi CS sebelum pembayaran.',
       testMode: !!t.testMode || testFlag(),
       floatingWA: t.floatingWA !== undefined ? t.floatingWA : (w.floatingWAConfig || null),
@@ -484,20 +485,28 @@
     wrap.appendChild(el('div', { class: 'tk-label', text: 'Metode Pembayaran' }));
     var row = el('div', { class: 'tk-pays', id: 'tk-pay' });
     var info = el('div', { class: 'tk-payinfo', id: 'tk-payinfo' });
-    Object.keys(C.payments).forEach(function (k) {
+    payKeys().forEach(function (k) {
       var p = C.payments[k];
       var b = el('button', { type: 'button', class: 'tk-pay' + (state.payment === k ? ' on' : ''), text: p.title || k, onclick: function () {
         state.payment = k; clearErr('tk-pay');
         qsa('.tk-pay', row).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
-        info.innerHTML = payNote() + payInstruction(p.instruction || '');
+        info.innerHTML = payInfo(p);
       } });
       row.appendChild(b);
     });
     wrap.appendChild(row);
     wrap.appendChild(info);
     wrap.appendChild(el('div', { class: 'tk-err', id: 'tk-pay-err' }));
-    if (state.payment && C.payments[state.payment]) info.innerHTML = payNote() + payInstruction(C.payments[state.payment].instruction || '');
+    if (state.payment && C.payments[state.payment]) info.innerHTML = payInfo(C.payments[state.payment]);
     return wrap;
+  }
+  // Metode bayar yang berlaku untuk jenis pesanan ini (opsi `types: ['takeaway']` membatasi, mis. Bayar di Toko).
+  function payKeys() { return Object.keys(C.payments).filter(function (k) { var t = C.payments[k].types; return !t || t.indexOf(state.type) >= 0; }); }
+  function payInfo(p) {
+    if (p.onSite) return '<div class="tk-note-box" style="margin:0 0 8px">' + esc(p.note || 'Bayar langsung di kasir saat mengambil pesanan.') + '</div>';
+    // Bila bayar setelah konfirmasi CS, detail QRIS/rekening tidak ditampilkan di web: dikirim CS bersama total final.
+    if (C.payAfterConfirm && C.hidePayDetail) return '<div class="tk-note-box" style="margin:0 0 8px">' + esc((p.title || 'Pembayaran') + ': detail pembayaran dikirim CS kami lewat WhatsApp bersama total final, setelah stok dan ongkir dicek. Mohon bayar setelah menerima total final ya.') + '</div>';
+    return payNote() + payInstruction(p.instruction || '');
   }
   // Alur bayar: pesan dulu, CS konfirmasi stok & total final, baru bayar.
   function payNote() {
@@ -819,7 +828,8 @@
     if (name.trim().length < 2) { showErr('tk-name', 'Isi nama lengkap ya.'); return; }
     if (!/^08[0-9]{8,12}$/.test(phone)) { showErr('tk-phone', 'Isi No. HP / WhatsApp yang aktif (contoh: 0812xxxxxxx).'); return; }
     if (state.type !== 'takeaway' && addr.trim().length < C.minAddr) { showErr('tk-addr', 'Alamatnya kurang lengkap. Tulis nama jalan/perumahan, nomor rumah, dan RT/RW (cth: Jl. Melati No. 12, RT 03/05).'); return; }
-    if (Object.keys(C.payments).length && !state.payment) { showErr('tk-pay', 'Pilih metode pembayaran dulu.'); return; }
+    if (state.payment && payKeys().indexOf(state.payment) < 0) state.payment = null;
+    if (payKeys().length && !state.payment) { showErr('tk-pay', 'Pilih metode pembayaran dulu.'); return; }
     if (state.type === 'delivery' && state.loc && C.googleMapsKey && !state.geoDone) {
       var sb = $('tk-submit'); if (sb) { sb.disabled = true; sb.textContent = 'Menyiapkan pesanan…'; }
       var ll = state.loc;
@@ -860,7 +870,8 @@
       L.push('_' + C.ongkirNote + '_');
     } else L.push('*Total Bayar: ' + rp(tt.total) + '*');
     L.push('Pembayaran: ' + pay);
-    if (C.payAfterConfirm) L.push('Status: *BELUM DIBAYAR* (menunggu konfirmasi CS)');
+    if (state.payment && C.payments[state.payment] && C.payments[state.payment].onSite) L.push('Status: *BAYAR DI TOKO* saat pengambilan (menunggu konfirmasi CS)');
+    else if (C.payAfterConfirm) L.push('Status: *BELUM DIBAYAR* (menunggu konfirmasi CS)');
     L.push('');
     L.push('Nama: ' + name.trim());
     L.push('No. WA: ' + phone);
