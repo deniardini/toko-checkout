@@ -61,6 +61,25 @@
     '.mnl-story-in .mnl-h{font-size:clamp(24px,4.6vw,32px)}',
     '.mnl-story-in p.mnl-sub{margin:10px auto 0}',
     '.mnl-story-in .mnl-btn2{margin-top:14px}',
+    '.visi-misi-section .misi-card.mnl-do{background:#fff!important;border:1px solid #F0E2C6!important;border-radius:20px!important;padding:24px 24px 22px!important;box-shadow:0 8px 24px rgba(89,35,30,.06)!important;text-align:left;max-width:1000px;margin:0 auto;position:relative;overflow:hidden}',
+    '.mnl-do:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#8E0B0B,#B8740A,#8E0B0B)}',
+    '.mnl-do:after{display:none!important}',
+    '.mnl-do-hd{display:flex;align-items:center;gap:14px}',
+    '.mnl-do-hd>i{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:#FFF4E0;border:1px solid #EAD6AE;display:flex;align-items:center;justify-content:center}',
+    '.mnl-do svg{width:24px;height:24px;fill:none;stroke:#CC0000;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+    '.mnl-do h4{font-family:Philosopher,Georgia,serif!important;font-size:clamp(22px,4.2vw,28px)!important;color:#8E0B0B!important;margin:2px 0 0!important;padding:0!important;border:0!important;line-height:1.2}',
+    '.mnl-do h4:before,.mnl-do h4:after{display:none!important}',
+    '.mnl-do-intro{margin:14px 0 0!important;font-size:14.5px!important;line-height:1.7!important;color:#5A3A33!important;text-align:left!important}',
+    '.mnl-do-intro strong{color:#CC0000}',
+    '.mnl-do-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}',
+    '.mnl-do-grid>div{background:#FFFCF6;border:1px solid #F0E2C6;border-radius:14px;padding:14px}',
+    '.mnl-do-grid i{display:flex;width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid #F0E2C6;align-items:center;justify-content:center;margin-bottom:10px}',
+    '.mnl-do-grid svg{width:21px;height:21px}',
+    '.mnl-do-grid b{display:block;font-size:14px;color:#8E0B0B;margin-bottom:3px}',
+    '.mnl-do-grid span{display:block;font-size:12.5px;line-height:1.5;color:#6B4E45}',
+    '.mnl-do-ft{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px dashed #EAD6AE}',
+    '.mnl-do-ft p{margin:0!important;font-weight:600;color:#3B1D17;font-size:14px}',
+    '.mnl-do-ft>div{display:flex;gap:8px;flex-wrap:wrap}',
     '.mnl-trust{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 6px;background:#fff;border:1px solid #EAD6AE;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(142,11,11,.06);position:relative}',
     '.mnl-trust:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#8E0B0B,#B8740A,#8E0B0B)}',
     '.mnl-trust>div{display:flex;align-items:center;gap:10px;padding:14px 12px 12px;text-align:left}',
@@ -111,7 +130,7 @@
     '.mnl-steps-wa a{color:#CC0000!important;font-weight:600}',
     '.visi-misi-section .visi-card{display:none!important}',
     '.visi-misi-section .visi-misi-grid{grid-template-columns:1fr!important;max-width:820px;margin-left:auto;margin-right:auto}',
-    '@media(max-width:820px){.mnl-shelf ul{grid-template-columns:repeat(3,1fr)}.mnl-trust>div{flex-direction:column;justify-content:flex-start;text-align:center;gap:7px;padding:16px 6px 13px}.mnl-trust i{flex:0 0 auto}.mnl-trust b{font-size:12.5px;word-break:normal;overflow-wrap:normal;hyphens:none}.mnl-trust small{font-size:10.5px}.mnl-story-in{grid-template-columns:1fr;gap:0;text-align:center;padding:24px 20px 0}.mnl-story-ph{order:2;max-width:240px;margin:14px auto 0}.mnl-story-tx{padding-bottom:0}.mnl-story-tx .mnl-facts{justify-content:center}.mnl-revs{grid-template-columns:1fr 1fr}.mnl-cards{grid-template-columns:1fr;gap:14px}.mnl-card-img{aspect-ratio:16/7}.mnl-card-b{padding:14px}#mnl-steps{grid-template-columns:1fr;gap:10px}.mnl-step{display:grid;grid-template-columns:44px 1fr;text-align:left;gap:4px 12px;align-items:center;padding:14px}.mnl-step svg{margin:0;grid-row:span 2}.mnl-step i{display:none}.mnl-step b{margin:0}}',
+    '@media(max-width:820px){.mnl-do-grid{grid-template-columns:1fr}.mnl-do-grid>div{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;align-items:center}.mnl-do-grid i{margin:0;grid-row:span 2}.visi-misi-section .misi-card.mnl-do{padding:22px 18px 18px!important}.mnl-do-ft{flex-direction:column;align-items:stretch;text-align:center}.mnl-do-ft>div{justify-content:center}.mnl-shelf ul{grid-template-columns:repeat(3,1fr)}.mnl-trust>div{flex-direction:column;justify-content:flex-start;text-align:center;gap:7px;padding:16px 6px 13px}.mnl-trust i{flex:0 0 auto}.mnl-trust b{font-size:12.5px;word-break:normal;overflow-wrap:normal;hyphens:none}.mnl-trust small{font-size:10.5px}.mnl-story-in{grid-template-columns:1fr;gap:0;text-align:center;padding:24px 20px 0}.mnl-story-ph{order:2;max-width:240px;margin:14px auto 0}.mnl-story-tx{padding-bottom:0}.mnl-story-tx .mnl-facts{justify-content:center}.mnl-revs{grid-template-columns:1fr 1fr}.mnl-cards{grid-template-columns:1fr;gap:14px}.mnl-card-img{aspect-ratio:16/7}.mnl-card-b{padding:14px}#mnl-steps{grid-template-columns:1fr;gap:10px}.mnl-step{display:grid;grid-template-columns:44px 1fr;text-align:left;gap:4px 12px;align-items:center;padding:14px}.mnl-step svg{margin:0;grid-row:span 2}.mnl-step i{display:none}.mnl-step b{margin:0}}',
     '@media(max-width:420px){.mnl-shelf{padding:22px 16px 16px}.mnl-shelf ul{grid-template-columns:1fr 1fr;gap:8px}.mnl-shelf li:last-child{grid-column:1/-1}.mnl-shelf li em{font-size:26px}.mnl-revs{grid-template-columns:1fr}.mnl-btn,.mnl-btn2{padding:11px 16px;font-size:13.5px}#mnl-hero{padding-top:18px}}'
   ].join('');
   var st = document.createElement('style'); st.id = 'mnl-css'; st.textContent = css; document.head.appendChild(st);
@@ -161,6 +180,27 @@
       '<div class="mnl-step"><i>3</i>' + ICO.chat + '<b>Konfirmasi via WhatsApp</b><p>Pesanan masuk ke CS kami. Total final dikirim, lalu pesanan diproses.</p></div>' +
       '</div>');
     if (grid) { grid.parentNode.insertBefore(steps, grid); grid.parentNode.insertBefore(el('<p class="mnl-steps-wa mnl">Lebih suka chat langsung? <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp 0818-0880-1001</a></p>'), grid); }
+  }
+
+  /* 7. Delivery Order: samakan gaya dengan Cara Pesan */
+  var dc = vm && vm.querySelector('.misi-card');
+  if (dc && !dc.classList.contains('mnl-do')) {
+    dc.classList.add('mnl-do', 'mnl');
+    var I = {
+      truck: '<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h4l4 4v2h-8"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+      clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      bike: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17 9 9h5l4.5 8M9 9 7.5 6H5M14 9l1.5-3H18"/></svg>',
+      map: '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'
+    };
+    dc.innerHTML =
+      '<div class="mnl-do-hd"><i>' + I.truck + '</i><div><div class="mnl-eyebrow">Layanan Antar</div><h4 id="delivery-title">Delivery Order Express</h4></div></div>' +
+      '<p class="mnl-do-intro">Sebagai Ibukota Negara, Jakarta memang kota sibuk. Datang ke sini seringnya buat kerja, bukan wisata. Waktu terbatas, macet di mana-mana, nyari oleh-oleh pun jadi repot. <strong>Tenang, MPOK NINI siap bantu!</strong></p>' +
+      '<div class="mnl-do-grid">' +
+        '<div><i>' + I.clock + '</i><b>Antar Hari yang Sama</b><span>Pesan pagi, siang atau sore, langsung kami antar di hari yang sama.</span></div>' +
+        '<div><i>' + I.bike + '</i><b>Kurir Sendiri / Ojek Online</b><span>Layanan Delivery Order Ekspress pakai kurir kami atau ojek online.</span></div>' +
+        '<div><i>' + I.map + '</i><b>Kirim Luar Kota</b><span>Bisa juga dikirim luar kota, sampai keesokan harinya.</span></div>' +
+      '</div>' +
+      '<div class="mnl-do-ft"><p>Pesan praktis, oleh-oleh khas Jakarta langsung di tangan!</p><div><a class="mnl-btn" href="#mnl-pick">Pesan Sekarang</a><a class="mnl-btn2" href="' + WA + '" target="_blank" rel="noopener">' + ICO.chat + 'Tanya via WhatsApp</a></div></div>';
   }
 
   /* Harga paket selalu ikut data produk terbaru */
