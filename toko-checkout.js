@@ -957,13 +957,15 @@
       a.appendChild(el('a', { class: 'tk-btn tk-green tk-block', href: url, target: '_blank', rel: 'noopener', text: 'Buka WhatsApp' }));
       a.appendChild(el('button', { type: 'button', class: 'tk-btn tk-ghost tk-block', text: 'Tutup', onclick: hideCart }));
     }
-    if (w.TOKO_CONFIG && typeof w.TOKO_CONFIG.onOrder === 'function') { try { w.TOKO_CONFIG.onOrder({ invoice: inv, total: tt.total, items: sold }); } catch (e) { } }
+    // Pelacakan (Google Ads dll) hanya untuk pesanan asli, bukan mode tes.
+    if (!C.testMode && w.TOKO_CONFIG && typeof w.TOKO_CONFIG.onOrder === 'function') { try { w.TOKO_CONFIG.onOrder({ invoice: inv, total: tt.total, items: sold }); } catch (e) { } }
     if (C.testMode) {
       if (w.console) console.log('[TokoCheckout TEST] Pesan WA ke ' + C.wa + ':\n' + msg);
       if (a) a.insertBefore(el('pre', { class: 'tk-preview', id: 'tk-preview', text: 'MODE TES \u2014 WhatsApp tidak dibuka.\nTujuan: ' + C.wa + '\n\n' + msg }), a.firstChild);
       return;
     }
-    setTimeout(function () { w.location.href = url; }, 350);
+    // Beri waktu sinyal konversi terkirim sebelum pindah ke WhatsApp.
+    setTimeout(function () { w.location.href = url; }, 1000);
   }
 
   function sendForm(o) {
