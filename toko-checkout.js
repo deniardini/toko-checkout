@@ -580,7 +580,7 @@
       if (t.ongDisc) h += '<div class="tk-good"><span>Potongan Ongkir</span><span>-' + rp(t.ongDisc) + '</span></div>';
     } else if (state.type === 'ekspedisi') h += '<div><span>Ongkos Kirim</span><span><em>diinfokan via WA</em></span></div>';
     var est = state.type === 'delivery' && C.ongkirEstimate !== false;
-    h += '<div class="tk-grand"><span>' + (est ? 'Estimasi Total' : 'Total Bayar') + '</span><span>' + rp(t.total) + '</span></div>';
+    h += '<div class="tk-grand"><span>' + (est ? 'Estimasi Total' : (state.type === 'ekspedisi' ? 'Total (belum ongkir)' : 'Total Bayar')) + '</span><span>' + rp(t.total) + '</span></div>';
     if (est) h += '<div class="tk-muted" style="display:block;font-size:12px;line-height:1.45;margin-top:6px">' + esc(C.ongkirNote) + '</div>';
     s.innerHTML = h;
   }
@@ -919,7 +919,8 @@
     if (state.type === 'delivery' && C.ongkirEstimate !== false) {
       L.push('*Estimasi Total: ' + rp(tt.total) + '*');
       L.push('_' + C.ongkirNote + '_');
-    } else L.push('*Total Bayar: ' + rp(tt.total) + '*');
+    } else if (state.type === 'ekspedisi') L.push('*Total Belanja (belum termasuk ongkir): ' + rp(tt.total) + '*');
+    else L.push('*Total Bayar: ' + rp(tt.total) + '*');
     L.push('Pembayaran: ' + pay);
     if (state.payment && C.payments[state.payment] && C.payments[state.payment].onSite) L.push('Status: *BAYAR DI TOKO* saat pengambilan (menunggu konfirmasi CS)');
     else if (C.payAfterConfirm) L.push('Status: *BELUM DIBAYAR* (menunggu konfirmasi CS)');
