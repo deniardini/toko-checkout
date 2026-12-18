@@ -35,7 +35,7 @@ function tb_schema($p) {
   $flag = data_dir() . '/.schema_v1'; if (file_exists($flag)) return;
   $E = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
   $p->exec("CREATE TABLE IF NOT EXISTS tb_settings (k VARCHAR(64) PRIMARY KEY, v MEDIUMTEXT)$E");
-  $p->exec("CREATE TABLE IF NOT EXISTS tb_categories (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(120) UNIQUE, name VARCHAR(160), intro TEXT, image VARCHAR(255), sort INT DEFAULT 0, seo_desc VARCHAR(200))$E");
+  $p->exec("CREATE TABLE IF NOT EXISTS tb_categories (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(120) UNIQUE, name VARCHAR(160), intro TEXT, image VARCHAR(255), sort INT DEFAULT 0, in_menu TINYINT DEFAULT 0, seo_desc VARCHAR(200))$E");
   $p->exec("CREATE TABLE IF NOT EXISTS tb_products (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(160) UNIQUE, name VARCHAR(200), category_id INT, tagline VARCHAR(255), description MEDIUMTEXT,
     photos TEXT, variants TEXT, min_qty INT DEFAULT 1, mode VARCHAR(10) DEFAULT 'cart', badge VARCHAR(60), featured TINYINT DEFAULT 0, status VARCHAR(12) DEFAULT 'published',
     sort INT DEFAULT 0, shelf_life VARCHAR(80), seo_title VARCHAR(200), seo_desc VARCHAR(200), created DATETIME, updated DATETIME, KEY(category_id))$E");

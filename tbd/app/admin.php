@@ -3,6 +3,7 @@
 require_once __DIR__ . '/core.php';
 
 function admin_route($p) {
+  try { db()->query('SELECT in_menu FROM tb_categories LIMIT 1'); } catch (Exception $e) { db()->exec('ALTER TABLE tb_categories ADD in_menu TINYINT DEFAULT 0'); }
   header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store, private');
   $p = $p === '' ? '/' : $p;
   if ($p === '/setup') { a_setup(); return; }
@@ -149,9 +150,9 @@ function a_categories() {
     if (!empty($in['delete'])) { $c = db()->prepare('SELECT COUNT(*) FROM tb_products WHERE category_id=?'); $c->execute(array((int)$in['delete'])); if ($c->fetchColumn()) { json_out(array('ok' => false, 'msg' => 'Kategori masih berisi produk. Pindahkan produknya dulu.')); return; } db()->prepare('DELETE FROM tb_categories WHERE id=?')->execute(array((int)$in['delete'])); json_out(array('ok' => true)); return; }
     $name = trim((string)$in['name']); if ($name === '') { json_out(array('ok' => false, 'msg' => 'Nama wajib diisi.')); return; }
     $id = (int)$in['id']; $slug = slugify($in['slug'] ?: $name);
-    $f = array($slug, $name, (string)$in['intro'], (string)$in['image'], (int)$in['sort'], trim((string)$in['seo_desc']));
-    if ($id) db()->prepare('UPDATE tb_categories SET slug=?, name=?, intro=?, image=?, sort=?, seo_desc=? WHERE id=?')->execute(array_merge($f, array($id)));
-    else db()->prepare('INSERT INTO tb_categories (slug, name, intro, image, sort, seo_desc) VALUES (?,?,?,?,?,?)')->execute($f);
+    $f = array($slug, $name, (string)$in['intro'], (string)$in['image'], (int)$in['sort'], !empty($in['in_menu']) ? 1 : 0, trim((string)$in['seo_desc']));
+    if ($id) db()->prepare('UPDATE tb_categories SET slug=?, name=?, intro=?, image=?, sort=?, in_menu=?, seo_desc=? WHERE id=?')->execute(array_merge($f, array($id)));
+    else db()->prepare('INSERT INTO tb_categories (slug, name, intro, image, sort, in_menu, seo_desc) VALUES (?,?,?,?,?,?,?)')->execute($f);
     json_out(array('ok' => true)); return;
   }
   a_head('Kategori', '/kategori'); echo '<div class="a-bar"><h1>Kategori</h1><button class="btn" id="addcat">+ Kategori baru</button></div><div id="cats" data-cats="' . h(jenc(categories())) . '"></div>'; a_foot();

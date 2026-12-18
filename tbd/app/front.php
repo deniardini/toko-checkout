@@ -62,7 +62,7 @@ function head_html($o) {
   <a class="brand" href="/"><?php if (setting('logo')): ?><img src="<?= h(setting('logo')) ?>" alt="<?= h($name) ?>" height="52"><?php else: ?><span><?= h($name) ?></span><?php endif; ?></a>
   <nav class="nav" id="nav">
     <a href="/produk">Semua Produk</a>
-    <?php foreach (categories() as $c): ?><a href="/kategori/<?= h($c['slug']) ?>"><?= h($c['name']) ?></a><?php endforeach; ?>
+    <?php foreach (categories() as $c) if (!empty($c['in_menu'])): ?><a href="/kategori/<?= h($c['slug']) ?>"><?= h($c['name']) ?></a><?php endif; ?>
     <?php foreach (menu_pages() as $mp): ?><a href="/halaman/<?= h($mp['slug']) ?>"><?= h($mp['title']) ?></a><?php endforeach; ?>
     <?php if (articles(1)): ?><a href="/artikel">Artikel</a><?php endif; ?>
   </nav>
@@ -137,7 +137,7 @@ function card($p) {
   $cat = category_by('id', $p['category_id']); $url = '/produk/' . $p['slug'];
   ob_start(); ?>
 <article class="card<?= $p['habis'] ? ' is-habis' : '' ?>">
-  <a class="card-img" href="<?= h($url) ?>"><?php if ($p['photo']): ?><img src="<?= h($p['photo']) ?>" alt="<?= h($p['name']) ?>" loading="lazy" width="600" height="600"><?php endif; ?><?php if ($p['badge']): ?><span class="badge"><?= h($p['badge']) ?></span><?php endif; ?></a>
+  <a class="card-img" href="<?= h($url) ?>"><?php if ($p['photo']): ?><img src="<?= h($p['photo']) ?>" alt="<?= h($p['name']) ?>" loading="lazy" width="600" height="600"><?php else: echo ph_empty(); endif; ?><?php if ($p['badge']): ?><span class="badge"><?= h($p['badge']) ?></span><?php endif; ?></a>
   <div class="card-body">
     <?php if ($cat): ?><div class="card-cat"><?= h($cat['name']) ?></div><?php endif; ?>
     <h3><a href="<?= h($url) ?>"><?= h($p['name']) ?></a></h3>
@@ -150,6 +150,7 @@ function card($p) {
 </article>
 <?php return ob_get_clean();
 }
+function ph_empty($cls = '') { return '<span class="ph-empty ' . $cls . '">' . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="">' : '') . '</span>'; }
 function trust_ribbon($items) {
   if (!$items) return '';
   $o = '<div class="ribbon">'; foreach ($items as $t) $o .= '<div class="rb-it"><b>' . h($t['title']) . '</b><span>' . h(isset($t['sub']) ? $t['sub'] : '') . '</span></div>'; return $o . '</div>';
@@ -188,7 +189,7 @@ function page_home() {
 <div class="wrap"><?= trust_ribbon(setting_json('trust')) ?></div>
 <section class="sec"><div class="wrap"><div class="sec-h"><span class="eyebrow">Pilih Sesuai Kebutuhan</span><h2>Kategori</h2></div><div class="cats">
 <?php foreach (categories() as $c): $first = products("status='published' AND category_id=?", array($c['id'])); $img = $c['image'] ?: ($first ? $first[0]['photo'] : ''); ?>
-  <a class="cat" href="/kategori/<?= h($c['slug']) ?>"><?php if ($img): ?><img src="<?= h($img) ?>" alt="<?= h($c['name']) ?>" loading="lazy"><?php endif; ?><div><b><?= h($c['name']) ?></b><span><?= h(mb_strimwidth(strip_tags($c['intro']), 0, 70, '…')) ?></span></div></a>
+  <a class="cat" href="/kategori/<?= h($c['slug']) ?>"><?php if ($img): ?><img src="<?= h($img) ?>" alt="<?= h($c['name']) ?>" loading="lazy"><?php else: echo ph_empty('cat-ph'); endif; ?><div><b><?= h($c['name']) ?></b><span><?= h(mb_strimwidth(strip_tags($c['intro']), 0, 70, '…')) ?></span></div></a>
 <?php endforeach; ?></div></div></section>
 <section class="sec soft"><div class="wrap"><div class="sec-h"><span class="eyebrow">Favorit Pelanggan</span><h2>Produk Pilihan</h2></div><div class="grid"><?php foreach ($feat as $p) echo card($p); ?></div><p class="center"><a class="btn ghost" href="/produk">Lihat semua produk</a></p></div></section>
 <?php if (setting('story_text')): $feat = setting_json('features'); ?><section class="sec"><div class="wrap story<?= setting('story_image') ? '' : ' no-img' ?>"><?php if (setting('story_image')): ?><img src="<?= h(setting('story_image')) ?>" alt="<?= h(setting('story_title')) ?>" loading="lazy"><?php endif; ?><div><span class="eyebrow"><?= h(setting('tagline')) ?></span><h2><?= h(setting('story_title')) ?></h2><div class="prose"><?= setting('story_text') ?></div>
@@ -229,7 +230,7 @@ function page_product($p) {
   echo $cr;
   $wa = preg_replace('/\D/', '', setting('wa')); ?>
 <section class="sec top"><div class="wrap pd">
-  <div class="gal"><div class="gal-main"><?php if ($p['photo']): ?><img id="gal-main" src="<?= h($p['photo']) ?>" alt="<?= h($p['name']) ?>" width="800" height="800" fetchpriority="high"><?php endif; ?><?php if ($p['badge']): ?><span class="badge"><?= h($p['badge']) ?></span><?php endif; ?></div>
+  <div class="gal"><div class="gal-main"><?php if ($p['photo']): ?><img id="gal-main" src="<?= h($p['photo']) ?>" alt="<?= h($p['name']) ?>" width="800" height="800" fetchpriority="high"><?php else: echo ph_empty(); endif; ?><?php if ($p['badge']): ?><span class="badge"><?= h($p['badge']) ?></span><?php endif; ?></div>
     <?php if (count($p['photos']) > 1): ?><div class="gal-th"><?php foreach ($p['photos'] as $i => $ph): ?><button type="button" class="<?= $i ? '' : 'on' ?>" data-src="<?= h($ph) ?>"><img src="<?= h($ph) ?>" alt="<?= h($p['name']) ?> foto <?= $i + 1 ?>" loading="lazy"></button><?php endforeach; ?></div><?php endif; ?></div>
   <div class="pd-info">
     <?php if ($cat): ?><a class="eyebrow" href="/kategori/<?= h($cat['slug']) ?>"><?= h($cat['name']) ?></a><?php endif; ?>
