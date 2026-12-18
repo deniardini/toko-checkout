@@ -2,7 +2,7 @@
 html.tb-night{color-scheme:dark}
 html.tb-night body{background:#1b1714;color:#e9e1d6}
 html.tb-night img{filter:brightness(.94) contrast(1.02)}
-html.tb-night #Header1_headerimg,html.tb-night .mn-ft-logo img,html.tb-night .tb-logo-light{background:#f4ead8;border-radius:10px;padding:3px 8px;filter:none}
+html.tb-night #Header1_headerimg,html.tb-night .mn-ft-logo img,html.tb-night .tb-logo-light{background:#f4ead8!important;border-radius:10px;padding:3px 8px!important;filter:none!important;box-sizing:content-box}
 html.tb-night input,html.tb-night select,html.tb-night textarea{background-color:#241f1b;color:#eee6da;border-color:#3d342d}
 html.tb-night input::placeholder,html.tb-night textarea::placeholder{color:#9b8f83}
 html.tb-night .modal-content,html.tb-night .card,html.tb-night .dropdown-menu,html.tb-night .list-group-item{background-color:#221d19;color:#e9e1d6;border-color:#3a312a}
