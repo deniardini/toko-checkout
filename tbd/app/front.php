@@ -130,9 +130,11 @@ function cron_sync() {
   $bl = setting('backup_last'); if (!$bl || strtotime($bl) < time() - 20 * 3600) { list($bok, $bn) = backup_make(); echo ($bok ? 'cadangan ok ' : 'cadangan gagal ') . $bn . "\n"; if ($bok && setting('drive_hook') && (!setting('drive_ok_at') || strtotime(setting('drive_ok_at')) < time() - 90 * 86400)) { list($dok, $dm) = backup_to_drive($bn); echo $dm . "\n"; } }
   if (setting('sync_auto') !== '1' || !setting('sync_src')) { echo 'skip'; return; }
   if (setting('site_mode') === 'public') { echo 'skip: web sedang aktif, sinkron otomatis dijeda'; return; }
+  $every = max(1, (int)setting('sync_every', '90')); $sl = setting('sync_at');
+  if ($sl && strtotime($sl) > time() - $every * 86400 + 3600) { echo 'skip: sinkron berikutnya ' . date('Y-m-d', strtotime($sl) + $every * 86400); return; }
   require_once __DIR__ . '/import.php';
   $log = tb_import_shop(setting('sync_src'), array('strip_prefix' => setting('sync_prefix'), 'keep_featured' => true, 'only' => setting('sync_scope', 'all')));
-  set_setting('sync_last', now() . ' · otomatis · ' . count($log) . ' item'); echo 'ok ' . count($log);
+  set_setting('sync_last', now() . ' · otomatis · ' . count($log) . ' item'); set_setting('sync_at', now()); echo 'ok ' . count($log);
 }
 function coming_soon() {
   http_response_code(200); header('Content-Type: text/html; charset=UTF-8');
