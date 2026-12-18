@@ -295,7 +295,7 @@ function card($p) {
 function product_grid($list, $cls = 'product-grid mn-home-grid') {
   $o = '<div class="' . $cls . '">'; foreach ($list as $p) $o .= card($p); return $o . '</div>';
 }
-function halal_img($cls = 'hl-ic') { return '<img alt="Logo Halal Indonesia" class="' . $cls . '" loading="lazy" src="' . h(setting('halal_logo') ?: '/uploads/2026/12/logo-halal-indonesia-59aceb.png') . '">'; }
+function halal_img($cls = 'hl-ic') { return '<img alt="Logo Halal Indonesia" class="' . $cls . '" loading="lazy" src="' . h(setting('halal_logo') ?: '/assets/logo-halal-indonesia.png') . '">'; }
 function ico($k) { return $k === 'halal' ? halal_img() : icon($k); }
 function trust_icon($t) {
   if (!empty($t['image'])) return '<img alt="' . h($t['title']) . '" class="lhi" height="70" loading="lazy" src="' . h($t['image']) . '" width="40">';
