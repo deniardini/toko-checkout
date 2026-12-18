@@ -158,6 +158,7 @@ function snap_get($key) {
   $ix = snap_index(); if (!$ix || !isset($ix['pages'][$key])) return null;
   $e = $ix['pages'][$key]; $e['body'] = @file_get_contents(data_dir('current') . '/pages/' . $e['f']); return $e['body'] === false ? null : $e;
 }
+function enc_key($k) { $q = ''; if (($i = strpos($k, '?')) !== false) { $q = substr($k, $i); $k = substr($k, 0, $i); } return implode('/', array_map('rawurlencode', explode('/', $k))) . $q; }
 function page_key_ok($path) {
   return (bool)preg_match('~^/($|p/[^/]+\.html$|\d{4}/\d{2}/[^/]+\.html$|search/label/[^/]+$|search$)~', $path);
 }
@@ -189,20 +190,23 @@ function run_sync($log = null) {
       if (preg_match_all('~<loc>\s*([^<\s]+)\s*</loc>~', $sm['body'], $m)) foreach ($m[1] as $loc) {
         $loc = html_entity_decode($loc); $p = parse_url($loc);
         if (isset($p['path']) && preg_match('~sitemap~', $p['path'])) { $raw[$p['path'] . (isset($p['query']) ? '?' . $p['query'] : '')] = 1; continue; }
-        if (isset($p['path']) && page_key_ok($p['path'])) $queue[$p['path']] = 1;
+        if (isset($p['path']) && page_key_ok(rawurldecode($p['path']))) $queue[rawurldecode($p['path'])] = 1;
       }
     }
     foreach (array_keys($raw) as $rp) if (strpos($rp, 'sitemap') !== false && $rp !== '/sitemap.xml') {
-      $r = http_get($src . $rp); if ($r['code'] === 200 && preg_match_all('~<loc>\s*([^<\s]+)\s*</loc>~', $r['body'], $m)) foreach ($m[1] as $loc) { $p = parse_url(html_entity_decode($loc)); if (isset($p['path']) && page_key_ok($p['path'])) $queue[$p['path']] = 1; }
+      $r = http_get($src . $rp); if ($r['code'] === 200 && preg_match_all('~<loc>\s*([^<\s]+)\s*</loc>~', $r['body'], $m)) foreach ($m[1] as $loc) { $p = parse_url(html_entity_decode($loc)); if (isset($p['path']) && page_key_ok(rawurldecode($p['path']))) $queue[rawurldecode($p['path'])] = 1; }
     }
     $linkre = '~href\s*=\s*["\']((?:https?:)?//(?:www\.)?' . preg_quote(preg_replace('/^www\./', '', $srcHost), '~') . ')?(/[^"\'#\s]*)~i';
     $seen = array('/' => 1);
     $extract = function ($html) use ($linkre, &$queue, &$seen) {
       if (preg_match_all($linkre, $html, $m)) foreach ($m[2] as $u) {
-        $u = html_entity_decode($u); $p = parse_url($u); if (!isset($p['path'])) continue; $path = $p['path'];
+        $u = html_entity_decode($u); $p = parse_url($u); if (!isset($p['path'])) continue; $path = rawurldecode($p['path']);
         if (!page_key_ok($path)) continue;
-        if ($path === '/search') { if (isset($p['query']) && preg_match('/(?:^|&)katalog=1/', $p['query'])) $path = '/search?katalog=1'; else continue; }
-        $key = $path; if (isset($p['query']) && preg_match('~^/search/label/~', $path) && preg_match('/(?:^|&)max-results=(\d+)/', $p['query'], $q)) $key .= '?max-results=' . $q[1];
+        $q = isset($p['query']) ? $p['query'] : '';
+        if ($path === '/search') { if (preg_match('/(?:^|&)katalog=1/', $q)) $q = 'katalog=1'; elseif (!preg_match('/updated-max|max-results|start=/', $q)) continue; }
+        elseif (strpos($path, '/search/label/') === 0) { if (!preg_match('/updated-max|max-results|start=/', $q)) $q = ''; }
+        else $q = '';
+        $key = $path . ($q !== '' ? '?' . $q : '');
         if (!isset($seen[$key])) $queue[$key] = 1;
       }
     };
@@ -211,7 +215,7 @@ function run_sync($log = null) {
     while ($queue && count($pages) < $maxPages) {
       $batch = array(); foreach (array_keys($queue) as $k) { unset($queue[$k]); if (isset($seen[$k])) continue; $seen[$k] = 1; $batch[] = $k; if (count($batch) >= 24) break; }
       if (!$batch) break;
-      $urls = array(); foreach ($batch as $k) $urls[$src . $k] = $k;
+      $urls = array(); foreach ($batch as $k) $urls[$src . enc_key($k)] = $k;
       $say('Mengambil ' . count($batch) . ' halaman... (total ' . count($pages) . ')');
       foreach (http_get_many(array_keys($urls), 6, 40) as $u => $r) {
         $k = $urls[$u];

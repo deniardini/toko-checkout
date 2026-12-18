@@ -32,10 +32,8 @@ function cj_handle() {
   if (preg_match('~^/feeds/(posts|pages)/(default|summary)(?:/-/(.+?))?(?:/(\d+))?/?$~', $path, $m)) { serve_feed($m[1], $m[2], isset($m[3]) ? $m[3] : '', isset($m[4]) ? $m[4] : ''); return; }
   if ($path === '/search' && isset($_GET['katalog'])) { $e = snap_get('/search?katalog=1'); if ($e) { out_page($e, $mode, $admin); return; } }
   if ($path === '/search' && isset($_GET['q'])) { serve_search((string)$_GET['q'], $mode, $admin); return; }
-  $key = $path;
-  if (preg_match('~^/search/label/~', $path) && isset($_GET['max-results'])) { $e = snap_get($path . '?max-results=' . (int)$_GET['max-results']); if ($e) { out_page($e, $mode, $admin); return; } }
-  if (strpos($path, '/sitemap') === 0 && $qs !== '') { $e = snap_get($path . '?' . $qs); if ($e) { out_page($e, $mode, $admin); return; } }
-  $e = snap_get($key);
+  if ($qs !== '' && (strpos($path, '/search') === 0 || strpos($path, '/sitemap') === 0)) { $e = snap_get($path . '?' . $qs); if ($e) { out_page($e, $mode, $admin); return; } }
+  $e = snap_get($path);
   if (!$e && $path !== '/' && substr($path, -1) === '/') $e = snap_get(rtrim($path, '/'));
   if (!$e) {
     if (!snap_index()) { nocache(); http_response_code(503); echo '<p style="font:16px sans-serif;padding:40px">Salinan web belum tersedia. Jalankan sinkron dari <a href="/_cadangan/">dashboard</a>.</p>'; return; }
