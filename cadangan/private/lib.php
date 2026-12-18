@@ -15,8 +15,9 @@ function media_dir() { return rtrim(cfg('docroot'), '/') . '/media'; }
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 /* ---------------- Database ---------------- */
-function db() {
+function db($reset = false) {
   static $p = null;
+  if ($reset) $p = null;
   if ($p) return $p;
   $p = new PDO('mysql:host=' . cfg('db_host', 'localhost') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4', cfg('db_user'), cfg('db_pass'),
     array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC));
@@ -66,7 +67,7 @@ function http_get($u, $timeout = 30) { $r = http_get_many(array($u), 1, $timeout
 
 /* ---------------- Media (foto & aset) ---------------- */
 function media_hosts() {
-  return array('blogger.googleusercontent.com' => 'bgc', 'resources.blogblog.com' => 'bbr', 'www.blogger.com' => 'blg', 'cdn.jsdelivr.net' => 'jsd');
+  return array('blogger.googleusercontent.com' => 'bgc', 'resources.blogblog.com' => 'bbr', 'www.blogger.com' => 'blg', 'cdn.jsdelivr.net' => 'jsd', 'down-id.img.susercontent.com' => 'shp');
 }
 function media_hostkey($host) {
   $m = media_hosts(); if (isset($m[$host])) return $m[$host];
@@ -82,7 +83,7 @@ function media_host_from_key($k) {
 }
 // Pola URL aset yang disalin ke hosting sendiri (tanpa query string).
 function media_regex() {
-  return '~(?:https?:)?//((?:blogger\.googleusercontent\.com|[0-9]\.bp\.blogspot\.com|lh[0-9]\.googleusercontent\.com|resources\.blogblog\.com)(?=/)|www\.blogger\.com(?=/(?:static|img)/)|cdn\.jsdelivr\.net(?=/gh/deniardini/))(/[^\s"\'<>()\\\\?#,]++)(?!\?)~';
+  return '~(?:https?:)?//((?:blogger\.googleusercontent\.com|[0-9]\.bp\.blogspot\.com|lh[0-9]\.googleusercontent\.com|resources\.blogblog\.com|down-id\.img\.susercontent\.com)(?=/)|www\.blogger\.com(?=/(?:static|img)/)|cdn\.jsdelivr\.net(?=/gh/deniardini/))(/[^\s"\'<>()\\\\?#,]++)(?!\?)~';
 }
 function known_ext($path) { return (bool)preg_match('/\.(jpe?g|png|gif|webp|avif|svg|ico|js|css|woff2?|ttf|otf|mp4|json)$/i', $path); }
 function ext_from_type($t) {
@@ -108,6 +109,7 @@ function media_map_load() { $f = data_dir() . '/media-map.json'; return is_file(
 function media_map_save($m) { save_file(data_dir() . '/media-map.json', json_encode($m, JSON_UNESCAPED_SLASHES)); }
 // Varian ukuran penuh untuk foto Blogger, supaya selalu ada cadangan resolusi tertinggi.
 function full_variant($host, $path) {
+  if ($host === 'down-id.img.susercontent.com' && preg_match('~^(/file/[^/]+?)_tn$~', $path, $m)) return $m[1];
   if ($host === 'blogger.googleusercontent.com' || preg_match('/bp\.blogspot\.com$|googleusercontent\.com$/', $host)) {
     if (preg_match('~^(/img/b/[^/]+)/[^/]+/([^/]+)$~', $path, $m)) return $m[1] . '/s1600/' . $m[2];
     if (preg_match('~^(/img/a/[^=/]+)=[^/]*$~', $path, $m)) return $m[1] . '=s1600';
@@ -117,6 +119,7 @@ function full_variant($host, $path) {
 }
 // Kunci "foto yang sama" (abaikan ukuran) untuk cadangan bila varian ukuran tertentu belum tersimpan.
 function image_key($k, $path) {
+  if ($k === 'shp' && preg_match('~^/file/([^/_]+(?:-[^/_]+)*)~', $path, $m)) return 'shp:' . $m[1];
   if (preg_match('~^/img/b/([^/]+)/~', $path, $m)) return $k . ':b:' . $m[1];
   if (preg_match('~^/img/a/([^=/]+)~', $path, $m)) return $k . ':a:' . $m[1];
   if (preg_match('~^/(-[^/]+/[^/]+/[^/]+/[^/]+)/~', $path, $m)) return $k . ':o:' . $m[1];
@@ -149,7 +152,7 @@ function rewrite_media($text, $map) {
 }
 
 /* ---------------- Snapshot ---------------- */
-function snap_index($gen = 'current') { static $c = array(); if (isset($c[$gen])) return $c[$gen]; $f = data_dir($gen) . '/index.json'; return $c[$gen] = (is_file($f) ? json_decode(file_get_contents($f), true) : null); }
+function snap_index($gen = 'current') { static $c = array(); if (isset($c[$gen])) return $c[$gen]; $f = CJ_DIR . '/data/' . $gen . '/index.json'; return $c[$gen] = (is_file($f) ? json_decode(file_get_contents($f), true) : null); }
 function snap_get($key) {
   $ix = snap_index(); if (!$ix || !isset($ix['pages'][$key])) return null;
   $e = $ix['pages'][$key]; $e['body'] = @file_get_contents(data_dir('current') . '/pages/' . $e['f']); return $e['body'] === false ? null : $e;
@@ -169,7 +172,7 @@ function run_sync($log = null) {
   $stat = array('media_new' => 0, 'media_fail' => 0);
   $src = rtrim(cfg('source'), '/'); $srcHost = parse_url($src, PHP_URL_HOST);
   $fail = function ($why) use ($sid, $say, $lock) {
-    db()->prepare('UPDATE cj_sync SET finished=?, status=?, note=? WHERE id=?')->execute(array(now(), 'ditolak', $why, $sid));
+    db(true)->prepare('UPDATE cj_sync SET finished=?, status=?, note=? WHERE id=?')->execute(array(now(), 'ditolak', $why, $sid));
     $say('DIBATALKAN: ' . $why . ' (salinan lama tetap dipakai)'); flock($lock, LOCK_UN); return array('status' => 'ditolak', 'note' => $why);
   };
   try {
@@ -261,7 +264,7 @@ function run_sync($log = null) {
     if (is_dir($old)) rrmdir($old);
     @rename($cur, $old); rename($next, $cur);
     $note = 'Foto gagal diambil: ' . $stat['media_fail'];
-    db()->prepare('UPDATE cj_sync SET finished=?, status=?, pages=?, entries=?, media=?, media_new=?, note=? WHERE id=?')
+    db(true)->prepare('UPDATE cj_sync SET finished=?, status=?, pages=?, entries=?, media=?, media_new=?, note=? WHERE id=?')
       ->execute(array(now(), 'berhasil', $np, $ne, count($map), $stat['media_new'], $note, $sid));
     set_setting('last_sync_ok', now());
     $say("SELESAI: $np halaman, $ne posting, " . count($map) . ' foto/aset (' . $stat['media_new'] . ' baru).');
