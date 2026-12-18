@@ -628,7 +628,7 @@
     box.appendChild(el('div', { class: 'tk-map', id: 'tk-map' }));
     box.appendChild(el('button', { type: 'button', class: 'tk-btn tk-green tk-block', id: 'tk-next', text: 'Lanjut Isi Nama & Alamat ↓', onclick: function () { var n = $('tk-name'); if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } }, 400); } } }));
     var timer = null;
-    function doSearch() { searchPlaces(q.value, list); }
+    function doSearch() { clearTimeout(timer); searchPlaces(q.value, list); }
     go.addEventListener('click', doSearch);
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
     q.addEventListener('input', function () { clearTimeout(timer); if (q.value.trim().length >= 3 && C.googleMapsKey) timer = setTimeout(doSearch, 450); });
@@ -804,7 +804,9 @@
     var o = C.outlet || { lat: -6.2, lng: 106.85 };
     return distanceKm(o, { lat: lat, lng: lng }) <= Math.max(C.maxKm * 1.6, 60);
   }
+  var searchSeq = 0;
   function searchPlaces(raw, list) {
+    var seq = ++searchSeq;
     raw = (raw || '').trim(); list.innerHTML = '';
     if (!raw) { locInfo('Ketik alamat atau patokan dulu ya.', true); return; }
     var m = raw.match(/@(-?\d{1,2}\.\d+),(-?\d{2,3}\.\d+)/) || raw.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{2,3}\.\d+)/) || raw.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{2,3}\.\d{3,})/);
@@ -813,6 +815,8 @@
     locInfo('Mencari lokasi…', false);
     var p = C.googleMapsKey ? googleSearch(raw).catch(function () { return osmSearch(raw); }) : osmSearch(raw);
     p.then(function (res) {
+      if (seq !== searchSeq) return; // hasil pencarian lama, abaikan
+      list.innerHTML = '';
       if (!res.length) { locInfo('Lokasi tidak ketemu. Coba nama jalan, perumahan, atau kelurahan — atau ketuk langsung di peta.', true); return; }
       res.slice(0, 5).forEach(function (r, i) {
         var b = el('button', { type: 'button', class: 'tk-res' }, '<b>' + esc(r.name) + '</b>' + (r.addr ? '<small>' + esc(r.addr) + '</small>' : ''));
