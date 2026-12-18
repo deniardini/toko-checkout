@@ -8,7 +8,7 @@ Keranjang belanja + checkout WhatsApp untuk toko di Blogger. Dibuat sendiri, mil
 - Checkout 3 pilihan: **Antar Express** (peta, cari alamat, lokasi HP, ongkir per km, batas jarak), **Ambil Sendiri**, **Antar Luar Kota**.
 - Data pembeli: nama, No. HP/WA (wajib, dirapikan otomatis), alamat, jadwal kirim/ambil, metode bayar (transfer/QRIS).
 - Pesanan terkirim ke WhatsApp toko dalam format rapi + (opsional) tercatat ke Google Form/Sheet milik sendiri.
-- Produk Terkait otomatis, tombol WA melayang, tombol Bagikan, kode referral (`?ref=nama`).
+- Produk Terkait otomatis, tombol WA melayang, tombol Bagikan, kode referral (`?ref=nama`): sumber terakhir berlaku `refDays` hari (default 30), dikirim ke kolom `referral` Google Form; tampil di pesan WA kecuali `refInMessage: false`.
 - Pencarian lokasi Google Maps (jika ada API key) dengan cadangan OpenStreetMap gratis.
 
 ## Pemasangan di tema Blogger

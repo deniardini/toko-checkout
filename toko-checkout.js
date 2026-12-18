@@ -103,6 +103,8 @@
       floatingWA: t.floatingWA !== undefined ? t.floatingWA : (w.floatingWAConfig || null),
       related: t.relatedCount === 0 ? 0 : (t.relatedCount || 8),
       hours: t.hours || null,
+      refInMessage: t.refInMessage !== false,
+      refDays: num(t.refDays, null, 30),
       titlePrefixRe: t.titlePrefix ? new RegExp('^\\s*' + t.titlePrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-\\u2013|]\\s*', 'i') : null
     };
     if (C.titlePrefixRe) cleanTitle = function (s) { return String(s || '').replace(C.titlePrefixRe, '').trim(); };
@@ -930,7 +932,7 @@
     if (addr) L.push('Alamat: ' + addr.trim());
     if (patokan) L.push('Patokan: ' + patokan);
     if (date) L.push((state.type === 'takeaway' ? 'Diambil: ' : 'Dikirim: ') + fmtDate(date) + (time ? ' pukul ' + time : ''));
-    if (state.ref) L.push('Referral: ' + state.ref);
+    if (state.ref && C.refInMessage !== false) L.push('Referral: ' + state.ref);
     var coord = state.type === 'delivery' && state.loc ? state.loc.lat.toFixed(6) + ',' + state.loc.lng.toFixed(6) : '';
     var mapLink = coord ? 'https://www.google.com/maps?q=' + coord : '';
     if (coord) {
@@ -1032,9 +1034,17 @@
     var nav = qs('.category-horizontal-nav'), sl = $('promo-slider');
     if (sl) sl.classList.toggle('with-category-menu', !!(nav && getComputedStyle(nav).display !== 'none'));
   }
+  // Sumber kunjungan (?ref=...): yang terakhir menang, berlaku refDays hari (default 30).
   function referral() {
-    try { var r = new URLSearchParams(location.search).get('ref'); if (r) store('tk-ref', r.slice(0, 40)); } catch (e) { }
-    state.ref = store('tk-ref') || '';
+    var days = C.refDays || 30, now = Date.now();
+    try {
+      var r = new URLSearchParams(location.search).get('ref');
+      if (r) { r = String(r).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40); if (r) store('tk-ref', JSON.stringify({ r: r, t: now })); }
+    } catch (e) { }
+    var v = store('tk-ref'), o = null;
+    try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; }
+    if (!o || !o.r || !o.t || now - o.t > days * 864e5) { if (v) store('tk-ref', null); state.ref = ''; }
+    else state.ref = o.r;
   }
 
   /* --------------------------------------------------------------- css */
