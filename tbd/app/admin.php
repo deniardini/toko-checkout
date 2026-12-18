@@ -234,11 +234,11 @@ function a_design() {
     $in = json_decode(file_get_contents('php://input'), true) ?: array();
     if (isset($in['reset'])) { set_setting('home', ''); json_out(array('ok' => true)); return; }
     if (isset($in['home']) && is_array($in['home'])) set_setting('home', jenc($in['home']));
-    foreach (array('color_primary', 'color_primary_dark', 'color_accent', 'color_gold', 'color_gold_dark', 'color_star', 'color_dark', 'color_soft', 'color_line', 'color_bg', 'color_bg2') as $k) if (isset($in[$k]) && preg_match('/^#[0-9a-fA-F]{6}$/', $in[$k])) set_setting($k, $in[$k]);
+    foreach (array('color_button', 'color_button_hover', 'color_button_text', 'color_primary', 'color_primary_dark', 'color_accent', 'color_gold', 'color_gold_dark', 'color_star', 'color_dark', 'color_soft', 'color_line', 'color_bg', 'color_bg2') as $k) if (isset($in[$k]) && preg_match('/^#[0-9a-fA-F]{6}$/', $in[$k])) set_setting($k, $in[$k]);
     foreach (array('logo_footer', 'og_image', 'halal_badge') as $k) if (isset($in[$k])) set_setting($k, (string)$in[$k]);
     json_out(array('ok' => true)); return;
   }
-  $colors = array(); foreach (array('color_primary' => 'Warna utama (tombol, footer)', 'color_primary_dark' => 'Warna utama gelap', 'color_accent' => 'Warna kuning/aksen', 'color_gold' => 'Emas', 'color_gold_dark' => 'Emas gelap (judul kecil)', 'color_star' => 'Bintang', 'color_dark' => 'Teks coklat tua', 'color_soft' => 'Krem lembut', 'color_line' => 'Garis', 'color_bg' => 'Latar halaman', 'color_bg2' => 'Latar kedua') as $k => $l) $colors[] = array($k, $l, setting($k));
+  $colors = array(); foreach (array('color_button' => 'Tombol utama (Beli, Pilih, Keranjang)', 'color_button_hover' => 'Tombol utama saat disentuh', 'color_button_text' => 'Tulisan di tombol utama', 'color_primary' => 'Warna utama (judul, footer)', 'color_primary_dark' => 'Warna utama gelap', 'color_accent' => 'Warna kuning/aksen', 'color_gold' => 'Emas', 'color_gold_dark' => 'Emas gelap (judul kecil)', 'color_star' => 'Bintang', 'color_dark' => 'Teks coklat tua', 'color_soft' => 'Krem lembut', 'color_line' => 'Garis', 'color_bg' => 'Latar halaman', 'color_bg2' => 'Latar kedua') as $k => $l) $colors[] = array($k, $l, setting($k));
   $products = array_map(function ($p) { return array('slug' => $p['slug'], 'name' => $p['name'], 'variants' => array_map(function ($v) { return $v['name']; }, $p['variants'])); }, products('1=1'));
   a_head('Tampilan', '/tampilan');
   echo '<div class="a-bar"><h1>Tampilan beranda</h1></div>';

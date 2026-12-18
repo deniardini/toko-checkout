@@ -247,7 +247,7 @@ body:has(.tb-staging) .header{top:25px!important}
 #mnl-hero .mnl-wrap{border:0!important;border-radius:0!important;padding:28px 20px 8px!important}
 #mnl-hero{padding:24px 0 20px!important}
 #mnl-hero + .tb-sec-a + #promo-slider,#sec-banners + #promo-slider{margin-top:4px!important}
-:root{--btn:#FFC21A;--btn-h:#F2B000;--btn-t:#2E140C}
+
 .mnl-btn,#mnl-hero .mnl-btn,.tb-more .mnl-btn,.mnl-end-in .mnl-btn,.mnl-do-ft .mnl-btn,#mnl-gift .mnl-btn,
 .post .cart-button:not(.detail-button),.mn-btns .cart-button:first-child,.mn-bar button,.product-card a,.tb-slide .bt,.inq .btn{
   background:var(--btn)!important;color:var(--btn-t)!important;border-color:var(--btn)!important;font-weight:700!important;
