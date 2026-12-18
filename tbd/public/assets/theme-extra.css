@@ -99,3 +99,20 @@ body{background:var(--mn-bg)}
 #previewArea{border-color:var(--mn-line)!important;border-radius:14px}
 .breadcrumb{background:transparent!important;font-size:13px;padding:10px 0!important}
 .breadcrumb a{color:var(--mn-gold3)!important}
+/* Bar pratinjau admin tidak menggeser header */
+.tb-staging{position:fixed;top:0;left:0;right:0;height:25px;z-index:1002;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:has(.tb-staging) .header{top:25px!important}
+/* Banner susun (tanpa file gambar): teks + foto produk di atas kuning */
+#promo-slider.tb-composed .carousel-inner{aspect-ratio:auto!important;background:var(--mn-gold)!important}
+.tb-slide{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;min-height:300px;padding:0 0 0 48px;text-decoration:none!important;color:var(--mn-deep)!important;background:radial-gradient(80% 120% at 85% 50%,#FFD866 0%,var(--mn-gold) 70%);position:relative;overflow:hidden}
+.tb-slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--mn-red);-webkit-mask:var(--gb-up) repeat-x 0 0/20px 10px;mask:var(--gb-up) repeat-x 0 0/20px 10px;opacity:.9}
+.tb-slide-tx{display:flex;flex-direction:column;gap:10px;padding:28px 0;z-index:1}
+.tb-slide .eb{font:700 11px/1.3 "Plus Jakarta Sans",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mn-red);opacity:.8}
+.tb-slide b{font:700 clamp(22px,3.4vw,38px)/1.15 Philosopher,Georgia,serif;color:var(--mn-deep)}
+.tb-slide .tx{font-size:clamp(13px,1.5vw,16px);color:#4a2a1c;max-width:460px}
+.tb-slide .bt{align-self:flex-start;background:var(--mn-red);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;font-size:14px;margin-top:4px}
+.tb-slide-ph{height:100%;display:flex;align-items:center;justify-content:center}
+.tb-slide-ph img{width:100%;height:100%;max-height:340px;object-fit:cover}
+.tb-slide-ph img.lg{object-fit:contain;max-width:60%;max-height:200px}
+@media(max-width:700px){.tb-slide{grid-template-columns:1.15fr .85fr;min-height:210px;padding-left:20px}.tb-slide-tx{gap:6px;padding:18px 0 22px}.tb-slide .tx{display:none}.tb-slide .bt{padding:8px 14px;font-size:12.5px}.tb-slide .eb{font-size:9.5px;letter-spacing:.16em}.tb-slide-ph img{max-height:220px}}
+#promo-slider.tb-composed .carousel-control-prev,#promo-slider.tb-composed .carousel-control-next{width:8%}
