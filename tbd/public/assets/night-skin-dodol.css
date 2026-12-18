@@ -7,13 +7,13 @@ html.tb-night .mnl-eyebrow,html.tb-night .mn-sec-h::before{color:var(--nt-mn-gol
 html.tb-night .mnl-eyebrow::before,html.tb-night .mnl-eyebrow::after{background:linear-gradient(90deg,transparent,var(--nb-mn-gold2))}
 html.tb-night .header{border-bottom:1px solid var(--nl-mn-line) !important;background:rgba(36,31,19,0.94) !important}
 html.tb-night .header::after{background:radial-gradient(circle,var(--nb-mn-gold2) 1.2px,transparent 1.6px) 0 0/9px 3px repeat-x}
-html.tb-night .mn-dnav a.on,html.tb-night .mn-dnav a:hover{color:var(--nt-mn-red) !important;box-shadow:inset 0 -2px 0 var(--nb-mn-gold)}
+html.tb-night .mn-dnav a.on,html.tb-night .mn-dnav a:hover{box-shadow:inset 0 -2px 0 var(--nb-mn-gold)}
 html.tb-night #mnl-hero{background:var(--nb-paper) !important}
 html.tb-night #mnl-hero::before{background:var(--nb-rays)}
 html.tb-night #mnl-hero .mnl-wrap{border:2px solid var(--nl-mn-gold2)}
 html.tb-night #mnl-hero .mnl-wrap::before{border-top:4px dotted var(--nl-mn-red);border-left:4px dotted var(--nl-mn-red);border-right:4px dotted var(--nl-mn-red)}
 html.tb-night #mnl-hero .mnl-wrap::after{background:var(--nb-paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%234F2318'><path d='M20 4c3 0 5 2 5 5s-2 4-4 4c2 0 3 1 3 3h-8c0-2 1-3 3-3-2 0-4-1-4-4s2-5 5-5zM20 36c-3 0-5-2-5-5s2-4 4-4c-2 0-3-1-3-3h8c0 2-1 3-3 3 2 0 4 1 4 4s-2 5-5 5zM4 20c0-3 2-5 5-5s4 2 4 4c0-2 1-3 3-3v8c-2 0-3-1-3-3 0 2-1 4-4 4s-5-2-5-5zM36 20c0 3-2 5-5 5s-4-2-4-4c0 2-1 3-3 3v-8c2 0 3 1 3 3 0-2 1-4 4-4s5 2 5 5z'/><rect x='17' y='17' width='6' height='6' transform='rotate(45 20 20)'/></svg>") center/34px no-repeat}
-html.tb-night #mnl-hero .mnl-h{color:var(--nt-mn-red) !important;text-shadow:2px 2px 0 var(--nb-mn-gold2),3px 3px 0 rgba(71,33,24,0.12)}
+html.tb-night #mnl-hero .mnl-h{text-shadow:2px 2px 0 var(--nb-mn-gold2),3px 3px 0 rgba(71,33,24,0.12)}
 html.tb-night #mnl-hero .mnl-sub{color:#e0c9c0 !important}
 html.tb-night #mnl-hero .mnl-btn{background:var(--nb-mn-red) !important;box-shadow:0 10px 24px -10px rgba(39,17,10,0.7) !important}
 html.tb-night #mnl-hero .mnl-btn2{background:#1c1815 !important;color:var(--nt-mn-red) !important;border:1.5px solid var(--nl-mn-gold2) !important}
@@ -38,7 +38,7 @@ html.tb-night .post .cart-button:not(.detail-button){background:var(--nb-mn-red)
 html.tb-night .post .cart-button:not(.detail-button):hover{background:var(--nb-mn-deep) !important}
 html.tb-night .post .detail-button{border:1.5px solid var(--nl-mn-gold2) !important;color:var(--nt-mn-red) !important;background:#1c1815 !important}
 html.tb-night .post .detail-button:hover{background:var(--nb-mn-gold) !important;border-color:var(--nl-mn-gold) !important}
-html.tb-night .discount-badge{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .discount-badge{background:var(--nb-mn-gold) !important}
 html.tb-night .badge-icon.gratis-ongkir-icon{background:var(--nb-mn-bg2) !important;color:var(--nt-mn-red) !important}
 html.tb-night .badge-icon.gratis-ongkir-icon svg{fill:var(--nt-mn-red) !important}
 html.tb-night .product-card{border:1px solid var(--nl-mn-line) !important}
@@ -54,13 +54,13 @@ html.tb-night .mnl-shelf::before,html.tb-night .mnl-end-in::before{border:2px do
 html.tb-night .mnl-shelf h4,html.tb-night .mnl-end-in .mnl-h{color:var(--nt-mn-gold) !important;text-shadow:2px 2px 0 rgba(0,0,0,0.25)}
 html.tb-night .mnl-shelf em{color:var(--nt-mn-gold) !important}
 html.tb-night .mnl-shelf li{border-color:rgba(191,149,34,0.3) !important;background:rgba(28,24,21,0.04) !important}
-html.tb-night .mnl-shelf .q span{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important;border-color:var(--nl-mn-gold) !important}
-html.tb-night .mnl-end-in .mnl-btn{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mnl-shelf .q span{background:var(--nb-mn-gold) !important;border-color:var(--nl-mn-gold) !important}
+html.tb-night .mnl-end-in .mnl-btn{background:var(--nb-mn-gold) !important}
 html.tb-night .mnl-end-in .mnl-btn2{border-color:rgba(226,189,89,0.6) !important}
 html.tb-night #mnl-gift .mnl-gift-in{background:var(--nb-paper) !important;border:1px solid var(--nl-mn-line) !important}
 html.tb-night #mnl-gift .mnl-gift-in::before{background:repeating-conic-gradient(from 0deg at 100% 0%,rgba(193,148,56,0.12) 0deg 1.2deg,transparent 1.2deg 6deg)}
 html.tb-night .mnl-gift-steps li{border-color:var(--nl-mn-line) !important;background:#1c1815 !important}
-html.tb-night .mnl-gift-steps i,html.tb-night .mnl-step i{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mnl-gift-steps i,html.tb-night .mnl-step i{background:var(--nb-mn-gold) !important}
 html.tb-night .mnl-b2b-in{border:1px solid var(--nl-mn-line) !important;border-left:5px solid var(--nl-mn-gold) !important}
 html.tb-night .mnl-b2b-ic{background:var(--nb-mn-bg2) !important;color:var(--nt-mn-red) !important}
 html.tb-night .mnl-b2b-t b{color:var(--nt-mn-red)}
@@ -73,7 +73,7 @@ html.tb-night .mnl-step{border:1px solid var(--nl-mn-line) !important;background
 html.tb-night .mnl-step b{color:var(--nt-mn-red)}
 html.tb-night .visi-card,html.tb-night .mnl-do{border:1px solid var(--nl-mn-line) !important}
 html.tb-night .mnl-do{border-top:5px solid var(--nl-mn-gold) !important}
-html.tb-night .mnl-do-hd>i{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night .mnl-do-hd>i{background:var(--nb-mn-gold) !important}
 html.tb-night .mnl-do-grid>div{border-color:var(--nl-mn-line) !important;background:var(--nb-paper) !important}
 html.tb-night .mnl-do-grid i{color:var(--nt-mn-red) !important}
 html.tb-night .qna-item{border-bottom:1px dashed var(--nl-mn-line) !important}
@@ -85,9 +85,9 @@ html.tb-night .footer::after{background:radial-gradient(circle,var(--nb-mn-gold2
 html.tb-night .footer .mn-ft-k{color:var(--nt-mn-gold) !important}
 html.tb-night .mn-ft-logo img{background:var(--nb-paper)}
 html.tb-night .mn-ft-pay span{border-color:var(--nl-mn-gold) !important;color:var(--nt-mn-gold) !important}
-html.tb-night .sosmed-icons a{background:var(--nb-mn-red) !important;color:var(--nt-mn-gold) !important;box-shadow:0 0 0 2px var(--nb-mn-gold2)}
+html.tb-night .sosmed-icons a{background:var(--nb-mn-red) !important;box-shadow:0 0 0 2px var(--nb-mn-gold2)}
 html.tb-night #cart-icon{background:var(--nb-mn-red) !important}
-html.tb-night #cart-count{background:var(--nb-mn-gold) !important;color:var(--nt-mn-deep) !important}
+html.tb-night #cart-count{background:var(--nb-mn-gold) !important}
 html.tb-night .mn-bar button{background:var(--nb-mn-red) !important}
 html.tb-night .mn-buy{border:1px solid var(--nl-mn-line) !important}
 html.tb-night .mn-buy .price-format{color:var(--nt-mn-red) !important}
@@ -129,12 +129,12 @@ html.tb-night .sosmed-icons a:hover{background:var(--nb-mn-deep) !important}
 html.tb-night .tb-more .mnl-btn{background:var(--nb-mn-red) !important;box-shadow:0 10px 24px -12px rgba(39,17,10,0.7)}
 html.tb-night .tb-more .mnl-btn:hover{background:var(--nb-mn-deep) !important}
 html.tb-night .tb-more small{color:#cbbdb5}
-html.tb-night .mnl-btn,html.tb-night #mnl-hero .mnl-btn,html.tb-night .tb-more .mnl-btn,html.tb-night .mnl-end-in .mnl-btn,html.tb-night .mnl-do-ft .mnl-btn,html.tb-night #mnl-gift .mnl-btn,html.tb-night .post .cart-button:not(.detail-button),html.tb-night .mn-btns .cart-button:first-child,html.tb-night .mn-bar button,html.tb-night .product-card a,html.tb-night .tb-slide .bt,html.tb-night .inq .btn{background:var(--nb-btn) !important;color:var(--nt-btn-t) !important;border-color:var(--nl-btn) !important;box-shadow:0 8px 18px -10px rgba(171,126,7,0.9) !important}
+html.tb-night .mnl-btn,html.tb-night #mnl-hero .mnl-btn,html.tb-night .tb-more .mnl-btn,html.tb-night .mnl-end-in .mnl-btn,html.tb-night .mnl-do-ft .mnl-btn,html.tb-night #mnl-gift .mnl-btn,html.tb-night .post .cart-button:not(.detail-button),html.tb-night .mn-btns .cart-button:first-child,html.tb-night .mn-bar button,html.tb-night .product-card a,html.tb-night .tb-slide .bt,html.tb-night .inq .btn{background:var(--nb-btn) !important;border-color:var(--nl-btn) !important;box-shadow:0 8px 18px -10px rgba(171,126,7,0.9) !important}
 html.tb-night .mnl-btn:hover,html.tb-night #mnl-hero .mnl-btn:hover,html.tb-night .tb-more .mnl-btn:hover,html.tb-night .mnl-end-in .mnl-btn:hover,html.tb-night .mnl-do-ft .mnl-btn:hover,html.tb-night #mnl-gift .mnl-btn:hover,html.tb-night .post .cart-button:not(.detail-button):hover,html.tb-night .mn-btns .cart-button:first-child:hover,html.tb-night .mn-bar button:hover,html.tb-night .product-card a:hover,html.tb-night .inq .btn:hover{background:var(--nb-btn-h) !important}
 html.tb-night .mnl-btn svg,html.tb-night .post .cart-button svg{color:var(--nt-btn-t) !important}
 html.tb-night .cart-button.tk-habis{background:#2c2721 !important;color:#cbbfb4 !important}
-html.tb-night #cart-icon{background:var(--nb-btn) !important;color:var(--nt-btn-t) !important}
+html.tb-night #cart-icon{background:var(--nb-btn) !important}
 html.tb-night #cart-icon svg{fill:var(--nt-btn-t) !important;color:var(--nt-btn-t) !important}
 html.tb-night #cart-count{background:var(--nb-mn-red) !important}
-html.tb-night .discount-badge{background:var(--nb-btn) !important;color:var(--nt-btn-t) !important}
+html.tb-night .discount-badge{background:var(--nb-btn) !important}
 html.tb-night .mn-dnav a.on,html.tb-night .mn-dnav a:hover{box-shadow:inset 0 -3px 0 var(--nb-btn) !important}

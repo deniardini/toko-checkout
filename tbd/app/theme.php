@@ -463,7 +463,7 @@ function night_col($hex, $role) {
   $c = night_rgb($hex); if (!$c) return $hex; list($h, $l, $s) = night_hls($c[0], $c[1], $c[2]); $W = 30 / 360; $brand = $s > .42 && $l > .18 && $l < .78;
   if ($role === 'bg') { if ($brand) { $l2 = $l * .92; $s2 = $s * .92; } elseif ($l >= .45) { $l2 = .095 + (1 - $l) * .42; if ($s < .12) { $h = $W; $s2 = .14; } else $s2 = min($s, .32); } else { $l2 = $l * .85; $s2 = $s; } }
   elseif ($role === 'line') { if ($brand) { $l2 = $l * .8; $s2 = $s * .7; } elseif ($l >= .45) { $l2 = .17 + (1 - $l) * .3; if ($s < .12) { $h = $W; $s2 = .14; } else $s2 = min($s, .3); } else { $l2 = 1 - $l * .6; $s2 = $s * .5; } }
-  else { if ($l >= .62) return $hex; if ($s > .4) { $l2 = max(.62, min(.76, .62 + (.62 - $l) * .25)); $s2 = min(1, $s * .85 + .05); } else { $l2 = .9 - $l * .32; if ($s < .08) { $h = $W; $s2 = .18; } else $s2 = min($s, .35); } }
+  else { if ($l >= .62) return $hex; if ($s > .4 && $h >= 8 / 360 && $h <= 48 / 360 && $l < .42 && $s < .8) { $h = 40 / 360; $l2 = .8; $s2 = .55; } elseif ($s > .4) { $l2 = max(.62, min(.76, .62 + (.62 - $l) * .25)); $s2 = min(1, $s * .85 + .05); } else { $l2 = .9 - $l * .32; if ($s < .08) { $h = $W; $s2 = .18; } else $s2 = min($s, .35); } }
   return night_hex($h, $l2, $s2);
 }
 function night_vars($c) {

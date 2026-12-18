@@ -72,11 +72,11 @@ html.tb-night #floating-wa-btn{background:#19a73a;box-shadow:rgba(4,92,4,0.1) 0p
 html.tb-night #floating-wa-btn:hover,html.tb-night #floating-wa-btn:focus{box-shadow:rgba(0,0,0,0.22) 0px 6px 24px;background:#23a554}
 html.tb-night .cart-icon.highlight{background:#2353a5 !important}
 html.tb-night{--nt-button-color:#f76262;--nb-button-color:#b40808;--nl-button-color:#8b1818;--nt-button-color-hover:#e9625a;--nb-button-color-hover:#e33026;--nl-button-color-hover:#b73730;--nt-button-text-color:#ffffff;--nb-button-text-color:#1c1815;--nl-button-text-color:#312b25;--nt-button-hover-text:#ffffff;--nb-button-hover-text:#1c1815;--nl-button-hover-text:#312b25;--nt-button-disabled-bg:#cccccc;--nb-button-disabled-bg:#342e27;--nl-button-disabled-bg:#433b32;--nt-button-disabled-text:#c6baae;--nb-button-disabled-text:#554a40;--nl-button-disabled-text:#5a4f44;--nt-button-radius:8px;--nb-button-radius:8px;--nl-button-radius:8px;--nt-button-font-size:18px;--nb-button-font-size:18px;--nl-button-font-size:18px}
-html.tb-night .pagination-button{background-color:var(--nb-button-color);color:var(--nt-button-text-color);border-radius:var(--nl-button-radius);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
-html.tb-night .pagination-button:hover{background-color:var(--nb-button-color-hover);color:var(--nt-button-hover-text);border:1px solid var(--nl-button-color);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
-html.tb-night .pagination-button.active{background-color:var(--nb-button-color-hover);color:var(--nt-button-text-color)}
-html.tb-night .load-more{background-color:var(--nb-button-color);color:var(--nt-button-text-color);border-radius:var(--nl-button-radius);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
-html.tb-night .load-more:hover{background-color:var(--nb-button-color-hover);color:var(--nt-button-hover-text);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
+html.tb-night .pagination-button{background-color:var(--nb-button-color);border-radius:var(--nl-button-radius);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
+html.tb-night .pagination-button:hover{background-color:var(--nb-button-color-hover);border:1px solid var(--nl-button-color);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
+html.tb-night .pagination-button.active{background-color:var(--nb-button-color-hover)}
+html.tb-night .load-more{background-color:var(--nb-button-color);border-radius:var(--nl-button-radius);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
+html.tb-night .load-more:hover{background-color:var(--nb-button-color-hover);box-shadow:rgba(4,92,4,0.1) 0px 6px 18px}
 html.tb-night .load-more:disabled{background-color:var(--nb-button-disabled-bg);color:var(--nt-button-disabled-text)}
 html.tb-night .pagination-button:focus,html.tb-night .load-more:focus{outline:2px solid var(--nl-button-color)}
 html.tb-night .stars{color:#f6dd55}
@@ -88,10 +88,10 @@ html.tb-night .price-tag,html.tb-night .price-format,html.tb-night .price-tag p{
 html.tb-night .price-coret-format,html.tb-night .price-tag span[style*="line-through"]{color:#c7b5ae !important}
 html.tb-night .stars{color:#f3b954 !important}
 html.tb-night .sold{color:#cab9b5 !important}
-html.tb-night a.cart-button.detail-button{background:#ee9d0f !important;color:#d99a95 !important}
+html.tb-night a.cart-button.detail-button{background:#ee9d0f !important}
 html.tb-night a.cart-button.detail-button:hover{background:#d78d09 !important}
 html.tb-night button.cart-button[onclick^="shareProduct"]{background:#1c1815 !important;color:#d99a95 !important;border:1.5px solid #40221f !important}
-html.tb-night .cart-count{background:#ee9d0f !important;color:#d99a95 !important}
+html.tb-night .cart-count{background:#ee9d0f !important}
 html.tb-night .badge-icon.gratis-ongkir-icon{background:#307e41 !important}
 html.tb-night .badge-icon.halal-certified{background:#b40808 !important}
 html.tb-night nav.breadcrumb{border:1px solid #493e27;background:#1c1815 !important}
@@ -186,7 +186,7 @@ html.tb-night .mn-dk-qr img{border:1px solid #4a3f28;background:#1c1815}
 html.tb-night .mn-dk-app{color:#ee6969}
 html.tb-night .mn-dk p.mn-dk-note{background:#272014;border:1px solid #4a3f28}
 @media (min-width: 1024px){html.tb-night .mn-dnav a{color:#da9f98}html.tb-night .mn-dnav a:hover,html.tb-night .mn-dnav a.on{color:#ee6969;border-bottom-color:#987e44}}
-html.tb-night .mnl{color:#d8a89f}
+html.tb-night .mnl{color:#e8d5b0}
 html.tb-night .mnl-eyebrow{color:#f0bc6b}
 html.tb-night .mnl-h{color:#ee7777}
 html.tb-night .mnl-sub{color:#dcc6c2}
@@ -199,7 +199,7 @@ html.tb-night .mnl-card-img{background:center center / cover no-repeat #2e2618}
 html.tb-night .mnl-card-t{color:#ee7777}
 html.tb-night .mnl-card-t svg{stroke:#f0bc6b}
 html.tb-night .mnl-card-d{color:#d5c3be}
-html.tb-night .mnl-opt{border:1px solid #463c26;background:#221d12;color:#d8a89f !important}
+html.tb-night .mnl-opt{border:1px solid #463c26;background:#221d12;color:#e8d5b0 !important}
 html.tb-night .mnl-opt:hover{border-color:#8b1818;background:#1c1815}
 html.tb-night .mnl-opt small{color:#cbbab5}
 html.tb-night .mnl-opt span.mnl-pr{color:#f76262}
@@ -217,7 +217,7 @@ html.tb-night .mnl-do-grid i{background:#1c1815;border:1px solid #463c26}
 html.tb-night .mnl-do-grid b{color:#ee7777}
 html.tb-night .mnl-do-grid span{color:#d5c3be}
 html.tb-night .mnl-do-ft{border-top:1px dashed #4c4129}
-html.tb-night .mnl-do-ft p{color:#d8a89f}
+html.tb-night .mnl-do-ft p{color:#e8d5b0}
 html.tb-night .mnl-trust{background:#1c1815;border:1px solid #4c4129;box-shadow:rgba(126,15,15,0.06) 0px 6px 18px}
 html.tb-night .mnl-trust::before{background:linear-gradient(90deg, #7e0f0f, #a36910, #7e0f0f)}
 html.tb-night .mnl-trust > div + div{border-left:1px solid #463c26}
@@ -227,7 +227,7 @@ html.tb-night .mnl-trust b{color:#ee7777}
 html.tb-night .mnl-trust small{color:#cbbab5}
 html.tb-night .mnl-shelf{background:radial-gradient(120% 140% at 0% 0%, #911613 0%, #6c0d0d 55%, #500909 100%);box-shadow:rgba(80,9,9,0.22) 0px 14px 34px}
 html.tb-night .mnl-shelf::before{border:1px solid rgba(197,165,102,0.35)}
-html.tb-night .mnl-shelf .q span{color:#f18383;background:linear-gradient(#3b311e, #ddbc7b);box-shadow:rgba(0,0,0,0.18) 0px 2px 8px}
+html.tb-night .mnl-shelf .q span{background:linear-gradient(#3b311e, #ddbc7b);box-shadow:rgba(0,0,0,0.18) 0px 2px 8px}
 html.tb-night .mnl-shelf .q svg{stroke:#ee7777}
 html.tb-night .mnl-shelf li{background:rgba(28,24,21,0.06);border:1px solid rgba(197,165,102,0.28)}
 html.tb-night .mnl-story-ph::before{background:radial-gradient(circle, #372e1c 0%, rgba(55,46,28,0) 70%)}
@@ -238,7 +238,7 @@ html.tb-night .mnl-rv blockquote{color:#e1cbc6}
 html.tb-night .mnl-rv figcaption{color:#cbbab5}
 html.tb-night .mnl-rv figcaption b{color:#ee7777}
 html.tb-night .mnl-rev-src{color:#f76262 !important}
-html.tb-night .mnl-kat-c{background:#1c1815;border:1px solid #463c26;box-shadow:rgba(80,34,30,0.05) 0px 6px 18px;color:#d8a89f !important}
+html.tb-night .mnl-kat-c{background:#1c1815;border:1px solid #463c26;box-shadow:rgba(80,34,30,0.05) 0px 6px 18px;color:#e8d5b0 !important}
 html.tb-night .mnl-kat-c:hover{border-color:#c5a566;box-shadow:rgba(80,34,30,0.1) 0px 12px 26px}
 html.tb-night .mnl-kat-c .im{background:#2e2618}
 html.tb-night .mnl-kat-c b{color:#ee7777}
@@ -249,7 +249,7 @@ html.tb-night .mnl-proof > div{background:#1c1815;border:1px solid #4c4129;box-s
 html.tb-night .mnl-proof b{color:#ee7777}
 html.tb-night .mnl-proof .st{color:#f6cb5d}
 html.tb-night .mnl-proof small{color:#d5c3be}
-html.tb-night .mnl-proof small strong{color:#d8a89f}
+html.tb-night .mnl-proof small strong{color:#e8d5b0}
 html.tb-night .mnl-gift-in{background:#251f13;border:1px solid #463c26}
 html.tb-night .mnl-gift-steps li{background:#1c1815;border:1px solid #463c26;color:#e1cbc6}
 html.tb-night .mnl-gift-steps li i{background:#7e0f0f}
@@ -259,7 +259,7 @@ html.tb-night .mnl-end-in .mnl-btn{background:#1c1815;color:#ee7777 !important}
 html.tb-night .mnl-end-in .mnl-btn2{border-color:rgba(197,165,102,0.7)}
 html.tb-night #mnl-rate{color:#dcc6c2 !important}
 html.tb-night #mnl-rate .s{color:#f6cb5d}
-html.tb-night #mnl-rate b{color:#d8a89f}
+html.tb-night #mnl-rate b{color:#e8d5b0}
 html.tb-night #mnl-rate .l{color:#f76262}
 html.tb-night .mnl-vid-btn{background:#160907}
 html.tb-night .mnl-vid-btn .pl{background:rgba(180,8,8,0.92);box-shadow:rgba(0,0,0,0.35) 0px 8px 22px}
@@ -271,7 +271,7 @@ html.tb-night .mnl-step p{color:#d5c3be}
 html.tb-night .mnl-steps-wa{color:#d5c3be}
 html.tb-night .mnl-steps-wa a{color:#f76262 !important}
 html.tb-night .mnl-5a-line{color:#d7c3bd !important}
-html.tb-night .mnl-5a-line b{color:#e1c679;border:1px solid #c1aa74}
+html.tb-night .mnl-5a-line b{color:#e8d5b0;border:1px solid #c1aa74}
 html.tb-night .mnl-proof-a{color:#ee6969 !important}
 html.tb-night .mnl-mall{background:#b8091f}
 html.tb-night .mnl-b2b-in{background:#1c1815;border:1px solid #4a3f28}
