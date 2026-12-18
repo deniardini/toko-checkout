@@ -23,3 +23,79 @@ body:has(.tb-staging) .header{top:25px}
 .qna-box h3,.sosmed-box h3,[style*="text-fill"]{-webkit-text-fill-color:currentColor!important;color:var(--mn-red)!important;background:none!important}
 .blog-article-list{max-width:1000px;margin:30px auto!important;padding:0 16px}
 .tentang-kami-container{max-width:1000px;margin:40px auto;padding:0 16px}
+
+/* ===== Lapisan brand Dodol Betawi Jakarta: kuning kemasan, coklat logo, emas, ornamen gigi balang ===== */
+:root{--gb:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 0h24L12 12z'/></svg>");--gb-up:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M0 12h24L12 0z'/></svg>")}
+body{background:var(--mn-bg)}
+/* Header: krem dengan garis kuning tipis */
+.header{border-bottom:3px solid var(--mn-gold)!important}
+.mn-dnav a.on,.mn-dnav a:hover{color:var(--mn-red)!important;box-shadow:inset 0 -2px 0 var(--mn-gold)}
+/* Hero: blok kuning kemasan + gigi balang */
+#mnl-hero{position:relative;background:radial-gradient(90% 120% at 50% 0%,#FFD45A 0%,var(--mn-gold) 60%,var(--mn-gold) 100%)!important;padding:38px 0 46px!important;margin-bottom:0}
+#mnl-hero::before{content:"";position:absolute;inset:0;opacity:.09;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%234F2318' stroke-width='1.2'><path d='M28 6l6 10-6 10-6-10zM28 30l6 10-6 10-6-10zM6 28l10-6 10 6-10 6zM30 28l10-6 10 6-10 6z'/><circle cx='28' cy='28' r='2' fill='%234F2318'/></svg>") repeat;pointer-events:none}
+#mnl-hero::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:var(--mn-gold);-webkit-mask:var(--gb) repeat-x 0 0/24px 12px;mask:var(--gb) repeat-x 0 0/24px 12px;z-index:2}
+#mnl-hero .mnl-wrap{position:relative;z-index:1}
+#mnl-hero .mnl-eyebrow{color:var(--mn-red)!important;opacity:.85}
+#mnl-hero .mnl-h{color:var(--mn-deep)!important}
+#mnl-hero .mnl-sub{color:#4a2a1c!important}
+#mnl-hero .mnl-btn{background:var(--mn-red)!important;color:#fff!important;box-shadow:0 8px 20px -8px rgba(46,20,12,.55)!important}
+#mnl-hero .mnl-btn2{background:#fff!important;color:var(--mn-red)!important;border-color:#fff!important}
+.mn-trust.tb-nobanner{margin-top:26px!important}
+/* Judul kecil dan aksen */
+.mnl-eyebrow{color:var(--mn-gold3)!important}
+.mnl-btn{background:var(--mn-red)!important}.mnl-btn:hover{background:var(--mn-deep)!important}
+.mnl-btn2:hover{border-color:var(--mn-gold)!important}
+.mn-trust svg,.mnl-trust i svg,.mnl-card-t svg{color:var(--mn-gold3)}
+/* Kartu "Buat siapa" dan produk: alas kuning lembut */
+.mnl-card{border-color:var(--mn-line)!important}
+.mnl-opt:hover{background:var(--mn-bg2)!important;border-color:var(--mn-gold)!important}
+.mnl-pr{color:var(--mn-red)!important}
+.post{border:1px solid var(--mn-line)!important}
+.post .price-format{color:var(--mn-red)!important}
+.post .cart-button:not(.detail-button){background:var(--mn-red)!important;color:#fff!important}
+.post .cart-button:not(.detail-button):hover{background:var(--mn-deep)!important}
+.post .detail-button{border-color:var(--mn-gold)!important;color:var(--mn-red)!important;background:#fff!important}
+.post .detail-button:hover{background:var(--mn-gold)!important}
+.discount-badge{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
+.badge-icon.gratis-ongkir-icon{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
+.badge-icon.gratis-ongkir-icon svg{fill:var(--mn-red)!important}
+/* Kotak gelap: coklat dengan sorot kuning */
+.mnl-shelf,.mnl-end-in{background:radial-gradient(120% 140% at 0% 0%,#6a3322 0%,var(--mn-red) 45%,var(--mn-deep) 100%)!important}
+.mnl-shelf h4,.mnl-end-in .mnl-h{color:var(--mn-gold)!important}
+.mnl-shelf .ey,.mnl-end-in .mnl-eyebrow{color:#FFE08A!important}
+.mnl-shelf em{color:var(--mn-gold)!important}
+.mnl-shelf .q span{background:var(--mn-gold)!important;color:var(--mn-deep)!important;border-color:var(--mn-gold)!important}
+.mnl-end-in .mnl-btn{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
+.mnl-end-in .mnl-btn2{color:#fff!important;border-color:rgba(255,255,255,.5)!important}
+/* Hadiah & B2B */
+#mnl-gift .mnl-gift-in{background:linear-gradient(135deg,#fff 0%,var(--mn-bg2) 100%)!important;border-color:var(--mn-line)!important}
+.mnl-gift-steps i,.mnl-step i{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
+.mnl-b2b-in{border-left:4px solid var(--mn-gold)!important}
+.mnl-b2b-ic{background:var(--mn-bg2)!important;color:var(--mn-red)!important}
+/* Kategori */
+.mnl-kat-c .im{background:var(--mn-gold)!important}
+.mnl-kat-c:hover{border-color:var(--mn-gold)!important}
+/* Langkah pesan & delivery */
+.mnl-do{border-top:4px solid var(--mn-gold)!important}
+.mnl-do-hd>i{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
+.mnl-do-grid i{color:var(--mn-red)!important}
+/* Tanya jawab */
+.qna-question::after{color:var(--mn-gold3)!important}
+.qna-question.active{color:var(--mn-red)!important}
+/* Footer: coklat + gigi balang kuning */
+.footer{border-top:0!important}
+.footer::before{content:"";position:absolute;left:0;right:0;top:-1px;height:12px;background:var(--mn-gold);-webkit-mask:var(--gb) repeat-x 0 0/24px 12px;mask:var(--gb) repeat-x 0 0/24px 12px}
+.footer .mn-ft-k{color:var(--mn-gold)!important}
+.footer a{color:#FFE08A!important}
+.mn-ft-pay span{border-color:var(--mn-gold)!important;color:var(--mn-gold)!important}
+.sosmed-icons a{background:var(--mn-red)!important;color:var(--mn-gold)!important}
+/* Ikon keranjang & bar beli */
+#cart-icon{background:var(--mn-red)!important}
+#cart-count{background:var(--mn-gold)!important;color:var(--mn-deep)!important}
+.mn-bar button{background:var(--mn-red)!important}
+.mn-buy .price-format{color:var(--mn-red)!important}
+.tb-var{border-color:var(--mn-line)}.tb-var i{color:var(--mn-red)}
+.single-post h1 .mn-eb{color:var(--mn-gold3)}
+#previewArea{border-color:var(--mn-line)!important;border-radius:14px}
+.breadcrumb{background:transparent!important;font-size:13px;padding:10px 0!important}
+.breadcrumb a{color:var(--mn-gold3)!important}
