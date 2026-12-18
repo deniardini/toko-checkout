@@ -20,3 +20,6 @@ body:has(.tb-staging) .header{top:25px}
 .inq{background:#fff;border:1px solid var(--mn-line);border-radius:16px;padding:16px;margin:10px 0 18px;text-align:left}.inq label{display:block;font-size:13px;font-weight:600;color:var(--mn-brown);margin-bottom:10px}
 .inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #d9cbb6;border-radius:10px;font-size:15px;background:#fff}.inq .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .inq .note{background:var(--mn-cream);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}.inq-total{font-weight:700;color:var(--mn-red);margin:6px 0 12px}.inq .btn{width:100%;background:var(--mn-red);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700}
+.qna-box h3,.sosmed-box h3,[style*="text-fill"]{-webkit-text-fill-color:currentColor!important;color:var(--mn-red)!important;background:none!important}
+.blog-article-list{max-width:1000px;margin:30px auto!important;padding:0 16px}
+.tentang-kami-container{max-width:1000px;margin:40px auto;padding:0 16px}
