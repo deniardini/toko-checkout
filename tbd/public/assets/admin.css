@@ -120,4 +120,4 @@ fieldset>.hint{display:block;color:#9a8a7e;font-size:12px;margin:-2px 0 8px}
 .pr-cat{max-width:150px;padding:6px 8px;border:1px solid #e6dccb;border-radius:8px;font:12px inherit;font-family:inherit;background:#fff;color:#4a3a33}
 .pr-sw{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;width:52px}.pr-sw small{font-size:10.5px;color:#8b7a6e}.pr .btn.s{padding:6px 10px}
 @media(max-width:760px){.pr{flex-wrap:wrap}.pr-t{flex-basis:calc(100% - 90px)}.pr-cat{flex:1;max-width:none}}
-.pr-sw .sw{display:block}
+.pr-sw .sw{display:block;flex:none;width:38px;height:22px}
