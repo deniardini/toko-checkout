@@ -1,0 +1,17 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^\.well-known/ - [L]
+# Alamat apex -> www
+RewriteCond %{HTTP_HOST} ^dodolbetawijakarta\.com$ [NC]
+RewriteRule ^ https://www.dodolbetawijakarta.com%{REQUEST_URI} [R=301,L]
+# Berkas statis dilayani langsung
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(assets|uploads)/ - [L]
+RewriteCond %{REQUEST_URI} !^/index\.php$
+RewriteRule ^ index.php [L,QSA]
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpe?g|png|gif|webp|svg|ico|woff2?|css|js)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

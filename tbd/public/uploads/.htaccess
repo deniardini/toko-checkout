@@ -1,0 +1,5 @@
+# Unggahan hanya gambar: matikan eksekusi skrip
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

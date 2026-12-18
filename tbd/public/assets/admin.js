@@ -1,0 +1,169 @@
+/* TokoBangDen — skrip dashboard */
+(function () {
+  'use strict';
+  var CS = window.TB_CSRF || '';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': CS }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function postForm(url, fd) { fd.append('csrf', CS); return fetch(url, { method: 'POST', body: fd }).then(function (r) { return r.json(); }); }
+  function msg(t, ok) { var m = $('#msg'); if (!m) return; m.textContent = t; m.className = ok ? 'ok' : 'bad'; }
+  function upload(file, max) { var fd = new FormData(); fd.append('f', file); if (max) fd.append('max', max); return postForm('/kelola/unggah', fd); }
+  function rp(n) { return 'Rp' + (parseInt(n, 10) || 0).toLocaleString('id-ID'); }
+
+  /* ---------- Editor teks sederhana ---------- */
+  function rte(box) {
+    var html = box.innerHTML; box.innerHTML = '';
+    var bar = document.createElement('div'); bar.className = 'rte-bar';
+    [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['h2', 'Judul'], ['h3', 'Subjudul'], ['p', 'Paragraf'], ['insertUnorderedList', '• Daftar'], ['insertOrderedList', '1. Daftar'], ['createLink', 'Tautan'], ['img', 'Foto'], ['removeFormat', 'Hapus format'], ['html', 'HTML']].forEach(function (b) {
+      var x = document.createElement('button'); x.type = 'button'; x.innerHTML = b[1]; x.dataset.c = b[0]; bar.appendChild(x);
+    });
+    var area = document.createElement('div'); area.className = 'rte-area'; area.contentEditable = 'true'; area.innerHTML = html;
+    var src = document.createElement('textarea'); src.className = 'rte-src'; src.hidden = true;
+    box.appendChild(bar); box.appendChild(area); box.appendChild(src);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var c = b.dataset.c;
+      if (c === 'html') { if (src.hidden) { src.value = area.innerHTML; src.hidden = false; area.hidden = true; } else { area.innerHTML = src.value; src.hidden = true; area.hidden = false; } return; }
+      area.focus();
+      if (c === 'h2' || c === 'h3' || c === 'p') document.execCommand('formatBlock', false, c);
+      else if (c === 'createLink') { var u = prompt('Alamat tautan:', 'https://'); if (u) document.execCommand('createLink', false, u); }
+      else if (c === 'img') { var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = function () { upload(f.files[0]).then(function (j) { if (j.ok) { area.focus(); document.execCommand('insertHTML', false, '<img src="' + j.url + '" alt="">'); } else alert(j.msg); }); }; f.click(); }
+      else document.execCommand(c);
+    });
+    box._val = function () { return src.hidden ? area.innerHTML : src.value; };
+  }
+  $$('.rte').forEach(rte);
+
+  /* ---------- Unggah gambar tunggal (pengaturan) ---------- */
+  function imageField(val, onchange, max) {
+    var w = document.createElement('div'); w.className = 'imgf';
+    function draw() { w.innerHTML = (val ? '<img src="' + esc(val) + '">' : '<span class="muted">Belum ada gambar</span>') + '<input type="file" accept="image/*"> ' + (val ? '<button type="button" class="btn s ghost">Hapus</button>' : ''); var inp = $('input', w); inp.onchange = function () { upload(inp.files[0], max).then(function (j) { if (j.ok) { val = j.url; onchange(val); draw(); } else alert(j.msg); }); }; var del = $('button', w); if (del) del.onclick = function () { val = ''; onchange(''); draw(); }; }
+    draw(); return w;
+  }
+
+  /* ---------- Form produk ---------- */
+  var pf = $('#pform');
+  if (pf) {
+    var vars = JSON.parse($('#vars').dataset.vars || '[]'); if (!vars.length) vars = [{ name: '', price: '' }];
+    var photos = JSON.parse($('#photos').dataset.photos || '[]');
+    function drawVars() {
+      var box = $('#vars'); box.innerHTML = '<div class="vrow vh"><span>Nama ukuran</span><span>Harga (Rp)</span><span>Habis</span><span></span></div>';
+      vars.forEach(function (v, i) {
+        var r = document.createElement('div'); r.className = 'vrow';
+        r.innerHTML = '<input placeholder="cth: Isi 2 (400 gram)" value="' + esc(v.name) + '"><input type="number" min="0" placeholder="50000" value="' + esc(v.price || '') + '"><input type="checkbox"' + (v.habis ? ' checked' : '') + '><button type="button" class="btn s ghost">✕</button>';
+        var ins = $$('input', r); ins[0].oninput = function () { v.name = this.value; }; ins[1].oninput = function () { v.price = this.value; }; ins[2].onchange = function () { v.habis = this.checked; };
+        $('button', r).onclick = function () { if (vars.length < 2) return alert('Minimal satu ukuran.'); vars.splice(i, 1); drawVars(); };
+        box.appendChild(r);
+      });
+    }
+    $('#addvar').onclick = function () { vars.push({ name: '', price: '' }); drawVars(); };
+    function drawPhotos() {
+      var box = $('#photos'); box.innerHTML = '';
+      photos.forEach(function (s, i) {
+        var d = document.createElement('div'); d.className = 'ph' + (i ? '' : ' first');
+        d.innerHTML = '<img src="' + esc(s) + '"><div><button type="button" data-a="l">←</button><button type="button" data-a="x">✕</button><button type="button" data-a="r">→</button></div>';
+        $('div', d).onclick = function (e) { var a = e.target.dataset.a; if (a === 'x') photos.splice(i, 1); if (a === 'l' && i) photos.splice(i - 1, 0, photos.splice(i, 1)[0]); if (a === 'r' && i < photos.length - 1) photos.splice(i + 1, 0, photos.splice(i, 1)[0]); drawPhotos(); };
+        box.appendChild(d);
+      });
+    }
+    $('#upl').onchange = function () {
+      var fs = [].slice.call(this.files), m = $('#uplmsg'), inp = this; m.textContent = 'Mengunggah ' + fs.length + ' foto…';
+      (function next() { var f = fs.shift(); if (!f) { m.textContent = 'Selesai.'; inp.value = ''; drawPhotos(); return; } upload(f).then(function (j) { if (j.ok) photos.push(j.url); else alert(j.msg); next(); }); })();
+    };
+    drawVars(); drawPhotos();
+    pf.onsubmit = function (e) {
+      e.preventDefault(); var fd = {}; $$('input[name],select[name],textarea[name]', pf).forEach(function (x) { fd[x.name] = x.type === 'checkbox' ? x.checked : x.value; });
+      fd.variants = vars; fd.photos = photos; fd.description = $('.rte', pf)._val();
+      msg('Menyimpan…', true);
+      post('/kelola/produk/simpan', fd).then(function (j) { if (!j.ok) return msg(j.msg, false); $('input[name=id]', pf).value = j.id; msg('Tersimpan ✓', true); var m = $('#msg'); m.innerHTML = 'Tersimpan ✓ <a href="' + j.url + '" target="_blank">lihat</a>'; if (!/id=/.test(location.search)) history.replaceState(null, '', '?id=' + j.id); }).catch(function () { msg('Gagal menyimpan.', false); });
+    };
+    var del = $('#delprod'); if (del) del.onclick = function () { if (!confirm('Hapus produk ini? Tindakan ini tidak bisa dibatalkan.')) return; var fd = new FormData(); fd.append('id', del.dataset.id); postForm('/kelola/produk/hapus', fd).then(function () { location.href = '/kelola/produk'; }); };
+  }
+
+  /* ---------- Form halaman ---------- */
+  var gf = $('#pgform');
+  if (gf) {
+    gf.onsubmit = function (e) { e.preventDefault(); var fd = {}; $$('input[name],select[name],textarea[name]', gf).forEach(function (x) { fd[x.name] = x.type === 'checkbox' ? x.checked : x.value; }); fd.content = $('.rte', gf)._val(); msg('Menyimpan…', true);
+      post('/kelola/halaman/ubah', fd).then(function (j) { if (!j.ok) return msg(j.msg, false); $('input[name=id]', gf).value = j.id; $('#msg').innerHTML = 'Tersimpan ✓ <a href="' + j.url + '" target="_blank">lihat</a>'; }); };
+    var dp = $('#delpage'); if (dp) dp.onclick = function () { if (confirm('Hapus halaman ini?')) post('/kelola/halaman/ubah', { delete: dp.dataset.id }).then(function () { location.href = '/kelola/halaman'; }); };
+  }
+
+  /* ---------- Kategori ---------- */
+  var cb = $('#cats');
+  if (cb) {
+    var cats = JSON.parse(cb.dataset.cats || '[]');
+    function drawCats() {
+      cb.innerHTML = '';
+      cats.forEach(function (c) {
+        var f = document.createElement('form'); f.className = 'a-form catf';
+        f.innerHTML = '<div class="g3"><label>Nama<input name="name" value="' + esc(c.name) + '"></label><label>Alamat<input name="slug" value="' + esc(c.slug || '') + '" placeholder="otomatis"></label><label>Urutan<input type="number" name="sort" value="' + esc(c.sort || 0) + '"></label></div><label>Pengantar (tampil di atas daftar produk)</label><div class="rte" data-name="intro">' + (c.intro || '') + '</div><label>Deskripsi di Google<input name="seo_desc" maxlength="160" value="' + esc(c.seo_desc || '') + '"></label><label>Gambar kategori</label><div class="imgslot"></div><div class="a-save"><button class="btn s">Simpan</button>' + (c.id ? '<button type="button" class="btn s ghost danger">Hapus</button>' : '') + '<span class="cmsg"></span></div>';
+        cb.appendChild(f); rte($('.rte', f));
+        $('.imgslot', f).appendChild(imageField(c.image, function (v) { c.image = v; }, 1200));
+        f.onsubmit = function (e) { e.preventDefault(); var d = { id: c.id || 0, image: c.image || '', intro: $('.rte', f)._val() }; $$('input[name]', f).forEach(function (x) { d[x.name] = x.value; }); post('/kelola/kategori', d).then(function (j) { $('.cmsg', f).textContent = j.ok ? 'Tersimpan ✓' : j.msg; if (j.ok && !c.id) location.reload(); }); };
+        var dl = $('.danger', f); if (dl) dl.onclick = function () { if (confirm('Hapus kategori ini?')) post('/kelola/kategori', { delete: c.id }).then(function (j) { if (j.ok) location.reload(); else alert(j.msg); }); };
+      });
+    }
+    $('#addcat').onclick = function () { cats.push({ name: '', intro: '' }); drawCats(); window.scrollTo(0, document.body.scrollHeight); };
+    drawCats();
+  }
+
+  /* ---------- Status pesanan ---------- */
+  $$('select[data-order]').forEach(function (s) { s.onchange = function () { var fd = new FormData(); fd.append('id', s.dataset.order); fd.append('status', s.value); postForm('/kelola/pesanan/status', fd); }; });
+
+  var ib = $('#impbtn'); if (ib) ib.onclick = function () { ib.disabled = true; $('#implog').textContent = 'Mengimpor… (bisa 1–2 menit)'; post('/kelola/impor', { src: $('#impsrc').value }).then(function (j) { ib.disabled = false; $('#implog').textContent = j.ok ? j.log.join('\n') : j.msg; }).catch(function () { ib.disabled = false; $('#implog').textContent = 'Gagal (koneksi/waktu habis). Coba lagi.'; }); };
+  /* ---------- Pengaturan ---------- */
+  var sf = $('#sform');
+  if (sf) {
+    var S = JSON.parse(sf.dataset.s || '{}'), out = {};
+    function J(k, d) { try { var v = JSON.parse(S[k] || ''); return v == null ? d : v; } catch (e) { return d; } }
+    var SECTIONS = [
+      ['Status web', 'tayang', [['site_mode', 'Status', 'select', [['private', 'Belum tayang (hanya admin, tidak diindeks Google)'], ['public', 'TAYANG untuk umum']]], ['site_url', 'Alamat web utama (untuk Google)', 'text', 'https://www.dodolbetawijakarta.com']]],
+      ['Identitas toko', 'toko', [['store_name', 'Nama toko'], ['tagline', 'Kalimat pendek di atas judul beranda'], ['company', 'Nama perusahaan (footer)'], ['logo', 'Logo', 'image', 800], ['favicon', 'Ikon tab (favicon, persegi)', 'image', 256], ['wa', 'Nomor WhatsApp (format 62…)'], ['email', 'Email'], ['city', 'Kota'], ['hours_open', 'Jam buka', 'time'], ['hours_close', 'Jam tutup', 'time'], ['hours_note', 'Catatan jam buka'], ['footer_text', 'Teks singkat di footer', 'textarea']]],
+      ['Warna & huruf', 'warna', [['color_primary', 'Warna utama', 'color'], ['color_accent', 'Warna aksen (emas)', 'color'], ['color_bg', 'Warna latar', 'color'], ['color_soft', 'Warna latar lembut', 'color'], ['font_head', 'Huruf judul (Google Fonts)'], ['font_body', 'Huruf isi (Google Fonts)']]],
+      ['Beranda', 'beranda', [['hero_title', 'Judul besar'], ['hero_sub', 'Kalimat di bawah judul', 'textarea'], ['hero_cta', 'Tulisan tombol'], ['hero_image', 'Gambar utama', 'image', 1600], ['trust', 'Pita kepercayaan (judul + keterangan)', 'list', [['title', 'Judul'], ['sub', 'Keterangan']]], ['story_title', 'Judul cerita'], ['story_text', 'Isi cerita', 'html'], ['story_image', 'Foto cerita', 'image', 1200], ['features', 'Poin keunggulan (satu per baris)', 'lines'], ['slogan', 'Slogan'], ['order_steps', 'Cara pesan', 'html'], ['delivery_text', 'Delivery order', 'html'], ['faq', 'Tanya jawab', 'list', [['q', 'Pertanyaan'], ['a', 'Jawaban', 'textarea']]]]],
+      ['Toko & titik kirim', 'lokasi', [['outlets', 'Toko / dapur (yang pertama = titik hitung ongkir)', 'list', [['name', 'Nama'], ['address', 'Alamat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['maps', 'Link Google Maps']]]]],
+      ['Pengiriman & ongkir', 'ongkir', [['type_delivery', 'Antar Express (kurir/ojol)', 'toggle'], ['type_takeaway', 'Ambil di Toko', 'toggle'], ['type_ekspedisi', 'Kirim Luar Kota', 'toggle'], ['ship_flat_km', 'Tarif tetap sampai (km)', 'number'], ['ship_flat_rate', 'Tarif tetap (Rp)', 'number'], ['ship_per_km', 'Tambahan per km (Rp)', 'number'], ['ship_max_km', 'Jarak antar maksimal (km)', 'number'], ['ship_disc_min', 'Potongan ongkir: minimal belanja (Rp, 0 = tidak ada)', 'number'], ['ship_disc_value', 'Potongan ongkir (Rp)', 'number'], ['gift_option', 'Pilihan "Kirim sebagai hadiah" + kartu ucapan', 'toggle']]],
+      ['Pembayaran', 'bayar', [['pay_transfer', 'Transfer bank', 'toggle'], ['pay_qris', 'QRIS', 'toggle'], ['pay_onsite', 'Bayar di toko (untuk ambil di toko)', 'toggle'], ['pay_note', 'Catatan untuk CS (tidak tampil di web)', 'textarea']]],
+      ['Pesanan khusus (kualian)', 'khusus', [['dp_percent', 'Uang muka / DP (%)', 'number'], ['inquiry_lead_days', 'Pesan paling lambat (hari sebelum acara)', 'number']]],
+      ['Media sosial', 'sosmed', [['social', 'Tautan', 'map', [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['shopee', 'Shopee'], ['tokopedia', 'Tokopedia']]]]],
+      ['SEO & pelacakan', 'seo', [['seo_title', 'Judul beranda di Google'], ['seo_desc', 'Deskripsi beranda di Google', 'textarea'], ['ga_id', 'Google Analytics (G-…)'], ['maps_key', 'Google Maps API key (opsional)'], ['sheet_url', 'Teruskan pesanan ke Google Sheet (URL Apps Script, opsional)']]]
+    ];
+    var host = $('#sets');
+    SECTIONS.forEach(function (sec) {
+      var fs = document.createElement('fieldset'); fs.id = sec[1]; fs.innerHTML = '<legend>' + esc(sec[0]) + '</legend>'; host.appendChild(fs);
+      sec[2].forEach(function (f) {
+        var k = f[0], label = f[1], type = f[2] || 'text', opt = f[3], wrap = document.createElement('label'); wrap.textContent = label; var inp;
+        if (type === 'textarea') { inp = document.createElement('textarea'); inp.rows = 3; inp.value = S[k] || ''; }
+        else if (type === 'select') { inp = document.createElement('select'); opt.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; inp.appendChild(op); }); inp.value = S[k] || opt[0][0]; }
+        else if (type === 'toggle') { wrap.className = 'chk'; inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = S[k] === '1'; wrap.textContent = ''; wrap.appendChild(inp); wrap.appendChild(document.createTextNode(' ' + label)); inp.onchange = function () { out[k] = inp.checked ? '1' : '0'; }; fs.appendChild(wrap); return; }
+        else if (type === 'image') { fs.appendChild(wrap); fs.appendChild(imageField(S[k], function (v) { out[k] = v; }, opt)); return; }
+        else if (type === 'html') { fs.appendChild(wrap); var bx = document.createElement('div'); bx.className = 'rte'; bx.innerHTML = S[k] || ''; fs.appendChild(bx); rte(bx); out.__html = out.__html || []; out.__html.push([k, bx]); return; }
+        else if (type === 'lines') { inp = document.createElement('textarea'); inp.rows = 6; inp.value = J(k, []).join('\n'); inp.oninput = function () { out[k] = inp.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }; wrap.appendChild(inp); fs.appendChild(wrap); return; }
+        else if (type === 'list') { fs.appendChild(wrap); fs.appendChild(listEditor(J(k, []), opt, function (v) { out[k] = v; })); return; }
+        else if (type === 'map') { var m = J(k, {}); opt.forEach(function (o) { var l = document.createElement('label'); l.textContent = o[1]; var i = document.createElement('input'); i.value = m[o[0]] || ''; i.placeholder = 'https://'; i.oninput = function () { m[o[0]] = i.value; out[k] = m; }; l.appendChild(i); fs.appendChild(l); }); return; }
+        else { inp = document.createElement('input'); inp.type = type; inp.value = S[k] || ''; if (opt && type === 'text') inp.placeholder = opt; }
+        inp.oninput = inp.onchange = function () { out[k] = inp.value; };
+        wrap.appendChild(inp); fs.appendChild(wrap);
+      });
+    });
+    function listEditor(items, fields, onchange) {
+      var box = document.createElement('div'); box.className = 'listed';
+      function draw() {
+        box.innerHTML = '';
+        items.forEach(function (it, i) {
+          var row = document.createElement('div'); row.className = 'li';
+          fields.forEach(function (f) { var l = document.createElement('label'); l.textContent = f[1]; var x = document.createElement(f[2] === 'textarea' ? 'textarea' : 'input'); if (f[2] === 'textarea') x.rows = 2; x.value = it[f[0]] || ''; x.oninput = function () { it[f[0]] = x.value; onchange(items); }; l.appendChild(x); row.appendChild(l); });
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn s ghost'; b.textContent = 'Hapus'; b.onclick = function () { items.splice(i, 1); onchange(items); draw(); }; row.appendChild(b);
+          box.appendChild(row);
+        });
+        var add = document.createElement('button'); add.type = 'button'; add.className = 'btn s ghost'; add.textContent = '+ Tambah'; add.onclick = function () { items.push({}); onchange(items); draw(); }; box.appendChild(add);
+      }
+      draw(); return box;
+    }
+    sf.onsubmit = function (e) {
+      e.preventDefault(); var body = {}; Object.keys(out).forEach(function (k) { if (k !== '__html') body[k] = out[k]; }); (out.__html || []).forEach(function (p) { body[p[0]] = p[1]._val(); });
+      msg('Menyimpan…', true); post('/kelola/pengaturan', body).then(function (j) { msg(j.ok ? 'Tersimpan ✓' : 'Gagal', j.ok); });
+    };
+    if (location.hash) { var t = $(location.hash); if (t) t.scrollIntoView(); }
+  }
+})();
