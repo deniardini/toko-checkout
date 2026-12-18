@@ -980,7 +980,7 @@
     var msg = L.join('\n');
 
     var detail = cart.map(function (it) { return cleanTitle(it.title) + (it.options ? ' (' + it.options + ')' : '') + ' x' + it.qty + ' = ' + rp(it.qty * it.unit) + (it.note ? ' [' + it.note + ']' : ''); }).join('\n');
-    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label + (gift ? ' (Hadiah)' : ''), nama: name.trim(), wa: phone, alamat: addr.trim() + (patokan ? ' (Patokan: ' + patokan + ')' : '') + (state.locAddr ? ' [Peta: ' + state.locAddr + ']' : ''), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
+    if (!C.testMode) sendForm({ invoice: inv, jenis: t.label + (gift ? ' (Hadiah)' : ''), nama: name.trim(), wa: phone, alamat: (state.type === 'takeaway' && state.pickup != null && pickupList()[state.pickup] ? 'Ambil di toko: ' + pickupList()[state.pickup].name : addr.trim()) + (patokan ? ' (Patokan: ' + patokan + ')' : '') + (state.locAddr ? ' [Peta: ' + state.locAddr + ']' : ''), pembayaran: pay, detail: detail, subtotal: tt.sub, diskon: tt.disc, ongkir: tt.ong != null ? tt.ong - tt.ongDisc : '', total: tt.total, lokasi: mapLink, tanggal: date, jam: time, referral: state.ref || '' });
 
     var sold = cart.slice();
     cart = []; saveCart();
