@@ -38,7 +38,7 @@ function tb_schema($p) {
   $p->exec("CREATE TABLE IF NOT EXISTS tb_categories (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(120) UNIQUE, name VARCHAR(160), intro TEXT, image VARCHAR(255), sort INT DEFAULT 0, in_menu TINYINT DEFAULT 0, seo_desc VARCHAR(200))$E");
   $p->exec("CREATE TABLE IF NOT EXISTS tb_products (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(160) UNIQUE, name VARCHAR(200), category_id INT, tagline VARCHAR(255), description MEDIUMTEXT,
     photos TEXT, variants TEXT, min_qty INT DEFAULT 1, mode VARCHAR(10) DEFAULT 'cart', badge VARCHAR(60), featured TINYINT DEFAULT 0, status VARCHAR(12) DEFAULT 'published',
-    sort INT DEFAULT 0, shelf_life VARCHAR(80), seo_title VARCHAR(200), seo_desc VARCHAR(200), created DATETIME, updated DATETIME, KEY(category_id))$E");
+    sort INT DEFAULT 0, sold_out TINYINT DEFAULT 0, shelf_life VARCHAR(80), seo_title VARCHAR(200), seo_desc VARCHAR(200), created DATETIME, updated DATETIME, KEY(category_id))$E");
   $p->exec("CREATE TABLE IF NOT EXISTS tb_pages (id INT AUTO_INCREMENT PRIMARY KEY, kind VARCHAR(10) DEFAULT 'page', slug VARCHAR(160), title VARCHAR(200), content MEDIUMTEXT, image VARCHAR(255), seo_desc VARCHAR(200), status VARCHAR(12) DEFAULT 'published', in_menu TINYINT DEFAULT 0, sort INT DEFAULT 0, published DATETIME, updated DATETIME, UNIQUE KEY(kind, slug))$E");
   $p->exec("CREATE TABLE IF NOT EXISTS tb_redirects (old_path VARCHAR(255) PRIMARY KEY, new_path VARCHAR(255))$E");
   $p->exec("CREATE TABLE IF NOT EXISTS tb_orders (id INT AUTO_INCREMENT PRIMARY KEY, kind VARCHAR(12) DEFAULT 'order', invoice VARCHAR(40), jenis VARCHAR(80), nama VARCHAR(120), wa VARCHAR(40), total BIGINT, data MEDIUMTEXT, status VARCHAR(20) DEFAULT 'baru', ip VARCHAR(45), created DATETIME, KEY(created))$E");
@@ -65,7 +65,7 @@ function tb_default_settings() {
     'gift_option' => '1', 'dp_percent' => '50', 'inquiry_lead_days' => '7',
     'hero_title' => '', 'hero_sub' => '', 'hero_image' => '', 'hero_cta' => 'Lihat Produk', 'trust' => '[]', 'story_title' => '', 'story_text' => '', 'story_image' => '', 'faq' => '[]',
     'color_primary_dark' => '#2E140C', 'color_gold' => '#CFA040', 'color_gold_dark' => '#A8740A', 'color_star' => '#FBC02D', 'color_line' => '#EED9A8', 'color_bg2' => '#FFF1CC', 'color_dark' => '#3B1A10',
-    'home' => '', 'brand_prefix' => 'Bang Den', 'gsc_verify' => '', 'gmc_verify' => '', 'bing_verify' => '', 'fb_domain_verify' => '', 'gtm_id' => '', 'gads_id' => '', 'gads_label' => '', 'meta_pixel' => '', 'tiktok_pixel' => '', 'custom_head' => '', 'custom_body' => '', 'track_preview' => '0', 'halal_badge' => '1', 'logo_footer' => '', 'og_image' => '',
+    'home' => '', 'brand_prefix' => 'Bang Den', 'why_show' => '0', 'why_title' => 'Kenapa Dodol Betawi Jakarta "Bang Den"?', 'why_items' => '[]', 'gsc_verify' => '', 'gmc_verify' => '', 'bing_verify' => '', 'fb_domain_verify' => '', 'gtm_id' => '', 'gads_id' => '', 'gads_label' => '', 'meta_pixel' => '', 'tiktok_pixel' => '', 'custom_head' => '', 'custom_body' => '', 'track_preview' => '0', 'halal_badge' => '1', 'logo_footer' => '', 'og_image' => '',
     'social' => '{}', 'order_steps' => '', 'delivery_text' => '', 'features' => '[]', 'slogan' => '', 'testimonials' => '[]', 'maps_embed' => '', 'footer_text' => '', 'company' => '', 'seo_title' => '', 'seo_desc' => '', 'ga_id' => '', 'sheet_url' => '', 'maps_key' => '', 'site_url' => '', 'city' => 'Jakarta',
   );
 }
@@ -94,7 +94,7 @@ function product_row($r) {
   $prices = array(); foreach ($r['variants'] as $v) if (empty($v['habis']) && (int)$v['price'] > 0) $prices[] = (int)$v['price'];
   if (!$prices) foreach ($r['variants'] as $v) if ((int)$v['price'] > 0) $prices[] = (int)$v['price'];
   $r['price_min'] = $prices ? min($prices) : 0; $r['price_max'] = $prices ? max($prices) : 0;
-  $r['habis'] = $r['variants'] && count(array_filter($r['variants'], function ($v) { return empty($v['habis']); })) === 0;
+  $r['habis'] = !empty($r['sold_out']) || ($r['variants'] && count(array_filter($r['variants'], function ($v) { return empty($v['habis']); })) === 0);
   $r['photo'] = $r['photos'] ? $r['photos'][0] : '';
   return $r;
 }

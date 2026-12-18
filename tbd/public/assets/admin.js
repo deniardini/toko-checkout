@@ -48,11 +48,11 @@
     var vars = JSON.parse($('#vars').dataset.vars || '[]'); if (!vars.length) vars = [{ name: '', price: '' }];
     var photos = JSON.parse($('#photos').dataset.photos || '[]');
     function drawVars() {
-      var box = $('#vars'); box.innerHTML = '<div class="vrow vh"><span>Nama ukuran</span><span>Harga (Rp)</span><span>Habis</span><span></span></div>';
+      var box = $('#vars'); box.innerHTML = '<div class="vrow vh"><span>Nama ukuran</span><span>Harga (Rp)</span><span>Harga coret (opsional)</span><span>Habis</span><span></span></div>';
       vars.forEach(function (v, i) {
         var r = document.createElement('div'); r.className = 'vrow';
-        r.innerHTML = '<input placeholder="cth: Isi 2 (400 gram)" value="' + esc(v.name) + '"><input type="number" min="0" placeholder="50000" value="' + esc(v.price || '') + '"><input type="checkbox"' + (v.habis ? ' checked' : '') + '><button type="button" class="btn s ghost">✕</button>';
-        var ins = $$('input', r); ins[0].oninput = function () { v.name = this.value; }; ins[1].oninput = function () { v.price = this.value; }; ins[2].onchange = function () { v.habis = this.checked; };
+        r.innerHTML = '<input placeholder="cth: Isi 2 (400 gram)" value="' + esc(v.name) + '"><input type="number" min="0" placeholder="50000" value="' + esc(v.price || '') + '"><input type="number" min="0" placeholder="kosongkan" value="' + esc(v.coret || '') + '"><input type="checkbox"' + (v.habis ? ' checked' : '') + '><button type="button" class="btn s ghost">✕</button>';
+        var ins = $$('input', r); ins[0].oninput = function () { v.name = this.value; }; ins[1].oninput = function () { v.price = this.value; }; ins[2].oninput = function () { v.coret = this.value; }; ins[3].onchange = function () { v.habis = this.checked; };
         $('button', r).onclick = function () { if (vars.length < 2) return alert('Minimal satu ukuran.'); vars.splice(i, 1); drawVars(); };
         box.appendChild(r);
       });
@@ -80,6 +80,9 @@
     };
     var del = $('#delprod'); if (del) del.onclick = function () { if (!confirm('Hapus produk ini? Tindakan ini tidak bisa dibatalkan.')) return; var fd = new FormData(); fd.append('id', del.dataset.id); postForm('/kelola/produk/hapus', fd).then(function () { location.href = '/kelola/produk'; }); };
   }
+
+  /* ---------- Saklar stok di daftar produk ---------- */
+  $$('input[data-stock]').forEach(function (cb) { cb.onchange = function () { var l = cb.closest('td').querySelector('.stk-l'); l.textContent = 'Menyimpan…'; post('/kelola/produk/stok', { id: cb.dataset.stock, ready: cb.checked }).then(function (j) { l.textContent = j.ok ? (cb.checked ? 'Ready' : 'Habis') : 'Gagal'; }); }; });
 
   /* ---------- Form halaman ---------- */
   var gf = $('#pgform');
@@ -120,7 +123,7 @@
     var SEC = { visible: 'Tampilkan / sembunyikan bagian beranda', articles: 'Artikel di beranda', hero: 'Bagian pembuka (paling atas)', banners: 'Banner geser (ukuran 1200×600)', trust: 'Pita kepercayaan', intro: 'Judul toko & rating Google', pick: '"Buat siapa?" (kartu pilihan)', gift: 'Kirim sebagai hadiah', b2b: 'Strip pesanan acara', best: 'Best Seller (produk bertanda Pilihan)', kat: 'Belanja per kategori', grid: 'Daftar produk', story: 'Cerita', reviews: 'Ulasan pelanggan (asli)', steps: 'Cara pesan (3 langkah)', metode: 'Metode pemesanan + Delivery order', do: 'Delivery order (isi)', markets: 'Marketplace', tentang: 'Tentang kami', lokasi: 'Lokasi toko', faq: 'Tanya jawab', end: 'Penutup', sosmed: 'Media sosial' };
     var LBL = { eyebrow: 'Judul kecil', title: 'Judul', sub: 'Kalimat', cta: 'Tombol', cta_link: 'Tautan tombol', cta2: 'Tombol kedua', chip_label: 'Label pita kecil', chip_text: 'Teks pita kecil', chip_link: 'Tautan pita kecil', line_title: 'Baris khusus: judul', line_text: 'Baris khusus: teks', line_link: 'Baris khusus: tautan', image: 'Gambar', button: 'Tombol', link: 'Tautan', alt: 'Keterangan gambar', icon: 'Ikon', text: 'Teks', desc: 'Keterangan', options: 'Pilihan produk', product: 'Produk', variant: 'Ukuran', label: 'Nama tampil', cards: 'Kartu', rating: 'Nilai rating', rating_text: 'Teks rating', rating_link: 'Tautan Google Maps', show: 'Tampilkan', shelf_show: 'Tampilkan kotak umur simpan', shelf_eyebrow: 'Umur simpan: judul kecil', shelf_title: 'Umur simpan: judul', shelf_badges: 'Umur simpan: label', shelf_text: 'Umur simpan: kalimat', shelf_items: 'Umur simpan: daftar', shelf_note: 'Umur simpan: catatan', n: 'Angka', unit: 'Satuan', steps: 'Langkah', link_text: 'Teks tautan', caption: 'Keterangan foto', trust: 'Poin', more_text: 'Tombol selengkapnya', more_link: 'Tautan selengkapnya', sources: 'Sumber rating', score: 'Nilai', name: 'Nama', count: 'Jumlah ulasan', items: 'Daftar', source: 'Sumber', all_text: 'Teks tautan semua ulasan', all_link: 'Tautan semua ulasan', intro: 'Pembuka', footer: 'Penutup', market_text: 'Teks marketplace', note: 'Catatan kecil (kosongkan kalau tidak perlu)', yt: 'Link YouTube', videos: 'Daftar video', score: 'Nilai rating', limit: 'Jumlah produk di beranda', more_text: 'Tulisan tombol di bawah daftar', note_link: 'Tautan catatan' };
     var LONG = /^(sub|desc|text|intro|shelf_text|footer)$/;
-    LBL.deco_left = 'Gambar hiasan kiri'; LBL.deco_right = 'Gambar hiasan kanan'; LBL.ornament = 'Ornamen kecil di atas';
+    LBL.deco_left = 'Gambar hiasan kiri'; LBL.chip_show = 'Tampilkan pita kecil (promo/kampanye) di atas judul'; LBL.line_show = 'Tampilkan baris kampanye di bawah tombol (mis. 5 Abad Jakarta)'; LBL.deco_right = 'Gambar hiasan kanan'; LBL.ornament = 'Ornamen kecil di atas';
     var HINT = {
       chip_label: 'Pita kecil di atas judul (mis. "Baru" / "Promo"). Kosongkan kalau tidak dipakai.', chip_text: 'Isi pita kecil, mis. "Hantaran Lebaran sudah bisa dipesan". Kosongkan = pita tidak muncul.', chip_link: 'Halaman tujuan saat pita diklik, mis. /produk/dodol-betawi-hantaran.',
       eyebrow: 'Tulisan kecil berhuruf kapital di atas judul.', title: 'Judul utama bagian ini.', sub: 'Kalimat penjelas di bawah judul (1–2 kalimat).', desc: 'Kalimat penjelas singkat.', text: 'Tulis biasa saja. Tekan Enter 2x untuk paragraf baru. Apit kata dengan **bintang dua** supaya tebal.', intro: 'Tulis biasa. Apit kata dengan **bintang dua** supaya tebal.', steps: '',
@@ -246,10 +249,12 @@
   var sf = $('#sform');
   if (sf) {
     var S = JSON.parse(sf.dataset.s || '{}'), out = {};
+    if ((!S.why_items || S.why_items === '[]') && S.features) S.why_items = S.features;
     function J(k, d) { try { var v = JSON.parse(S[k] || ''); return v == null ? d : v; } catch (e) { return d; } }
     var SECTIONS = [
       ['Status web', 'tayang', [['site_mode', 'Status', 'select', [['private', 'Belum tayang (hanya admin, tidak diindeks Google)'], ['public', 'TAYANG untuk umum']]], ['site_url', 'Alamat web utama (untuk Google)', 'text', 'https://www.dodolbetawijakarta.com']]],
-      ['Identitas toko', 'toko', [['store_name', 'Nama toko'], ['brand_prefix', 'Merek kecil di depan nama produk (halaman produk), mis. Bang Den'], ['tagline', 'Kalimat pendek di atas judul beranda'], ['company', 'Nama perusahaan (footer)'], ['logo', 'Logo', 'image', 800], ['favicon', 'Ikon tab (favicon, persegi)', 'image', 256], ['wa', 'Nomor WhatsApp (format 62…)'], ['email', 'Email'], ['city', 'Kota'], ['hours_open', 'Jam buka', 'time'], ['hours_close', 'Jam tutup', 'time'], ['hours_note', 'Catatan jam buka'], ['footer_text', 'Teks singkat di footer', 'textarea']]],
+      ['Identitas toko', 'toko', [['store_name', 'Nama toko'], ['tagline', 'Kalimat pendek di atas judul beranda'], ['company', 'Nama perusahaan (footer)'], ['logo', 'Logo', 'image', 800], ['favicon', 'Ikon tab (favicon, persegi)', 'image', 256], ['wa', 'Nomor WhatsApp (format 62…)'], ['email', 'Email'], ['city', 'Kota'], ['hours_open', 'Jam buka', 'time'], ['hours_close', 'Jam tutup', 'time'], ['hours_note', 'Catatan jam buka'], ['footer_text', 'Teks singkat di footer', 'textarea']]],
+      ['Halaman produk', 'produkpage', [['brand_prefix', 'Merek kecil di atas nama produk (mis. Bang Den). Kosongkan untuk menyembunyikan.'], ['why_show', 'Tampilkan daftar "Kenapa …?" di halaman produk', 'toggle'], ['why_title', 'Judul daftar'], ['why_items', 'Isi daftar (satu poin per baris)', 'lines']]],
       ['Tentang kami', 'tentang', [['story_text', 'Isi Tentang Kami', 'html'], ['features', 'Poin keunggulan (satu per baris)', 'lines'], ['slogan', 'Slogan (tampil di bawah Tentang Kami)']]],
       ['Metode pemesanan', 'metode', [['order_steps', 'Metode pemesanan (tampil di beranda & halaman produk)', 'html']]],
       ['Tanya jawab', 'faq', [['faq', 'Daftar pertanyaan', 'list', [['q', 'Pertanyaan'], ['a', 'Jawaban', 'textarea']]]]],
@@ -282,8 +287,8 @@
         wrap.appendChild(inp); fs.appendChild(wrap);
       });
     });
-    var GROUPS = [['Umum', ['tayang', 'toko']], ['Toko & pesanan', ['lokasi', 'ongkir', 'bayar', 'khusus']], ['Isi web', ['tentang', 'metode', 'faq', 'sosmed']], ['Google & iklan', ['seo', 'verifikasi', 'google', 'pixel', 'kodelain']], ['Lainnya', ['impor']]];
-    var DESC = { tayang: 'Atur apakah web sudah bisa dilihat umum & diindeks Google.', toko: 'Nama, logo, WhatsApp, email, dan jam buka.', lokasi: 'Alamat toko & titik peta (dipakai untuk hitung ongkir dan footer).', ongkir: 'Cara kirim yang tersedia dan tarif ongkir.', bayar: 'Pilihan pembayaran yang tampil di checkout & footer.', khusus: 'Aturan pesanan khusus seperti Kualian.', tentang: 'Isi bagian "Tentang Kami" di beranda.', metode: 'Isi kotak "Metode Pemesanan" di beranda & halaman produk.', faq: 'Pertanyaan yang tampil di bagian Tanya Jawab (juga dibaca Google).', sosmed: 'Tautan akun media sosial & marketplace.', seo: 'Judul & deskripsi beranda di hasil pencarian Google.', verifikasi: 'Kode verifikasi Search Console, Merchant Center, Bing, Meta.', google: 'Google Analytics, Google Ads, Tag Manager.', pixel: 'Pixel iklan Meta & TikTok.', kodelain: 'Kode tambahan dari pihak lain.', impor: 'Salin ulang isi dari web Blogger lama.' };
+    var GROUPS = [['Umum', ['tayang', 'toko']], ['Toko & pesanan', ['lokasi', 'ongkir', 'bayar', 'khusus']], ['Isi web', ['produkpage', 'tentang', 'metode', 'faq', 'sosmed']], ['Google & iklan', ['seo', 'verifikasi', 'google', 'pixel', 'kodelain']], ['Lainnya', ['impor']]];
+    var DESC = { tayang: 'Atur apakah web sudah bisa dilihat umum & diindeks Google.', toko: 'Nama, logo, WhatsApp, email, dan jam buka.', lokasi: 'Alamat toko & titik peta (dipakai untuk hitung ongkir dan footer).', ongkir: 'Cara kirim yang tersedia dan tarif ongkir.', bayar: 'Pilihan pembayaran yang tampil di checkout & footer.', khusus: 'Aturan pesanan khusus seperti Kualian.', produkpage: 'Merek di judul produk dan daftar keunggulan "Kenapa …?" (seperti "Kenapa MPOK NINI?" di oleholehjakarta.com).', tentang: 'Isi bagian "Tentang Kami" di beranda.', metode: 'Isi kotak "Metode Pemesanan" di beranda & halaman produk.', faq: 'Pertanyaan yang tampil di bagian Tanya Jawab (juga dibaca Google).', sosmed: 'Tautan akun media sosial & marketplace.', seo: 'Judul & deskripsi beranda di hasil pencarian Google.', verifikasi: 'Kode verifikasi Search Console, Merchant Center, Bing, Meta.', google: 'Google Analytics, Google Ads, Tag Manager.', pixel: 'Pixel iklan Meta & TikTok.', kodelain: 'Kode tambahan dari pihak lain.', impor: 'Salin ulang isi dari web Blogger lama.' };
     (function () {
       var imp = document.querySelector('#impbtn') && document.querySelector('#impbtn').closest('.a-form');
       if (imp) { var fi = document.createElement('fieldset'); fi.id = 'impor'; fi.innerHTML = '<legend>Impor dari web lama</legend>'; imp.classList.remove('a-form'); fi.appendChild(imp); host.appendChild(fi); }

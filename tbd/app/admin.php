@@ -4,6 +4,7 @@ require_once __DIR__ . '/core.php';
 
 function admin_route($p) {
   try { db()->query('SELECT in_menu FROM tb_categories LIMIT 1'); } catch (Exception $e) { db()->exec('ALTER TABLE tb_categories ADD in_menu TINYINT DEFAULT 0'); }
+  try { db()->query('SELECT sold_out FROM tb_products LIMIT 1'); } catch (Exception $e) { db()->exec('ALTER TABLE tb_products ADD sold_out TINYINT DEFAULT 0'); }
   header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store, private');
   $p = $p === '' ? '/' : $p;
   if ($p === '/setup') { a_setup(); return; }
@@ -18,6 +19,7 @@ function admin_route($p) {
     case '/produk/ubah': a_product_edit(); return;
     case '/produk/simpan': a_product_save(); return;
     case '/produk/hapus': a_product_delete(); return;
+    case '/produk/stok': $in = json_decode(file_get_contents('php://input'), true) ?: array(); db()->prepare('UPDATE tb_products SET sold_out=?, updated=? WHERE id=?')->execute(array(empty($in['ready']) ? 1 : 0, now(), (int)$in['id'])); json_out(array('ok' => true)); return;
     case '/kategori': a_categories(); return;
     case '/halaman': a_pages(); return;
     case '/halaman/ubah': a_page_edit(); return;
@@ -129,9 +131,9 @@ function a_order_status() { $ok = in_array($_POST['status'], array('baru', 'diko
 /* ---------------- Produk ---------------- */
 function a_products() {
   a_head('Produk', '/produk');
-  echo '<div class="a-bar"><h1>Produk</h1><a class="btn" href="/kelola/produk/ubah">+ Produk baru</a></div><div class="a-table"><table><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Status</th><th></th></tr>';
+  echo '<div class="a-bar"><h1>Produk</h1><a class="btn" href="/kelola/produk/ubah">+ Produk baru</a></div><div class="a-table"><table><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr>';
   foreach (products('1=1', array(), 'category_id, sort, id') as $p) { $c = category_by('id', $p['category_id']);
-    echo '<tr><td>' . ($p['photo'] ? '<img src="' . h($p['photo']) . '" class="thumb">' : '') . '</td><td><b>' . h($p['name']) . '</b>' . ($p['featured'] ? ' <span class="pill">Pilihan</span>' : '') . ($p['mode'] === 'form' ? ' <span class="pill">Formulir</span>' : '') . '<br><small>' . count($p['variants']) . ' ukuran</small></td><td>' . h($c ? $c['name'] : '—') . '</td><td>' . ($p['price_max'] > $p['price_min'] ? rp($p['price_min']) . ' – ' . rp($p['price_max']) : rp($p['price_min'])) . '</td><td>' . ($p['status'] === 'published' ? ($p['habis'] ? 'Habis' : 'Tayang') : 'Draf') . '</td><td class="r"><a class="btn s" href="/kelola/produk/ubah?id=' . (int)$p['id'] . '">Ubah</a> <a class="btn s ghost" href="/produk/' . h($p['slug']) . '" target="_blank">Lihat</a></td></tr>'; }
+    echo '<tr><td>' . ($p['photo'] ? '<img src="' . h($p['photo']) . '" class="thumb">' : '') . '</td><td><b>' . h($p['name']) . '</b>' . ($p['featured'] ? ' <span class="pill">Pilihan</span>' : '') . ($p['mode'] === 'form' ? ' <span class="pill">Formulir</span>' : '') . '<br><small>' . count($p['variants']) . ' ukuran</small></td><td>' . h($c ? $c['name'] : '—') . '</td><td>' . ($p['price_max'] > $p['price_min'] ? rp($p['price_min']) . ' – ' . rp($p['price_max']) : rp($p['price_min'])) . '</td><td><label class="sw stk" title="Ready / Habis"><input type="checkbox" data-stock="' . (int)$p['id'] . '"' . (empty($p['sold_out']) ? ' checked' : '') . '><i></i></label> <small class="stk-l">' . (empty($p['sold_out']) ? 'Ready' : 'Habis') . '</small></td><td>' . ($p['status'] === 'published' ? 'Tayang' : 'Draf') . '</td><td class="r"><a class="btn s" href="/kelola/produk/ubah?id=' . (int)$p['id'] . '">Ubah</a> <a class="btn s ghost" href="/produk/' . h($p['slug']) . '" target="_blank">Lihat</a></td></tr>'; }
   echo '</table></div>'; a_foot();
 }
 function a_product_edit() {
@@ -144,12 +146,13 @@ function a_product_edit() {
   foreach (categories() as $c) echo '<option value="' . (int)$c['id'] . '"' . ((int)$c['id'] === (int)$p['category_id'] ? ' selected' : '') . '>' . h($c['name']) . '</option>';
   echo '</select></label></div>';
   echo '<label>Kalimat singkat (tagline)<input name="tagline" value="' . h($p['tagline']) . '" placeholder="cth: Legit, manis pas, dibuat dari gula aren asli"></label>';
-  echo '<fieldset><legend>Ukuran & harga</legend><p class="muted">Satu baris = satu pilihan ukuran. Centang "habis" bila stok ukuran itu kosong.</p><div id="vars" data-vars="' . h(jenc($p['variants'])) . '"></div><button type="button" class="btn s ghost" id="addvar">+ Tambah ukuran</button></fieldset>';
+  echo '<fieldset><legend>Ukuran & harga</legend><p class="muted">Satu baris = satu pilihan ukuran. <b>Harga coret</b> diisi hanya kalau sedang diskon (harga normal sebelum diskon); kosongkan kalau tidak diskon. Centang "Habis" bila stok ukuran itu saja yang kosong.</p><div id="vars" data-vars="' . h(jenc($p['variants'])) . '"></div><button type="button" class="btn s ghost" id="addvar">+ Tambah ukuran</button></fieldset>';
   echo '<fieldset><legend>Foto</legend><p class="muted">Foto pertama jadi foto utama. Geser urutan dengan tombol panah.</p><div id="photos" class="photos" data-photos="' . h(jenc($p['photos'])) . '"></div><input type="file" id="upl" accept="image/*" multiple> <span id="uplmsg" class="muted"></span></fieldset>';
   echo '<label>Deskripsi</label><div class="rte" data-name="description">' . $p['description'] . '</div>';
   echo '<div class="g3"><label>Cara pesan<select name="mode"><option value="cart"' . ($p['mode'] === 'cart' ? ' selected' : '') . '>Masuk keranjang (biasa)</option><option value="form"' . ($p['mode'] === 'form' ? ' selected' : '') . '>Formulir pesanan khusus + DP (mis. kualian)</option></select></label>'
     . '<label>Minimal beli<input type="number" name="min_qty" min="1" value="' . (int)$p['min_qty'] . '"></label><label>Tahan berapa lama<input name="shelf_life" value="' . h($p['shelf_life']) . '" placeholder="cth: ±1 bulan"></label></div>';
   echo '<div class="g3"><label>Label kecil di foto<input name="badge" value="' . h($p['badge']) . '" placeholder="cth: Terlaris"></label><label>Urutan<input type="number" name="sort" value="' . (int)$p['sort'] . '"></label><label>Status<select name="status"><option value="published"' . ($p['status'] === 'published' ? ' selected' : '') . '>Tayang</option><option value="draft"' . ($p['status'] !== 'published' ? ' selected' : '') . '>Draf (disembunyikan)</option></select></label></div>';
+  echo '<div class="p-stock"><label class="sw"><input type="checkbox" name="ready" value="1"' . (empty($p['sold_out']) ? ' checked' : '') . '><i></i></label><div><b>Stok tersedia (ready)</b><small>Matikan kalau produk sedang kosong. Tombol beli otomatis berubah jadi "Stok Habis", produk tetap tampil.</small></div></div>';
   echo '<label class="chk"><input type="checkbox" name="featured" value="1"' . ($p['featured'] ? ' checked' : '') . '> Tampilkan di "Produk Pilihan" beranda</label>';
   echo '<details><summary>SEO (opsional)</summary><label>Alamat halaman<input name="slug" value="' . h($p['slug']) . '" placeholder="otomatis dari nama"></label><label>Judul di Google<input name="seo_title" value="' . h($p['seo_title']) . '" maxlength="70"></label><label>Deskripsi di Google<textarea name="seo_desc" maxlength="160" rows="2">' . h($p['seo_desc']) . '</textarea></label></details>';
   echo '<div class="a-save"><button class="btn" type="submit">Simpan</button><a class="btn ghost" href="/kelola/produk">Kembali</a>' . ($p['id'] ? '<button type="button" class="btn ghost danger" id="delprod" data-id="' . (int)$p['id'] . '">Hapus produk</button>' : '') . '<span id="msg"></span></div></form>';
@@ -158,13 +161,13 @@ function a_product_edit() {
 function a_product_save() {
   $in = json_decode(file_get_contents('php://input'), true) ?: array();
   $name = trim((string)$in['name']); if ($name === '') { json_out(array('ok' => false, 'msg' => 'Nama wajib diisi.')); return; }
-  $vars = array(); foreach ((array)$in['variants'] as $v) { $n = trim((string)$v['name']); $pr = (int)preg_replace('/\D/', '', (string)$v['price']); if ($n === '' && !$pr) continue; $vars[] = array('name' => $n ?: 'Standar', 'price' => $pr, 'habis' => !empty($v['habis'])); }
+  $vars = array(); foreach ((array)$in['variants'] as $v) { $n = trim((string)$v['name']); $pr = (int)preg_replace('/\D/', '', (string)$v['price']); if ($n === '' && !$pr) continue; $co = isset($v['coret']) ? (int)preg_replace('/\D/', '', (string)$v['coret']) : 0; $vars[] = array('name' => $n ?: 'Standar', 'price' => $pr, 'coret' => $co > $pr ? $co : 0, 'habis' => !empty($v['habis'])); }
   if (!$vars) { json_out(array('ok' => false, 'msg' => 'Isi minimal satu ukuran dan harga.')); return; }
   $photos = array_values(array_filter(array_map('strval', (array)$in['photos'])));
   $id = (int)$in['id']; $slug = slugify(trim((string)$in['slug']) !== '' ? $in['slug'] : $name);
   $s = db()->prepare('SELECT id FROM tb_products WHERE slug=? AND id<>?'); $base = $slug; $n = 2; while (true) { $s->execute(array($slug, $id)); if (!$s->fetchColumn()) break; $slug = $base . '-' . $n++; }
   $f = array('slug' => $slug, 'name' => $name, 'category_id' => (int)$in['category_id'], 'tagline' => trim((string)$in['tagline']), 'description' => (string)$in['description'], 'photos' => jenc($photos), 'variants' => jenc($vars),
-    'min_qty' => max(1, (int)$in['min_qty']), 'mode' => $in['mode'] === 'form' ? 'form' : 'cart', 'badge' => trim((string)$in['badge']), 'featured' => !empty($in['featured']) ? 1 : 0, 'status' => $in['status'] === 'draft' ? 'draft' : 'published',
+    'min_qty' => max(1, (int)$in['min_qty']), 'mode' => $in['mode'] === 'form' ? 'form' : 'cart', 'badge' => trim((string)$in['badge']), 'featured' => !empty($in['featured']) ? 1 : 0, 'sold_out' => empty($in['ready']) ? 1 : 0, 'status' => $in['status'] === 'draft' ? 'draft' : 'published',
     'sort' => (int)$in['sort'], 'shelf_life' => trim((string)$in['shelf_life']), 'seo_title' => trim((string)$in['seo_title']), 'seo_desc' => trim((string)$in['seo_desc']), 'updated' => now());
   if ($id) { $set = implode(',', array_map(function ($k) { return "$k=?"; }, array_keys($f))); db()->prepare("UPDATE tb_products SET $set WHERE id=?")->execute(array_merge(array_values($f), array($id))); }
   else { $f['created'] = now(); db()->prepare('INSERT INTO tb_products (' . implode(',', array_keys($f)) . ') VALUES (' . implode(',', array_fill(0, count($f), '?')) . ')')->execute(array_values($f)); $id = (int)db()->lastInsertId(); }
