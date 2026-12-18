@@ -177,7 +177,11 @@
       ['Pembayaran', 'bayar', [['pay_transfer', 'Transfer bank', 'toggle'], ['pay_qris', 'QRIS', 'toggle'], ['pay_onsite', 'Bayar di toko (untuk ambil di toko)', 'toggle'], ['pay_note', 'Catatan untuk CS (tidak tampil di web)', 'textarea']]],
       ['Pesanan khusus (kualian)', 'khusus', [['dp_percent', 'Uang muka / DP (%)', 'number'], ['inquiry_lead_days', 'Pesan paling lambat (hari sebelum acara)', 'number']]],
       ['Media sosial', 'sosmed', [['social', 'Tautan', 'map', [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['shopee', 'Shopee'], ['tokopedia', 'Tokopedia']]]]],
-      ['SEO & pelacakan', 'seo', [['seo_title', 'Judul beranda di Google'], ['seo_desc', 'Deskripsi beranda di Google', 'textarea'], ['ga_id', 'Google Analytics (G-…)'], ['maps_key', 'Google Maps API key (opsional)'], ['sheet_url', 'Teruskan pesanan ke Google Sheet (URL Apps Script, opsional)']]]
+      ['SEO', 'seo', [['seo_title', 'Judul beranda di Google'], ['seo_desc', 'Deskripsi beranda di Google', 'textarea'], ['maps_key', 'Google Maps API key (opsional)'], ['sheet_url', 'Teruskan pesanan ke Google Sheet (URL Apps Script, opsional)']]],
+      ['Verifikasi situs', 'verifikasi', [['gsc_verify', 'Google Search Console (boleh tempel tag meta utuh atau kodenya saja)', 'text', '<meta name="google-site-verification" content="…">'], ['gmc_verify', 'Google Merchant Center (kalau kodenya beda dari Search Console)', 'text', 'kode verifikasi'], ['bing_verify', 'Bing Webmaster (msvalidate.01)', 'text', 'kode verifikasi'], ['fb_domain_verify', 'Meta / Facebook domain verification', 'text', 'kode verifikasi']]],
+      ['Google Analytics & Ads', 'google', [['ga_id', 'Google Analytics 4 — Measurement ID', 'text', 'G-XXXXXXXXXX'], ['gads_id', 'Google Ads — Conversion ID', 'text', 'AW-123456789'], ['gads_label', 'Google Ads — Label konversi pesanan', 'text', 'AbC-D_efG-h12_34-567'], ['gtm_id', 'Google Tag Manager (opsional)', 'text', 'GTM-XXXXXXX']]],
+      ['Pixel iklan lain', 'pixel', [['meta_pixel', 'Meta (Facebook/Instagram) Pixel ID', 'text', '1234567890123456'], ['tiktok_pixel', 'TikTok Pixel ID', 'text', 'C1ABCDEF2GHIJK3LMNO']]],
+      ['Kode tambahan', 'kodelain', [['custom_head', 'Kode tambahan di <head> (tempel apa adanya)', 'textarea'], ['custom_body', 'Kode tambahan setelah <body>', 'textarea'], ['track_preview', 'Aktifkan pelacakan saat web belum tayang (untuk tes Tag Assistant)', 'toggle']]]
     ];
     var host = $('#sets');
     SECTIONS.forEach(function (sec) {

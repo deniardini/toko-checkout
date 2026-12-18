@@ -4,6 +4,15 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function rp(n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
+  // Pelacakan pesanan (hanya pesanan asli): GA4, Google Ads, Meta, TikTok, GTM
+  window.tbTrack = function (kind, d) {
+    var v = Math.round(d.total || 0), cur = 'IDR';
+    try { (window.dataLayer = window.dataLayer || []).push({ event: kind === 'purchase' ? 'tb_purchase' : 'tb_lead', transaction_id: d.invoice, value: v, currency: cur }); } catch (e) { }
+    try { if (window.gtag) { gtag('event', kind === 'purchase' ? 'purchase' : 'generate_lead', { transaction_id: d.invoice, value: v, currency: cur }); var aw = window.TB_TRACK && TB_TRACK.aw; if (aw) gtag('event', 'conversion', { send_to: aw, value: v, currency: cur, transaction_id: d.invoice }); } } catch (e) { }
+    try { if (window.fbq) fbq('track', kind === 'purchase' ? 'Purchase' : 'Lead', { value: v, currency: cur }); } catch (e) { }
+    try { if (window.ttq) ttq.track(kind === 'purchase' ? 'CompletePayment' : 'SubmitForm', { value: v, currency: cur }); } catch (e) { }
+  };
+  if (window.TOKO_CONFIG && !TOKO_CONFIG.onOrder) TOKO_CONFIG.onOrder = function (d) { window.tbTrack('purchase', d); };
   // Menu ponsel
   var mt = $('#menuToggle'), nm = $('#navbarMenu');
   if (mt && nm) mt.addEventListener('click', function () { nm.classList.toggle('active'); });
@@ -43,6 +52,7 @@
       var url = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(L.join('\n'));
       var test = false; try { test = localStorage.getItem('tk-test') === '1' || /[?&]tes=1/.test(location.search); } catch (x) { }
       if (test) { alert('MODE TES — tidak dikirim.\n\n' + L.join('\n')); return; }
+      window.tbTrack('lead', d);
       try { fetch('/api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), keepalive: true }); } catch (x) { }
       setTimeout(function () { location.href = url; }, 400);
     });

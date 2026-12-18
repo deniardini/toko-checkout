@@ -76,6 +76,39 @@ function wa_link($text = '') { $wa = preg_replace('/\D/', '', setting('wa')); re
 function on($v) { return $v === '1' || $v === 1 || $v === true; }
 function eb($t) { return h($t); }
 
+/* ---------------- Kode Google & pelacakan (masing-masing diisi terpisah di Pengaturan) ---------------- */
+function meta_code($k) { $v = trim(setting($k)); if (preg_match('/content=["\']([^"\']+)/i', $v, $m)) $v = $m[1]; return preg_replace('/[^A-Za-z0-9_\-\.=]/', '', $v); }
+function track_id($k, $re) { $v = strtoupper(trim(setting($k))); if ($k === 'gads_label') $v = trim(setting($k)); return preg_match($re, $v) ? $v : ''; }
+function tracking_on() { return setting('site_mode') === 'public' || setting('track_preview') === '1'; }
+function verify_metas() {
+  $o = '';
+  foreach (array('gsc_verify', 'gmc_verify') as $k) if ($v = meta_code($k)) $o .= '<meta name="google-site-verification" content="' . h($v) . '">' . "\n";
+  if ($v = meta_code('bing_verify')) $o .= '<meta name="msvalidate.01" content="' . h($v) . '">' . "\n";
+  if ($v = meta_code('fb_domain_verify')) $o .= '<meta name="facebook-domain-verification" content="' . h($v) . '">' . "\n";
+  return $o;
+}
+function tracking_head() {
+  if (!tracking_on()) return '';
+  $ga = track_id('ga_id', '/^G-[A-Z0-9]{4,15}$/'); $aw = track_id('gads_id', '/^AW-\d{6,15}$/'); $gtm = track_id('gtm_id', '/^GTM-[A-Z0-9]{4,12}$/');
+  $mp = preg_match('/^\d{8,20}$/', trim(setting('meta_pixel'))) ? trim(setting('meta_pixel')) : ''; $tt = preg_match('/^[A-Z0-9]{10,30}$/i', trim(setting('tiktok_pixel'))) ? trim(setting('tiktok_pixel')) : '';
+  $o = '';
+  if ($gtm) $o .= "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','" . $gtm . "');</script>\n";
+  if ($ga || $aw) { $o .= '<script async src="https://www.googletagmanager.com/gtag/js?id=' . ($ga ?: $aw) . '"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());' . ($ga ? 'gtag("config","' . $ga . '");' : '') . ($aw ? 'gtag("config","' . $aw . '");' : '') . "</script>\n"; }
+  if ($mp) $o .= "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','" . $mp . "');fbq('track','PageView');</script>\n";
+  if ($tt) $o .= "<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i='https://analytics.tiktok.com/i18n/pixel/events.js';ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement('script');o.type='text/javascript';o.async=!0;o.src=i+'?sdkid='+e+'&lib='+t;var a=d.getElementsByTagName('script')[0];a.parentNode.insertBefore(o,a)};ttq.load('" . $tt . "');ttq.page();}(window,document,'ttq');</script>\n";
+  if (setting('custom_head')) $o .= setting('custom_head') . "\n";
+  $lbl = setting('gads_label'); $lbl = preg_match('/^[A-Za-z0-9_\-]{4,40}$/', $lbl) ? $lbl : '';
+  $o .= '<script>window.TB_TRACK={aw:' . jenc($aw && $lbl ? $aw . '/' . $lbl : '') . '};</script>' . "\n";
+  return $o;
+}
+function tracking_body() {
+  if (!tracking_on()) return '';
+  $o = ''; $gtm = track_id('gtm_id', '/^GTM-[A-Z0-9]{4,12}$/');
+  if ($gtm) $o .= '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' . $gtm . '" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>';
+  if (setting('custom_body')) $o .= setting('custom_body');
+  return $o;
+}
+
 /* ---------------- Kerangka ---------------- */
 function head_html($o) {
   $name = setting('store_name'); $title = isset($o['title']) && $o['title'] !== '' ? $o['title'] : (setting('seo_title') ?: $name);
@@ -104,9 +137,9 @@ function head_html($o) {
 <link rel="stylesheet" href="/assets/theme-extra.css?v=<?= h(asset_ver('theme-extra.css')) ?>">
 <?php foreach (isset($o['ld']) ? $o['ld'] : array() as $ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <?php endforeach; ?>
-<?php if (setting('ga_id') && setting('site_mode') === 'public'): ?><script async src="https://www.googletagmanager.com/gtag/js?id=<?= h(setting('ga_id')) ?>"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','<?= h(setting('ga_id')) ?>');</script><?php endif; ?>
+<?= verify_metas() ?><?= tracking_head() ?>
 </head>
-<body class="<?= h(isset($o['body']) ? $o['body'] : '') ?>">
+<body class="<?= h(isset($o['body']) ? $o['body'] : '') ?>"><?= tracking_body() ?>
 <?php if (setting('site_mode') !== 'public'): ?><div class="tb-staging">Pratinjau admin — belum tayang untuk umum · <a href="/kelola">Dashboard</a></div><?php endif; ?>
 <div class="cart-icon" id="cart-icon" onclick="showCart()"><?= icon('cartw') ?><span class="cart-count" id="cart-count">0</span></div>
 <div class="cart-modal" id="cart-modal"><div class="cart-content"><button class="close-cart" onclick="hideCart()">×</button><h3>Rincian Order</h3><div id="cart-items"></div></div></div>

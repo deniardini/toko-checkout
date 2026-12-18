@@ -120,7 +120,7 @@ function inquiry_form($p) {
 
 function coming_soon() {
   http_response_code(200); header('Content-Type: text/html; charset=UTF-8');
-  echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h(setting('store_name')) . '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:' . h(setting('color_bg')) . ';color:' . h(setting('color_primary')) . ';font:16px/1.6 Georgia,serif;text-align:center;padding:24px}img{max-width:220px}</style></head><body><div>'
+  echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">' . (function_exists('verify_metas') ? verify_metas() : '') . '<title>' . h(setting('store_name')) . '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:' . h(setting('color_bg')) . ';color:' . h(setting('color_primary')) . ';font:16px/1.6 Georgia,serif;text-align:center;padding:24px}img{max-width:220px}</style></head><body><div>'
     . (setting('logo') ? '<img src="' . h(setting('logo')) . '" alt="' . h(setting('store_name')) . '">' : '<h1>' . h(setting('store_name')) . '</h1>') . '<p>Website kami sedang disiapkan.</p>' . (setting('wa') ? '<p><a style="color:inherit" href="https://wa.me/' . h(preg_replace('/\D/', '', setting('wa'))) . '">Pesan lewat WhatsApp</a></p>' : '') . '</div></body></html>';
 }
 function sitemap() {
